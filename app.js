@@ -11,167 +11,161 @@
 const EMOCIONES_ACTUALES = {
   agotado: {
     nombre: "Agotado",
-    emoji: "🛋️",
-    inicioFrase: "Hoy llegas con las pilas bajitas y ganas de bajar el ritmo",
-    colorFondo1: "#ffe3cc",
-    colorFondo2: "#f5e6d3",
-    colorAcento: "#d96b38",
-    colorSuave: "#fff3ea",
-    colorFondo1Noche: "rgba(235, 134, 82, 0.22)",
-    colorFondo2Noche: "rgba(214, 169, 128, 0.16)",
-    colorAcentoNoche: "#f59e72",
-    colorSuaveNoche: "#352721"
+    emoji: "",
+    inicioFrase: "Llegas agotado",
+    colorFondo1: "#ebe0cf",
+    colorFondo2: "#e4d7c3",
+    colorAcento: "#b84a27",
+    colorSuave: "#f6e7df",
+    colorFondo1Noche: "rgba(235, 140, 99, 0.14)",
+    colorFondo2Noche: "rgba(214, 169, 128, 0.1)",
+    colorAcentoNoche: "#eb8c63",
+    colorSuaveNoche: "#2f231d"
   },
   estresado: {
     nombre: "Estresado",
-    emoji: "🌪️",
-    inicioFrase: "Hoy tuviste un día intenso y tu mente pide un respiro",
-    colorFondo1: "#ffd6d6",
-    colorFondo2: "#ffe8d6",
-    colorAcento: "#d64550",
-    colorSuave: "#fff0f0",
-    colorFondo1Noche: "rgba(235, 99, 112, 0.2)",
-    colorFondo2Noche: "rgba(238, 152, 108, 0.16)",
-    colorAcentoNoche: "#f88b96",
-    colorSuaveNoche: "#382427"
+    emoji: "",
+    inicioFrase: "Tuviste un día intenso",
+    colorFondo1: "#eddcd9",
+    colorFondo2: "#e8dfd2",
+    colorAcento: "#b92d34",
+    colorSuave: "#f7e4e4",
+    colorFondo1Noche: "rgba(240, 123, 128, 0.14)",
+    colorFondo2Noche: "rgba(238, 152, 108, 0.1)",
+    colorAcentoNoche: "#f07b80",
+    colorSuaveNoche: "#302022"
   },
   melancolico: {
-    nombre: "Triste o Melancólico",
-    emoji: "🌧️",
-    inicioFrase: "Hoy tienes el corazón sensible y buscas una historia que te acompañe",
-    colorFondo1: "#d6ecff",
-    colorFondo2: "#e8e4ff",
-    colorAcento: "#2c7be5",
-    colorSuave: "#eef7ff",
-    colorFondo1Noche: "rgba(96, 165, 250, 0.2)",
-    colorFondo2Noche: "rgba(167, 139, 250, 0.16)",
-    colorAcentoNoche: "#7db8ff",
-    colorSuaveNoche: "#222d3a"
+    nombre: "Triste",
+    emoji: "",
+    inicioFrase: "Estás sensible hoy",
+    colorFondo1: "#dde5ec",
+    colorFondo2: "#e4e0eb",
+    colorAcento: "#1f5c99",
+    colorSuave: "#e4edf5",
+    colorFondo1Noche: "rgba(124, 180, 235, 0.14)",
+    colorFondo2Noche: "rgba(167, 139, 250, 0.1)",
+    colorAcentoNoche: "#7cb4eb",
+    colorSuaveNoche: "#1e2732"
   },
   aburrido: {
     nombre: "Aburrido",
-    emoji: "🥱",
-    inicioFrase: "Hoy el día se siente un poco gris y te vendría bien una chispa nueva",
-    colorFondo1: "#d5f5e3",
-    colorFondo2: "#fff2cc",
-    colorAcento: "#218c62",
-    colorSuave: "#eefcf4",
-    colorFondo1Noche: "rgba(74, 212, 154, 0.18)",
-    colorFondo2Noche: "rgba(244, 198, 98, 0.14)",
-    colorAcentoNoche: "#63d6a3",
-    colorSuaveNoche: "#20312a"
+    emoji: "",
+    inicioFrase: "Buscas salir de la rutina",
+    colorFondo1: "#dde8e0",
+    colorFondo2: "#ebe5d2",
+    colorAcento: "#1f6f50",
+    colorSuave: "#e3f0e9",
+    colorFondo1Noche: "rgba(104, 201, 157, 0.14)",
+    colorFondo2Noche: "rgba(229, 163, 68, 0.1)",
+    colorAcentoNoche: "#68c99d",
+    colorSuaveNoche: "#1d2b24"
   },
   feliz: {
-    nombre: "Feliz y con energía",
-    emoji: "☀️",
-    inicioFrase: "Hoy vienes con buenísima vibra y ganas de aprovechar esa alegría",
-    colorFondo1: "#fff0b3",
-    colorFondo2: "#ffd8be",
-    colorAcento: "#c97a00",
-    colorSuave: "#fff9e6",
-    colorFondo1Noche: "rgba(245, 193, 78, 0.2)",
-    colorFondo2Noche: "rgba(244, 148, 102, 0.16)",
-    colorAcentoNoche: "#f7c259",
-    colorSuaveNoche: "#352d1f"
+    nombre: "Feliz",
+    emoji: "",
+    inicioFrase: "Vienes con buen humor",
+    colorFondo1: "#efe6cc",
+    colorFondo2: "#ecdcd0",
+    colorAcento: "#a8680a",
+    colorSuave: "#f5ecd6",
+    colorFondo1Noche: "rgba(229, 163, 68, 0.15)",
+    colorFondo2Noche: "rgba(235, 140, 99, 0.1)",
+    colorAcentoNoche: "#e5a344",
+    colorSuaveNoche: "#2f271a"
   },
   curioso: {
-    nombre: "Pensativo o Curioso",
-    emoji: "🔮",
-    inicioFrase: "Hoy tienes la mente despierta y con ganas de dejarte sorprender",
-    colorFondo1: "#eadcff",
-    colorFondo2: "#d6f0ff",
-    colorAcento: "#7b4ce2",
-    colorSuave: "#f6f1ff",
-    colorFondo1Noche: "rgba(168, 130, 252, 0.2)",
-    colorFondo2Noche: "rgba(104, 188, 245, 0.16)",
-    colorAcentoNoche: "#b794ff",
-    colorSuaveNoche: "#2c2439"
+    nombre: "Curioso",
+    emoji: "",
+    inicioFrase: "Tienes la mente despierta",
+    colorFondo1: "#e5dfec",
+    colorFondo2: "#dde6ec",
+    colorAcento: "#623b8c",
+    colorSuave: "#ece5f4",
+    colorFondo1Noche: "rgba(183, 148, 232, 0.14)",
+    colorFondo2Noche: "rgba(124, 180, 235, 0.1)",
+    colorAcentoNoche: "#b794e8",
+    colorSuaveNoche: "#282133"
   }
 };
 
 const DESTINOS_EMOCIONALES = {
   reir: {
-    nombre: "Reír y desconectar",
-    emoji: "😂",
-    metaFrase: "despejar la cabeza entre risas ligeras y cero preocupaciones",
-    colorFondo2: "#fff0b3",
-    colorAcento: "#c97a00",
-    colorSuave: "#fff9e6",
-    colorFondo2Noche: "rgba(245, 193, 78, 0.18)",
-    colorAcentoNoche: "#f7c259",
-    colorSuaveNoche: "#352d1f"
+    nombre: "Reír",
+    emoji: "",
+    metaFrase: "desconectar entre risas",
+    colorFondo2: "#efe6cc",
+    colorAcento: "#a8680a",
+    colorSuave: "#f5ecd6",
+    colorFondo2Noche: "rgba(229, 163, 68, 0.14)",
+    colorAcentoNoche: "#e5a344",
+    colorSuaveNoche: "#2f271a"
   },
   abrazo: {
-    nombre: "Sentir un abrazo cálido",
-    emoji: "☕",
-    metaFrase: "arropar el día con una película amable, humana y muy reconfortante",
-    colorFondo2: "#ffe0c2",
-    colorAcento: "#d96b38",
-    colorSuave: "#fff4ec",
-    colorFondo2Noche: "rgba(235, 134, 82, 0.18)",
-    colorAcentoNoche: "#f59e72",
-    colorSuaveNoche: "#352721"
+    nombre: "Abrazo cálido",
+    emoji: "",
+    metaFrase: "una historia tierna y acogedora",
+    colorFondo2: "#ebe0cf",
+    colorAcento: "#b84a27",
+    colorSuave: "#f6e7df",
+    colorFondo2Noche: "rgba(235, 140, 99, 0.14)",
+    colorAcentoNoche: "#eb8c63",
+    colorSuaveNoche: "#2f231d"
   },
   catarsis: {
-    nombre: "Soltar una lágrima (Catarsis)",
-    emoji: "💧",
-    metaFrase: "emocionarte de verdad, liberar tensión y quedarte en paz al terminar",
-    colorFondo2: "#d6ecff",
-    colorAcento: "#2c7be5",
-    colorSuave: "#eef7ff",
-    colorFondo2Noche: "rgba(96, 165, 250, 0.18)",
-    colorAcentoNoche: "#7db8ff",
-    colorSuaveNoche: "#222d3a"
+    nombre: "Desahogarme",
+    emoji: "",
+    metaFrase: "emocionarte y soltar tensión",
+    colorFondo2: "#dde5ec",
+    colorAcento: "#1f5c99",
+    colorSuave: "#e4edf5",
+    colorFondo2Noche: "rgba(124, 180, 235, 0.14)",
+    colorAcentoNoche: "#7cb4eb",
+    colorSuaveNoche: "#1e2732"
   },
   aventura: {
-    nombre: "Vivir una gran aventura",
-    emoji: "🚀",
-    metaFrase: "cambiar de aires por completo con un viaje vibrante lleno de ritmo",
-    colorFondo2: "#ffd6d6",
-    colorAcento: "#d64550",
-    colorSuave: "#fff0f0",
-    colorFondo2Noche: "rgba(235, 99, 112, 0.18)",
-    colorAcentoNoche: "#f88b96",
-    colorSuaveNoche: "#382427"
+    nombre: "Aventura",
+    emoji: "",
+    metaFrase: "un viaje lleno de ritmo",
+    colorFondo2: "#eddcd9",
+    colorAcento: "#b92d34",
+    colorSuave: "#f7e4e4",
+    colorFondo2Noche: "rgba(240, 123, 128, 0.14)",
+    colorAcentoNoche: "#f07b80",
+    colorSuaveNoche: "#302022"
   },
   inspiracion: {
-    nombre: "Maravillarme e inspirarme",
-    emoji: "✨",
-    metaFrase: "recargar ilusión y terminar los créditos con una sonrisa luminosa",
-    colorFondo2: "#d5f5e3",
-    colorAcento: "#218c62",
-    colorSuave: "#eefcf4",
-    colorFondo2Noche: "rgba(74, 212, 154, 0.18)",
-    colorAcentoNoche: "#63d6a3",
-    colorSuaveNoche: "#20312a"
+    nombre: "Inspiración",
+    emoji: "",
+    metaFrase: "terminar con ilusión",
+    colorFondo2: "#dde8e0",
+    colorAcento: "#1f6f50",
+    colorSuave: "#e3f0e9",
+    colorFondo2Noche: "rgba(104, 201, 157, 0.14)",
+    colorAcentoNoche: "#68c99d",
+    colorSuaveNoche: "#1d2b24"
   },
   misterio: {
-    nombre: "Resolver un buen misterio",
-    emoji: "🧩",
-    metaFrase: "atrapar tu atención en un enigma ingenioso que te haga olvidar el reloj",
-    colorFondo2: "#eadcff",
-    colorAcento: "#7b4ce2",
-    colorSuave: "#f6f1ff",
-    colorFondo2Noche: "rgba(168, 130, 252, 0.18)",
-    colorAcentoNoche: "#b794ff",
-    colorSuaveNoche: "#2c2439"
+    nombre: "Misterio",
+    emoji: "",
+    metaFrase: "un buen enigma que te atrape",
+    colorFondo2: "#e5dfec",
+    colorAcento: "#623b8c",
+    colorSuave: "#ece5f4",
+    colorFondo2Noche: "rgba(183, 148, 232, 0.14)",
+    colorAcentoNoche: "#b794e8",
+    colorSuaveNoche: "#282133"
   }
 };
 
-/* Mensajes especiales para combinaciones muy habituales (el resto se construye automáticamente) */
+/* Mensajes cortos para combinaciones habituales */
 const MENSAJES_ESPECIALES = {
-  "agotado+abrazo":
-    "Plan perfecto de manta y bebida caliente: si estás agotado y buscas un abrazo cálido, necesitas una historia dulce, sin sobresaltos y que te cuide.",
-  "estresado+reir":
-    "¡Botiquín antiestrés activado! Venir acelerado y elegir reír y desconectar es la mejor medicina para soltar los hombros.",
-  "estresado+abrazo":
-    "Cuando el día fue a mil por hora, una película cálida y tranquila actúa como una charla con tu mejor amigo.",
-  "melancolico+catarsis":
-    "A veces el mejor plan no es tapar la tristeza, sino acompañarla con una historia honesta que te permita desahogarte a gusto.",
-  "aburrido+aventura":
-    "¡Adiós aburrimiento! Pasamos del piloto automático a un viaje con ritmo, mundos nuevos y cero espacio para mirar el móvil.",
-  "curioso+misterio":
-    "La mente curiosa pide pistas, giros inteligentes y esa sensación deliciosa de intentar adivinar qué pasará antes del final."
+  "agotado+abrazo": "Plan de sofá y manta: una historia suave y sin sobresaltos.",
+  "estresado+reir": "Antiestrés inmediato: risas ligeras para soltar tensiones.",
+  "estresado+abrazo": "Una historia cálida y tranquila para bajar revoluciones.",
+  "melancolico+catarsis": "Una historia honesta para emocionarte y desahogarte a gusto.",
+  "aburrido+aventura": "Ritmo y mundos nuevos para sacudir la rutina.",
+  "curioso+misterio": "Pistas y giros inteligentes para atrapar tu atención."
 };
 
 /* --------------------------------------------------------------------------
@@ -410,6 +404,7 @@ const CONFIG_TMDB = {
   claveStorage: "el_plan_diario_tmdb_api_key",
   claveVistasStorage: "el_plan_diario_peliculas_vistas",
   claveBotiquinStorage: "el_plan_diario_botiquin_favoritas",
+  claveStreamingStorage: "el_plan_diario_streaming_prefs",
   // En producción usamos el proxy seguro de Netlify (/api/tmdb); aquí no guardamos ninguna clave pública
   llavePorDefecto: "",
   urlProxyServidor: "/api/tmdb",
@@ -417,10 +412,35 @@ const CONFIG_TMDB = {
   urlDiscover: "https://api.themoviedb.org/3/discover/movie",
   urlBasePoster: "https://image.tmdb.org/t/p/w500",
   urlBaseLogo: "https://image.tmdb.org/t/p/w92",
-  // AQUÍ PUEDES CAMBIAR EL PAÍS PARA "¿DÓNDE VERLA?" (Ej: "ES", "MX", "AR", "CO", "US")
+  // País activo para "¿Dónde verla?" y el filtro de plataformas (se actualiza con el selector de la Fase 19)
   paisStreaming: "ES",
   nombrePaisStreaming: "España",
   maximoPeliculas: 12
+};
+
+/* AQUÍ PUEDES AÑADIR O MODIFICAR LOS PAÍSES Y PLATAFORMAS DE STREAMING (FASE 19) */
+const PAISES_STREAMING = {
+  ES: "España",
+  MX: "México",
+  AR: "Argentina",
+  CO: "Colombia",
+  CL: "Chile",
+  PE: "Perú",
+  US: "Estados Unidos"
+};
+
+const PLATAFORMAS_STREAMING = {
+  "8": "Netflix",
+  "119": "Prime Video",
+  "337": "Disney+",
+  "1899": "Max",
+  "350": "Apple TV+",
+  "149": "Movistar Plus+",
+  "63": "Filmin",
+  "1773": "SkyShowtime",
+  "541": "RTVE Play",
+  "531": "Paramount+",
+  "283": "Crunchyroll"
 };
 
 /* --------------------------------------------------------------------------
@@ -512,7 +532,9 @@ const estado = {
   filtros: {
     tiempo: "cualquiera",
     energia: "cualquiera",
-    compania: "cualquiera"
+    compania: "cualquiera",
+    pais: "ES",
+    plataformas: []
   },
   buscandoPeliculas: false,
   peliculasCandidatas: [],
@@ -612,6 +634,7 @@ const botonOtraParecida = document.getElementById("dialog-similar-btn");
 const botonYaVistaDialog = document.getElementById("dialog-watched-btn");
 const botonFavoritoDialog = document.getElementById("dialog-favorite-btn");
 const botonCompartirDialog = document.getElementById("dialog-share-btn");
+const botonEntradaDialog = document.getElementById("dialog-ticket-btn");
 
 /* Referencias de la Fase 5: Filtros rápidos, Mi Botiquín y Notificaciones Toast */
 const botonNavFiltros = document.getElementById("hero-filters-btn");
@@ -622,6 +645,8 @@ const contadorNavBotiquin = document.getElementById("hero-botiquin-count");
 const radiosFiltroTiempo = document.querySelectorAll('input[name="filter-time"]');
 const radiosFiltroEnergia = document.querySelectorAll('input[name="filter-energy"]');
 const radiosFiltroCompania = document.querySelectorAll('input[name="filter-company"]');
+const selectPaisStreaming = document.getElementById("filter-country-select");
+const checkboxesPlataformas = document.querySelectorAll('input[name="filter-platform"]');
 const badgeFiltrosActivos = document.getElementById("active-filters-badge");
 const botonLimpiarFiltros = document.getElementById("reset-filters-btn");
 
@@ -732,16 +757,30 @@ function construirReceta(actualId, destinoId) {
   const etiquetaTiempo = esSoloTv
     ? filtroTiempo.etiquetaTv || filtroTiempo.etiqueta
     : filtroTiempo.etiqueta;
+  const nombresPlataformas = estado.filtros.plataformas
+    .map((id) => PLATAFORMAS_STREAMING[id])
+    .filter(Boolean);
+  const etiquetaPlataformas =
+    nombresPlataformas.length > 0
+      ? `📺 ${nombresPlataformas.slice(0, 3).join(", ")}${nombresPlataformas.length > 3 ? ` +${nombresPlataformas.length - 3}` : ""}`
+      : "";
+  const notaPlataformas =
+    nombresPlataformas.length > 0
+      ? `Filtramos para mostrar títulos disponibles en ${nombresPlataformas.join(", ")} (${CONFIG_TMDB.nombrePaisStreaming}).`
+      : "";
+
   const etiquetasFiltros = [
     etiquetaTiempo,
     filtroEnergia.etiqueta,
-    filtroCompania.etiqueta
+    filtroCompania.etiqueta,
+    etiquetaPlataformas
   ].filter(Boolean);
 
   const notasFiltros = [
     filtroTiempo.notaTexto,
     filtroEnergia.notaTexto,
-    filtroCompania.notaTexto
+    filtroCompania.notaTexto,
+    notaPlataformas
   ].filter(Boolean);
 
   const explicacionCompleta = [
@@ -753,10 +792,16 @@ function construirReceta(actualId, destinoId) {
   // Las series en TMDB suelen acumular menos votos que el cine; ajustamos el mínimo para no dejar vacía la cartelera
   const votosMinimosTv = Math.max(80, Math.round(base.votosMinimos * 0.45));
 
+  // Parámetros de plataformas y país para TMDB (Fase 19)
+  const watchRegion = estado.filtros.pais || CONFIG_TMDB.paisStreaming;
+  const withWatchProviders =
+    estado.filtros.plataformas.length > 0 ? estado.filtros.plataformas.join("|") : "";
+  const withWatchMonetization = withWatchProviders ? "flatrate|free|ads" : "";
+
   return {
     titulo: base.tituloReceta,
-    subtitulo: `De ${infoActual.emoji} ${infoActual.nombre} ➔ a ${infoDestino.emoji} ${infoDestino.nombre}`,
-    etiquetaAjuste: `${ajuste.emojiAjuste} ${ajuste.etiquetaAjuste}`,
+    subtitulo: `De ${infoActual.nombre} ➔ a ${infoDestino.nombre}`,
+    etiquetaAjuste: ajuste.etiquetaAjuste,
     generosIdeales: generosIdealesMostrar,
     generosEvitar: generosEvitarMostrar,
     ritmo: `${base.ritmo} · ${ajuste.ritmoExtra}`,
@@ -773,7 +818,10 @@ function construirReceta(actualId, destinoId) {
       vote_average_gte: notaActiva,
       vote_count_gte: base.votosMinimos,
       with_runtime_gte: runtimeGte,
-      with_runtime_lte: runtimeLte
+      with_runtime_lte: runtimeLte,
+      watch_region: watchRegion,
+      with_watch_providers: withWatchProviders,
+      with_watch_monetization_types: withWatchMonetization
     },
     parametrosTMDBTv: {
       language: "es-ES",
@@ -782,7 +830,10 @@ function construirReceta(actualId, destinoId) {
       vote_average_gte: notaActiva,
       vote_count_gte: votosMinimosTv,
       with_runtime_gte: runtimeGteTv,
-      with_runtime_lte: runtimeLteTv
+      with_runtime_lte: runtimeLteTv,
+      watch_region: watchRegion,
+      with_watch_providers: withWatchProviders,
+      with_watch_monetization_types: withWatchMonetization
     }
   };
 }
@@ -839,7 +890,7 @@ function crearEtiquetaGenero(genero, tipo) {
   const item = document.createElement("li");
   item.className = `genre-pill genre-pill-${tipo}`;
   item.dataset.tmdbId = String(genero.id);
-  item.textContent = `${genero.emoji} ${genero.nombre}`;
+  item.textContent = genero.nombre;
   return item;
 }
 
@@ -980,7 +1031,7 @@ function generarMensajePuente(actualId, destinoId) {
 
   const infoActual = EMOCIONES_ACTUALES[actualId];
   const infoDestino = DESTINOS_EMOCIONALES[destinoId];
-  return `${infoActual.inicioFrase}, y tu plan para hoy es ${infoDestino.metaFrase}. ¡Una combinación con muchísimo sentido!`;
+  return `${infoActual.inicioFrase} y buscas ${infoDestino.metaFrase}.`;
 }
 
 /**
@@ -1004,19 +1055,19 @@ function actualizarResumen() {
 
   // Actualizamos cápsula 1 (Cómo llegas hoy)
   if (infoActual) {
-    valorCapsulaActual.textContent = `${infoActual.emoji} ${infoActual.nombre}`;
+    valorCapsulaActual.textContent = infoActual.nombre;
     capsulaActual.classList.remove("is-empty");
   } else {
-    valorCapsulaActual.textContent = "Pendiente de elegir";
+    valorCapsulaActual.textContent = "Sin elegir";
     capsulaActual.classList.add("is-empty");
   }
 
   // Actualizamos cápsula 2 (Cómo quieres sentirte)
   if (infoDestino) {
-    valorCapsulaDestino.textContent = `${infoDestino.emoji} ${infoDestino.nombre}`;
+    valorCapsulaDestino.textContent = infoDestino.nombre;
     capsulaDestino.classList.remove("is-empty");
   } else {
-    valorCapsulaDestino.textContent = "Pendiente de elegir";
+    valorCapsulaDestino.textContent = "Sin elegir";
     capsulaDestino.classList.add("is-empty");
   }
 
@@ -1025,7 +1076,7 @@ function actualizarResumen() {
   botonReiniciar.hidden = !hayAlgunaSeleccion;
 
   if (infoActual && infoDestino) {
-    tituloPuente.textContent = `Hoy vienes ${infoActual.nombre.toLowerCase()} ➔ y buscas ${infoDestino.nombre.toLowerCase()}`;
+    tituloPuente.textContent = `${infoActual.nombre} ➔ ${infoDestino.nombre}`;
     mensajePuente.textContent = generarMensajePuente(estado.actual, estado.destino);
     botonSiguienteFase.disabled = false;
 
@@ -1045,22 +1096,23 @@ function actualizarResumen() {
     seccionPeliculas.hidden = true;
 
     if (infoActual) {
-      tituloPuente.textContent = `¡Genial! Empezamos desde: ${infoActual.emoji} ${infoActual.nombre}`;
-      mensajePuente.textContent = `${infoActual.inicioFrase}. Ahora elige una tarjeta del Paso 2 para completar tu puente emocional.`;
+      tituloPuente.textContent = `${infoActual.nombre} ➔ falta destino`;
+      mensajePuente.textContent = "Ahora elige cómo quieres sentirte en el Paso 2.";
       botonSiguienteFase.disabled = true;
     } else if (infoDestino) {
-      tituloPuente.textContent = `Tu meta de hoy: ${infoDestino.emoji} ${infoDestino.nombre}`;
-      mensajePuente.textContent = `Qué buen destino: ${infoDestino.metaFrase}. Elige ahora cómo te sientes hoy en el Paso 1.`;
+      tituloPuente.textContent = `Falta cómo estás ➔ ${infoDestino.nombre}`;
+      mensajePuente.textContent = "Ahora elige cómo estás hoy en el Paso 1.";
       botonSiguienteFase.disabled = true;
     } else {
-      tituloPuente.textContent = "Elige tus dos sensaciones para trazar tu plan";
+      tituloPuente.textContent = "Elige dos emociones";
       mensajePuente.innerHTML =
-        'Pulsa una tarjeta del <strong>Paso 1</strong> y otra del <strong>Paso 2</strong> para ver cómo cambia la atmósfera de tu sala y leer tu plan emocional de hoy.';
+        'Marca una emoción del <strong>Paso 1</strong> y otra del <strong>Paso 2</strong>.';
       botonSiguienteFase.disabled = true;
     }
   }
 
   actualizarTemaVisual();
+  sincronizarUrlActual();
 }
 
 /* --------------------------------------------------------------------------
@@ -1645,6 +1697,12 @@ async function consultarDiscoverPorTipo(
   }
   if (params.with_runtime_lte) {
     parametrosDiscover["with_runtime.lte"] = String(params.with_runtime_lte);
+  }
+  if (params.with_watch_providers) {
+    parametrosDiscover.watch_region = params.watch_region || CONFIG_TMDB.paisStreaming;
+    parametrosDiscover.with_watch_providers = params.with_watch_providers;
+    parametrosDiscover.with_watch_monetization_types =
+      params.with_watch_monetization_types || "flatrate|free|ads";
   }
 
   const { url, opcionesFetch } = prepararPeticionTMDB(ruta, apiKey, parametrosDiscover);
@@ -2408,6 +2466,8 @@ async function abrirDetallesPelicula(itemBaseBruto, esDesdeParecida = false) {
   mostrarEsqueletosModal();
   actualizarBotonFavoritoDialog(peliculaBase);
   restablecerBotonCompartir();
+  restablecerBotonEntrada();
+  sincronizarUrlActual();
 
   estadoDialog.classList.remove("is-error");
   estadoDialog.textContent = esSerie
@@ -2951,13 +3011,63 @@ function renderizarBotiquin() {
 }
 
 /**
+ * Guarda el país y las plataformas elegidas en el navegador (localStorage) — Fase 19.
+ */
+function guardarPreferenciasStreaming() {
+  try {
+    localStorage.setItem(
+      CONFIG_TMDB.claveStreamingStorage,
+      JSON.stringify({
+        pais: estado.filtros.pais,
+        plataformas: estado.filtros.plataformas
+      })
+    );
+  } catch {
+    // Si el navegador bloquea localStorage (modo privado), seguimos funcionando en memoria
+  }
+}
+
+/**
+ * Carga el país y las plataformas guardadas al abrir la página — Fase 19.
+ */
+function cargarPreferenciasStreaming() {
+  try {
+    const guardado = localStorage.getItem(CONFIG_TMDB.claveStreamingStorage);
+    if (guardado) {
+      const datos = JSON.parse(guardado);
+      if (datos && typeof datos.pais === "string" && PAISES_STREAMING[datos.pais]) {
+        estado.filtros.pais = datos.pais;
+      }
+      if (datos && Array.isArray(datos.plataformas)) {
+        estado.filtros.plataformas = datos.plataformas
+          .map((id) => String(id))
+          .filter((id) => Boolean(PLATAFORMAS_STREAMING[id]));
+      }
+    }
+  } catch {
+    // Ignoramos si hubiera datos corruptos en localStorage
+  }
+
+  CONFIG_TMDB.paisStreaming = estado.filtros.pais;
+  CONFIG_TMDB.nombrePaisStreaming = PAISES_STREAMING[estado.filtros.pais] || "España";
+
+  if (selectPaisStreaming) {
+    selectPaisStreaming.value = estado.filtros.pais;
+  }
+  checkboxesPlataformas.forEach((checkbox) => {
+    checkbox.checked = estado.filtros.plataformas.includes(checkbox.value);
+  });
+}
+
+/**
  * Actualiza la etiqueta de cuántos filtros rápidos opcionales están activos.
  */
 function actualizarIndicadorFiltros() {
   const activos = [
     estado.filtros.tiempo !== "cualquiera",
     estado.filtros.energia !== "cualquiera",
-    estado.filtros.compania !== "cualquiera"
+    estado.filtros.compania !== "cualquiera",
+    estado.filtros.plataformas.length > 0
   ].filter(Boolean).length;
 
   badgeFiltrosActivos.hidden = activos === 0;
@@ -2988,17 +3098,23 @@ function aplicarCambioFiltroMagico() {
 }
 
 /**
- * Restaura todos los filtros rápidos opcionales a "Cualquiera".
+ * Restaura todos los filtros rápidos opcionales a "Cualquiera" y desmarca las plataformas
+ * (conservando el país seleccionado por el usuario).
  */
 function limpiarFiltrosMagicos() {
   estado.filtros.tiempo = "cualquiera";
   estado.filtros.energia = "cualquiera";
   estado.filtros.compania = "cualquiera";
+  estado.filtros.plataformas = [];
 
   document.getElementById("time-any").checked = true;
   document.getElementById("energy-any").checked = true;
   document.getElementById("company-any").checked = true;
+  checkboxesPlataformas.forEach((checkbox) => {
+    checkbox.checked = false;
+  });
 
+  guardarPreferenciasStreaming();
   aplicarCambioFiltroMagico();
 }
 
@@ -3136,12 +3252,14 @@ function construirTextoCompartirPlan(pelicula) {
     lineas.push(`💛 Plan: ${origen} ➔ ${destino}`);
   }
 
+  const enlaceDirecto = construirEnlaceDirectoPlan(normalizada);
   lineas.push("");
-  lineas.push(`✨ Descubre el tuyo en El Plan Diario: ${URL_PUBLICA_PLAN_DIARIO}`);
+  lineas.push(`✨ Abre este plan directamente en El Plan Diario: ${enlaceDirecto}`);
 
   return {
     titulo: `${normalizada.title} — El Plan Diario`,
-    texto: lineas.join("\n")
+    texto: lineas.join("\n"),
+    url: enlaceDirecto
   };
 }
 
@@ -3260,11 +3378,752 @@ if (botonCompartirDialog) {
   botonCompartirDialog.addEventListener("click", compartirPlanActual);
 }
 
+/* ==========================================================================
+   FASE 20: ENLACES DIRECTOS (DEEP LINKING) E IMAGEN «ENTRADA DE CINE»
+   ==========================================================================
+   1. Genera URLs directas (?de=...&a=...&tipo=...&peli=...) para compartir el
+      plan exacto y abrirlo automáticamente al entrar por ese enlace.
+   2. Dibuja una imagen vertical (1080x1920) estilo entrada de cine clásica en
+      <canvas> lista para WhatsApp o Instagram Stories. */
+
+let inicializandoDesdeUrl = false;
+let temporizadorEntrada = null;
+let generandoEntradaCine = false;
+
+/**
+ * Construye una URL compartible con el puente emocional y la película/serie activa.
+ * Si usarOrigenActual es true, usa el dominio actual (ideal para history.replaceState).
+ */
+function construirEnlaceDirectoPlan(pelicula = null, usarOrigenActual = false) {
+  const base = usarOrigenActual
+    ? `${window.location.origin}${window.location.pathname}`
+    : `${URL_PUBLICA_PLAN_DIARIO}/`;
+
+  const params = new URLSearchParams();
+  if (estado.actual && EMOCIONES_ACTUALES[estado.actual]) {
+    params.set("de", estado.actual);
+  }
+  if (estado.destino && DESTINOS_EMOCIONALES[estado.destino]) {
+    params.set("a", estado.destino);
+  }
+
+  const item = pelicula ? normalizarItemTMDB(pelicula) : null;
+  if (item && item.id) {
+    params.set("tipo", item.media_type === "tv" ? "tv" : "movie");
+    params.set("peli", String(item.id));
+  } else if (estado.tipoContenido && estado.tipoContenido !== "movie") {
+    params.set("tipo", estado.tipoContenido);
+  }
+
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
+/**
+ * Mantiene la barra de direcciones sincronizada con el plan y ficha activos
+ * sin recargar la página (si el usuario copia la URL del navegador, funciona igual).
+ */
+function sincronizarUrlActual() {
+  if (inicializandoDesdeUrl) return;
+  if (!window.history || typeof window.history.replaceState !== "function") return;
+  try {
+    const nuevaUrl = construirEnlaceDirectoPlan(estado.peliculaModalActual, true);
+    window.history.replaceState(null, "", nuevaUrl);
+  } catch {
+    // Ignorar en entornos restringidos (ej. file://)
+  }
+}
+
+/**
+ * Lee los parámetros ?de=...&a=...&tipo=...&peli=... al abrir un enlace compartido.
+ */
+async function aplicarEnlaceDirectoInicial() {
+  const params = new URLSearchParams(window.location.search);
+  const de = params.get("de");
+  const a = params.get("a");
+  const tipo = params.get("tipo");
+  const peliParam = params.get("peli");
+
+  const tieneDeValido = Boolean(de && EMOCIONES_ACTUALES[de]);
+  const tieneAValido = Boolean(a && DESTINOS_EMOCIONALES[a]);
+  const tieneTipoValido = tipo === "movie" || tipo === "tv" || tipo === "all";
+  const peliId = peliParam && /^\d+$/.test(peliParam) ? Number(peliParam) : null;
+
+  if (!tieneDeValido && !tieneAValido && !tieneTipoValido && !peliId) {
+    return;
+  }
+
+  inicializandoDesdeUrl = true;
+  try {
+    if (tieneTipoValido) {
+      estado.tipoContenido = tipo;
+      radiosTipoContenido.forEach((radio) => {
+        radio.checked = radio.value === tipo;
+      });
+      actualizarTextosPorFormato();
+    }
+
+    if (tieneDeValido) {
+      estado.actual = de;
+      actualizarBotones(botonesActual, "current", estado.actual);
+    }
+
+    if (tieneAValido) {
+      estado.destino = a;
+      actualizarBotones(botonesDestino, "target", estado.destino);
+    }
+
+    actualizarResumen();
+
+    // Si llegan las dos emociones, desplegamos la receta automáticamente
+    if (tieneDeValido && tieneAValido) {
+      estado.recetaActual = construirReceta(estado.actual, estado.destino);
+      pintarReceta(estado.recetaActual);
+      estado.recetaVisible = true;
+      botonSiguienteFase.setAttribute("aria-expanded", "true");
+      showElement(tarjetaReceta);
+    }
+  } finally {
+    inicializandoDesdeUrl = false;
+  }
+
+  const puedeConsultarTmdb = Boolean(obtenerLlaveTmdb() || usarProxyServidor());
+
+  // Cargamos la cartelera en segundo plano si hay puente completo y conexión TMDB
+  if (tieneDeValido && tieneAValido && puedeConsultarTmdb) {
+    buscarPeliculasEnTMDB(1);
+  }
+
+  // Si el enlace trae una película o serie concreta, abrimos su ficha directamente
+  if (peliId) {
+    if (puedeConsultarTmdb) {
+      const mediaTypePeli = tipo === "tv" ? "tv" : "movie";
+      abrirDetallesPelicula({
+        id: peliId,
+        media_type: mediaTypePeli,
+        title: "Cargando plan compartido..."
+      });
+    } else {
+      mostrarToast("🔑 Añade tu API Key de TMDB para abrir la ficha del enlace compartido.");
+    }
+  }
+}
+
+/**
+ * Restablece el botón «🎟️ Guardar entrada» a su estado original.
+ */
+function restablecerBotonEntrada() {
+  if (!botonEntradaDialog) return;
+  clearTimeout(temporizadorEntrada);
+  temporizadorEntrada = null;
+  generandoEntradaCine = false;
+  botonEntradaDialog.removeAttribute("data-copied");
+  botonEntradaDialog.removeAttribute("data-failed");
+  botonEntradaDialog.removeAttribute("data-generating");
+  botonEntradaDialog.textContent = "🎟️ Guardar entrada";
+}
+
+function mostrarFeedbackBotonEntrada(exito, etiquetaVisible, mensajeAccesible) {
+  if (!botonEntradaDialog) return;
+  clearTimeout(temporizadorEntrada);
+  botonEntradaDialog.removeAttribute("data-copied");
+  botonEntradaDialog.removeAttribute("data-failed");
+  botonEntradaDialog.removeAttribute("data-generating");
+  botonEntradaDialog.setAttribute(exito ? "data-copied" : "data-failed", "");
+  botonEntradaDialog.textContent = etiquetaVisible;
+  anunciarAccesible(mensajeAccesible);
+
+  temporizadorEntrada = setTimeout(() => {
+    restablecerBotonEntrada();
+  }, 2600);
+}
+
+/**
+ * Carga una imagen externa con CORS habilitado (si falla o bloquea CORS, devuelve null).
+ */
+function cargarImagenCorsParaCanvas(url) {
+  return new Promise((resolve) => {
+    if (!url) {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timeout = setTimeout(() => resolve(null), 5000);
+    img.onload = () => {
+      clearTimeout(timeout);
+      resolve(img);
+    };
+    img.onerror = () => {
+      clearTimeout(timeout);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
+/**
+ * Divide un texto largo en varias líneas para que encaje limpio dentro del ancho máximo.
+ */
+function dividirTextoEnLineas(ctx, texto, maxAncho, maxLineas = 3) {
+  const palabras = String(texto || "").trim().split(/\s+/);
+  const lineas = [];
+  let lineaActual = "";
+
+  for (const palabra of palabras) {
+    const prueba = lineaActual ? `${lineaActual} ${palabra}` : palabra;
+    if (ctx.measureText(prueba).width <= maxAncho) {
+      lineaActual = prueba;
+    } else {
+      if (lineaActual) lineas.push(lineaActual);
+      lineaActual = palabra;
+      if (lineas.length === maxLineas - 1) break;
+    }
+  }
+  if (lineaActual && lineas.length < maxLineas) {
+    lineas.push(lineaActual);
+  }
+  if (lineas.length === maxLineas) {
+    const ultima = lineas[maxLineas - 1];
+    if (ctx.measureText(ultima).width > maxAncho) {
+      let recortada = ultima;
+      while (recortada.length > 3 && ctx.measureText(`${recortada}…`).width > maxAncho) {
+        recortada = recortada.slice(0, -1);
+      }
+      lineas[maxLineas - 1] = `${recortada}…`;
+    }
+  }
+  return lineas;
+}
+
+/**
+ * Dibuja un rectángulo redondeado en el contexto 2D (compatible con todos los navegadores).
+ */
+function trazarRectRedondeado(ctx, x, y, w, h, r) {
+  const radio = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radio, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radio);
+  ctx.arcTo(x + w, y + h, x, y + h, radio);
+  ctx.arcTo(x, y + h, x, y, radio);
+  ctx.arcTo(x, y, x + w, y, radio);
+  ctx.closePath();
+}
+
+/**
+ * Dibuja las tiras finas de película de 35mm (perforaciones y numeración)
+ * en los bordes izquierdo y derecho de la entrada de cine.
+ */
+function dibujarTiras35mm(ctx, ancho, alto, anchoTira, paleta) {
+  // Bandas oscuras de celuloide a izquierda y derecha
+  ctx.fillStyle = paleta.tiraFondo;
+  ctx.fillRect(0, 0, anchoTira, alto);
+  ctx.fillRect(ancho - anchoTira, 0, anchoTira, alto);
+
+  // Línea interior sutil que separa el celuloide del papel
+  ctx.strokeStyle = paleta.tiraBorde;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(anchoTira, 0);
+  ctx.lineTo(anchoTira, alto);
+  ctx.moveTo(ancho - anchoTira, 0);
+  ctx.lineTo(ancho - anchoTira, alto);
+  ctx.stroke();
+
+  // Perforaciones rectangulares clásicas de 35mm
+  const perfW = 24;
+  const perfH = 34;
+  const paso = 68;
+  const xIzq = (anchoTira - perfW) / 2;
+  const xDer = ancho - anchoTira + (anchoTira - perfW) / 2;
+
+  ctx.fillStyle = paleta.tiraPerforacion;
+  for (let y = 26; y < alto - 20; y += paso) {
+    trazarRectRedondeado(ctx, xIzq, y, perfW, perfH, 5);
+    ctx.fill();
+    trazarRectRedondeado(ctx, xDer, y, perfW, perfH, 5);
+    ctx.fill();
+  }
+
+  // Pequeñas marcas de fotograma (35A, 36A, 37A...) en los huecos
+  const marcas = ["35A", "36A", "37A", "38A"];
+  ctx.fillStyle = paleta.tiraMarca;
+  ctx.font = '700 13px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.textAlign = "center";
+  marcas.forEach((marca, i) => {
+    const yMarca = 245 + i * 320;
+    if (yMarca < alto - 60) {
+      ctx.save();
+      ctx.translate(anchoTira / 2, yMarca);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(marca, 0, 4);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(ancho - anchoTira / 2, yMarca);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillText(marca, 0, 4);
+      ctx.restore();
+    }
+  });
+}
+
+/**
+ * Dibuja un sello circular vintage rotado ("SELECCIÓN DEL DÍA").
+ */
+function dibujarSelloVintage(ctx, cx, cy, radio, paleta) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.18);
+
+  // Fondo suave semitransparente para que se lea incluso sobre el póster
+  ctx.beginPath();
+  ctx.arc(0, 0, radio, 0, Math.PI * 2);
+  ctx.fillStyle = paleta.selloFondo;
+  ctx.fill();
+
+  // Doble aro del sello
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = paleta.acento;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, radio - 7, 0, Math.PI * 2);
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Texto del sello
+  ctx.fillStyle = paleta.acento;
+  ctx.textAlign = "center";
+  ctx.font = '700 13px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillText("SELECCIÓN", 0, -10);
+  ctx.font = '700 16px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillText("DEL DÍA", 0, 10);
+  ctx.font = '700 13px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillText("★ ★ ★", 0, 28);
+
+  ctx.restore();
+}
+
+/**
+ * Dibuja un código de barras minimalista determinista a partir del ID del título.
+ */
+function dibujarCodigoBarras(ctx, xInicio, yInicio, anchoTotal, alto, semilla, color) {
+  ctx.fillStyle = color;
+  let x = xInicio;
+  let valor = Math.abs(Number(semilla) || 42) + 137;
+  while (x < xInicio + anchoTotal - 4) {
+    valor = (valor * 1664525 + 1013904223) % 4294967296;
+    const grosor = [2, 3, 5, 7][valor % 4];
+    const hueco = [3, 4, 6][(valor >> 3) % 3];
+    if (x + grosor <= xInicio + anchoTotal) {
+      ctx.fillRect(x, yInicio, grosor, alto);
+    }
+    x += grosor + hueco;
+  }
+}
+
+/**
+ * Genera un <canvas> vertical compacto (1080x1440, proporción 3:4) con estética
+ * de entrada vintage de festival indie + tiras finas de 35mm, respetando
+ * Modo Día (papel crema) o Modo Cine Nocturno 35mm (carbón y ámbar).
+ */
+async function dibujarEntradaDeCineEnCanvas(pelicula) {
+  const normalizada = normalizarItemTMDB(pelicula);
+  const esSerie = normalizada.media_type === "tv";
+  const esNocturno =
+    document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme && obtenerEsquemaSistema() === "dark");
+
+  // AQUÍ PUEDES PERSONALIZAR LOS COLORES DE LA ENTRADA DE CINE EN MODO DÍA Y NOCHE
+  const paleta = esNocturno
+    ? {
+        papel: "#1d1a17",
+        papelSecundario: "#27221d",
+        tinta: "#f3ece0",
+        tintaSuave: "#b5aa9d",
+        borde: "#413930",
+        acento: "#e0a458",
+        acentoTexto: "#141210",
+        tiraFondo: "#0d0c0b",
+        tiraBorde: "#2e2822",
+        tiraPerforacion: "#25211d",
+        tiraMarca: "rgba(224, 164, 88, 0.72)",
+        selloFondo: "rgba(29, 26, 23, 0.92)"
+      }
+    : {
+        papel: "#f7f1e5",
+        papelSecundario: "#efe6d6",
+        tinta: "#1b1917",
+        tintaSuave: "#5e564d",
+        borde: "#cfc2ae",
+        acento: "#b83227",
+        acentoTexto: "#fdfaf3",
+        tiraFondo: "#1b1917",
+        tiraBorde: "#35302b",
+        tiraPerforacion: "#efe6d6",
+        tiraMarca: "rgba(239, 230, 214, 0.78)",
+        selloFondo: "rgba(247, 241, 229, 0.94)"
+      };
+
+  const ancho = 1080;
+  const alto = 1440;
+  const anchoTira = 56;
+  const xPapel = anchoTira;
+  const wPapel = ancho - anchoTira * 2;
+  const padX = 54;
+  const xContenido = xPapel + padX;
+  const wContenido = wPapel - padX * 2;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = ancho;
+  canvas.height = alto;
+  const ctx = canvas.getContext("2d");
+
+  // 1. Fondo de papel crema (Día) o carbón 35mm (Noche)
+  ctx.fillStyle = paleta.papel;
+  ctx.fillRect(0, 0, ancho, alto);
+
+  // 2. Tiras finas de película 35mm a izquierda y derecha
+  dibujarTiras35mm(ctx, ancho, alto, anchoTira, paleta);
+
+  // Marco editorial sutil interior
+  ctx.strokeStyle = paleta.borde;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(xPapel + 24, 28, wPapel - 48, alto - 56);
+
+  // 3. Cabecera de taquilla (izquierda título, derecha número de entrada)
+  const numeroEntrada = String((Math.abs(Number(normalizada.id) || 42) % 900) + 100);
+  ctx.fillStyle = paleta.acento;
+  ctx.font = '700 24px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.textAlign = "left";
+  ctx.fillText("EL PLAN DIARIO · ENTRADA DE CINE", xContenido, 84);
+
+  ctx.fillStyle = paleta.tintaSuave;
+  ctx.textAlign = "right";
+  ctx.fillText(`N.º ${numeroEntrada}`, xContenido + wContenido, 84);
+
+  ctx.strokeStyle = paleta.borde;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(xContenido, 108);
+  ctx.lineTo(xContenido + wContenido, 108);
+  ctx.stroke();
+
+  // 4. Bloque principal compacto en 2 columnas: Póster (izq) + Título y sinopsis corta (der)
+  const posterW = 310;
+  const posterH = 460;
+  const posterX = xContenido;
+  const posterY = 148;
+
+  const urlPoster = normalizada.poster_path
+    ? `${CONFIG_TMDB.baseImagenes}w500${normalizada.poster_path}`
+    : "";
+  const imgPoster = await cargarImagenCorsParaCanvas(urlPoster);
+
+  if (imgPoster) {
+    ctx.save();
+    trazarRectRedondeado(ctx, posterX, posterY, posterW, posterH, 16);
+    ctx.clip();
+    ctx.drawImage(imgPoster, posterX, posterY, posterW, posterH);
+    ctx.restore();
+
+    // Doble marco editorial alrededor del póster
+    trazarRectRedondeado(ctx, posterX, posterY, posterW, posterH, 16);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = paleta.borde;
+    ctx.stroke();
+  } else {
+    // Respaldo limpio estilo cartel indie si CORS bloquea la imagen o no hay póster
+    trazarRectRedondeado(ctx, posterX, posterY, posterW, posterH, 16);
+    ctx.fillStyle = paleta.papelSecundario;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = paleta.borde;
+    ctx.stroke();
+
+    trazarRectRedondeado(ctx, posterX + 16, posterY + 16, posterW - 32, posterH - 32, 10);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = paleta.acento;
+    ctx.stroke();
+
+    ctx.fillStyle = paleta.acento;
+    ctx.font = '700 20px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.textAlign = "center";
+    ctx.fillText(esSerie ? "SESIÓN DE SERIE" : "SESIÓN DE CINE", posterX + posterW / 2, posterY + 175);
+
+    ctx.fillStyle = paleta.tinta;
+    ctx.font = '700 34px "Fraunces", Georgia, serif';
+    const lineasCartel = dividirTextoEnLineas(ctx, normalizada.title, posterW - 60, 4);
+    lineasCartel.forEach((linea, i) => {
+      ctx.fillText(linea, posterX + posterW / 2, posterY + 230 + i * 42);
+    });
+  }
+
+  // Sello circular vintage en la esquina inferior derecha del póster
+  dibujarSelloVintage(ctx, posterX + posterW - 14, posterY + posterH - 18, 56, paleta);
+
+  // Columna derecha: Etiqueta de sesión + Título grande + frase breve
+  const colDerX = posterX + posterW + 46;
+  const colDerW = xContenido + wContenido - colDerX;
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = paleta.acento;
+  ctx.font = '700 22px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillText(esSerie ? "FESTIVAL EN CASA · SERIE" : "FESTIVAL EN CASA · 35MM", colDerX, posterY + 34);
+
+  ctx.fillStyle = paleta.tinta;
+  ctx.font = '700 54px "Fraunces", Georgia, serif';
+  const lineasTitulo = dividirTextoEnLineas(ctx, normalizada.title, colDerW, 4);
+  lineasTitulo.forEach((linea, idx) => {
+    ctx.fillText(linea, colDerX, posterY + 104 + idx * 64);
+  });
+
+  // Línea decorativa bajo el título
+  const yPostTitulo = posterY + 104 + lineasTitulo.length * 64 + 8;
+  ctx.strokeStyle = paleta.acento;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(colDerX, yPostTitulo);
+  ctx.lineTo(colDerX + 86, yPostTitulo);
+  ctx.stroke();
+
+  // Breve resumen o eslogan acogedor en la columna derecha para aprovechar el espacio
+  const textoResumen =
+    normalizada.overview && normalizada.overview.trim().length > 0
+      ? normalizada.overview.trim()
+      : "Tu recomendación de cine elegida a medida según cómo te sientes hoy.";
+  ctx.fillStyle = paleta.tintaSuave;
+  ctx.font = '400 24px "DM Sans", system-ui, sans-serif';
+  const lineasResumen = dividirTextoEnLineas(ctx, textoResumen, colDerW, 4);
+  lineasResumen.forEach((linea, i) => {
+    ctx.fillText(linea, colDerX, yPostTitulo + 46 + i * 34);
+  });
+
+  // 5. Tabla de taquilla en 3 columnas (FORMATO | AÑO | NOTA)
+  const yTabla = 670;
+  const hTabla = 122;
+  const colW = wContenido / 3;
+  const anio = normalizada.release_date ? normalizada.release_date.slice(0, 4) : "Sin año";
+  const nota =
+    typeof normalizada.vote_average === "number" && normalizada.vote_average > 0
+      ? `★ ${normalizada.vote_average.toFixed(1)} / 10`
+      : "★ Recomendada";
+  const etiquetaTipo = esSerie ? "SERIE" : "PELÍCULA";
+
+  ctx.strokeStyle = paleta.borde;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(xContenido, yTabla, wContenido, hTabla);
+
+  // Separadores verticales de la tabla
+  ctx.beginPath();
+  ctx.moveTo(xContenido + colW, yTabla);
+  ctx.lineTo(xContenido + colW, yTabla + hTabla);
+  ctx.moveTo(xContenido + colW * 2, yTabla);
+  ctx.lineTo(xContenido + colW * 2, yTabla + hTabla);
+  ctx.stroke();
+
+  const columnas = [
+    { etiqueta: "FORMATO", valor: etiquetaTipo },
+    { etiqueta: "AÑO", valor: anio },
+    { etiqueta: "NOTA", valor: nota }
+  ];
+
+  ctx.textAlign = "center";
+  columnas.forEach((col, i) => {
+    const cx = xContenido + colW * i + colW / 2;
+    ctx.fillStyle = paleta.tintaSuave;
+    ctx.font = '600 20px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText(col.etiqueta, cx, yTabla + 44);
+
+    ctx.fillStyle = paleta.tinta;
+    ctx.font = '700 30px "DM Sans", system-ui, sans-serif';
+    ctx.fillText(col.valor, cx, yTabla + 92);
+  });
+
+  // 6. Línea de corte perforada con muescas laterales
+  const yPerforacion = 856;
+  const radioMuesca = 26;
+
+  ctx.save();
+  ctx.setLineDash([12, 10]);
+  ctx.strokeStyle = paleta.borde;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(xPapel + 36, yPerforacion);
+  ctx.lineTo(xPapel + wPapel - 36, yPerforacion);
+  ctx.stroke();
+  ctx.restore();
+
+  // Muescas semicirculares en el borde interior del papel
+  ctx.fillStyle = paleta.tiraFondo;
+  ctx.beginPath();
+  ctx.arc(xPapel, yPerforacion, radioMuesca, -Math.PI / 2, Math.PI / 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(xPapel + wPapel, yPerforacion, radioMuesca, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.fill();
+
+  // 7. Talón inferior compacto: Puente Emocional, Dónde verla y Código de barras
+  let yTalon = yPerforacion + 66;
+  ctx.textAlign = "center";
+
+  if (
+    estado.actual &&
+    estado.destino &&
+    EMOCIONES_ACTUALES[estado.actual] &&
+    DESTINOS_EMOCIONALES[estado.destino]
+  ) {
+    const origen = EMOCIONES_ACTUALES[estado.actual].nombre;
+    const destino = DESTINOS_EMOCIONALES[estado.destino].nombre;
+
+    ctx.fillStyle = paleta.tintaSuave;
+    ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText("PUENTE EMOCIONAL DE HOY", ancho / 2, yTalon);
+
+    const textoPuente = `${origen}  ➔  ${destino}`;
+    ctx.font = '700 34px "DM Sans", system-ui, sans-serif';
+    const anchoTexto = ctx.measureText(textoPuente).width;
+    const pillW = Math.min(wContenido - 40, anchoTexto + 76);
+    const pillH = 68;
+    const pillX = (ancho - pillW) / 2;
+    const pillY = yTalon + 22;
+
+    trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
+    ctx.fillStyle = paleta.acento;
+    ctx.fill();
+
+    ctx.fillStyle = paleta.acentoTexto;
+    ctx.fillText(textoPuente, ancho / 2, pillY + 45);
+    yTalon = pillY + pillH + 58;
+  } else {
+    yTalon += 12;
+  }
+
+  // Plataformas disponibles
+  const plataformas = obtenerNombresPlataformasParaCompartir(pelicula);
+  ctx.fillStyle = paleta.tintaSuave;
+  ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillText("DÓNDE VERLA", ancho / 2, yTalon);
+
+  ctx.fillStyle = paleta.tinta;
+  ctx.font = '600 30px "DM Sans", system-ui, sans-serif';
+  const textoPlataformas =
+    plataformas.length > 0 ? plataformas.join(" · ") : "Consulta disponibilidad en la ficha";
+  const lineasPlat = dividirTextoEnLineas(ctx, textoPlataformas, wContenido - 40, 2);
+  lineasPlat.forEach((linea, i) => {
+    ctx.fillText(linea, ancho / 2, yTalon + 42 + i * 38);
+  });
+
+  // Código de barras minimalista y URL al pie
+  const barcodeW = 420;
+  const barcodeH = 56;
+  const barcodeX = (ancho - barcodeW) / 2;
+  const barcodeY = alto - 156;
+  dibujarCodigoBarras(ctx, barcodeX, barcodeY, barcodeW, barcodeH, normalizada.id, paleta.tinta);
+
+  ctx.fillStyle = paleta.tintaSuave;
+  ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.textAlign = "center";
+  ctx.fillText("el-plan-diario.netlify.app", ancho / 2, alto - 62);
+
+  return canvas;
+}
+
+/**
+ * Convierte el canvas en PNG y lo comparte (en móviles compatibles) o lo descarga.
+ */
+async function generarYCompartirEntradaCine() {
+  const actual = estado.peliculaModalActual;
+  if (!actual || !actual.id || generandoEntradaCine) return;
+
+  generandoEntradaCine = true;
+  if (botonEntradaDialog) {
+    botonEntradaDialog.setAttribute("data-generating", "");
+    botonEntradaDialog.textContent = "⏳ Creando entrada...";
+  }
+
+  try {
+    const canvas = await dibujarEntradaDeCineEnCanvas(actual);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("NO_BLOB");
+
+    const normalizada = normalizarItemTMDB(actual);
+    const slug = (normalizada.title || "plan")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40);
+    const nombreArchivo = `entrada-el-plan-diario-${slug || "hoy"}.png`;
+    const archivo = new File([blob], nombreArchivo, { type: "image/png" });
+
+    // 1. Si el dispositivo soporta compartir imágenes (móviles Android/iOS)
+    if (
+      typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function" &&
+      navigator.canShare({ files: [archivo] })
+    ) {
+      try {
+        await navigator.share({
+          files: [archivo],
+          title: `${normalizada.title} — El Plan Diario`,
+          text: `Mi entrada de cine para hoy: ${normalizada.title}`
+        });
+        mostrarFeedbackBotonEntrada(
+          true,
+          "✅ ¡Entrada compartida!",
+          "Imagen de entrada de cine compartida."
+        );
+        return;
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          restablecerBotonEntrada();
+          return;
+        }
+        // Si falló el compartido nativo, continuamos con descarga directa
+      }
+    }
+
+    // 2. Descarga directa en escritorio o navegadores sin Web Share de archivos
+    const urlDescarga = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = urlDescarga;
+    enlace.download = nombreArchivo;
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(urlDescarga), 4000);
+
+    mostrarFeedbackBotonEntrada(
+      true,
+      "✅ ¡Entrada guardada!",
+      "Imagen de entrada de cine descargada en tu dispositivo."
+    );
+  } catch {
+    mostrarFeedbackBotonEntrada(
+      false,
+      "⚠️ Error al crear",
+      "No se pudo generar la imagen de la entrada de cine."
+    );
+  } finally {
+    generandoEntradaCine = false;
+  }
+}
+
+if (botonEntradaDialog) {
+  botonEntradaDialog.addEventListener("click", generarYCompartirEntradaCine);
+}
+
 /* Escuchamos el selector rápido Películas | Series | Todo (Fase 7) */
 radiosTipoContenido.forEach((radio) => {
   radio.addEventListener("change", () => {
     estado.tipoContenido = radio.value;
     actualizarTextosPorFormato();
+    sincronizarUrlActual();
     if (estado.actual && estado.destino && estado.recetaVisible) {
       estado.recetaActual = construirReceta(estado.actual, estado.destino);
       pintarReceta(estado.recetaActual);
@@ -3297,6 +4156,30 @@ radiosFiltroEnergia.forEach((radio) => {
 radiosFiltroCompania.forEach((radio) => {
   radio.addEventListener("change", () => {
     estado.filtros.compania = radio.value;
+    aplicarCambioFiltroMagico();
+  });
+});
+
+/* Escuchamos el selector de país y los chips de plataformas (Fase 19) */
+if (selectPaisStreaming) {
+  selectPaisStreaming.addEventListener("change", () => {
+    const codigoPais = selectPaisStreaming.value;
+    if (!PAISES_STREAMING[codigoPais]) return;
+    estado.filtros.pais = codigoPais;
+    CONFIG_TMDB.paisStreaming = codigoPais;
+    CONFIG_TMDB.nombrePaisStreaming = PAISES_STREAMING[codigoPais];
+    guardarPreferenciasStreaming();
+    aplicarCambioFiltroMagico();
+    mostrarToast(`🌍 País de streaming: ${CONFIG_TMDB.nombrePaisStreaming}`);
+  });
+}
+
+checkboxesPlataformas.forEach((checkbox) => {
+  checkbox.addEventListener("change", () => {
+    estado.filtros.plataformas = Array.from(checkboxesPlataformas)
+      .filter((input) => input.checked)
+      .map((input) => input.value);
+    guardarPreferenciasStreaming();
     aplicarCambioFiltroMagico();
   });
 });
@@ -3336,7 +4219,10 @@ botonVaciarBotiquin.addEventListener("click", () => {
 dialogDetalle.addEventListener("close", () => {
   trailerDialog.replaceChildren();
   estado.cargandoDetalleId = null;
+  estado.peliculaModalActual = null;
   restablecerBotonCompartir();
+  restablecerBotonEntrada();
+  sincronizarUrlActual();
   dialogDetalle.returnValue = "";
 });
 
@@ -3512,7 +4398,7 @@ function aplicarEsquemaColor(valorGuardado) {
     delete document.documentElement.dataset.theme;
   }
   if (metaThemeColor) {
-    metaThemeColor.content = esquemaEfectivo === "dark" ? "#0f0d15" : "#fff8f0";
+    metaThemeColor.content = esquemaEfectivo === "dark" ? "#141210" : "#f4efe4";
   }
 }
 
@@ -3648,9 +4534,13 @@ if (botonSorprendemeHoy) {
 
 // Inicializamos la vista al cargar la página por primera vez
 aplicarEsquemaColor(obtenerEsquemaGuardado());
+cargarPreferenciasStreaming();
 actualizarTextosPorFormato();
 actualizarEstadoVisualLlave();
 actualizarCajonPeliculasVistas();
 actualizarIndicadorFiltros();
 renderizarBotiquin();
+inicializandoDesdeUrl = true;
 actualizarResumen();
+inicializandoDesdeUrl = false;
+aplicarEnlaceDirectoInicial();
