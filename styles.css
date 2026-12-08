@@ -4497,3 +4497,83 @@ dialog::backdrop {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   PÁGINA 404 (ESTILO ENTRADA DE CINE CLÁSICA)
+   Aquí puedes personalizar el espaciado o bordes de la tarjeta de 404.html
+   ========================================================================== */
+.error-page-body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+
+.error-page-main {
+  width: 100%;
+  max-width: 520px;
+}
+
+.error-ticket-card {
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 32px 28px;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(24, 23, 21, 0.08);
+}
+
+.error-ticket-stub {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  width: 100%;
+  border-bottom: 1.5px dashed var(--border-soft);
+}
+
+.error-ticket-icon {
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+}
+
+.error-ticket-code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--mood-accent);
+}
+
+.error-ticket-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.15;
+  color: var(--text-main);
+  margin: 0 0 12px;
+}
+
+.error-ticket-text {
+  color: var(--text-soft);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0 0 26px;
+}
+
+.error-ticket-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.error-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  min-height: 46px;
+  padding: 0 24px;
+}

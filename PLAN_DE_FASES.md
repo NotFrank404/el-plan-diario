@@ -30,8 +30,8 @@
 | **Fase 19** | **Filtro de plataformas de streaming y país (España / LATAM)** 🌍 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Extiende los filtros opcionales existentes (`with_watch_providers` y `watch_region` en TMDB) y guarda las plataformas/país en `localStorage`. Cambio muy acotado que ahorra tokens en esfuerzo bajo. |
 | **Fase 20** | **Enlaces directos compartibles e imagen «Entrada de cine»** 🎟️ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Genera URLs directas al plan/película (`?de=...&a=...&peli=...`) y dibuja una imagen vertical tipo entrada de cine en `<canvas>` para WhatsApp/Instagram Stories; el esfuerzo medio evita reintentos de diseño. |
 | **Fase 21** | **SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción)** 🔍 | ✅ **COMPLETADA** | *(Ya realizada)* | — |
-| **Fase 22** *(Día 1)* | **Identidad coherente, iconos reales de app y página `404.html`** 🎟️ | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Rediseña `icon.svg` al estilo taquilla clásica, añade iconos PNG para iOS/Android, actualiza `manifest.webmanifest` y crea `404.html`. |
-| **Fase 23** *(Día 2)* | **Blindaje para tráfico real (caché CDN y seguridad)** 🛡️ | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Activa caché CDN en `netlify/functions/tmdb.mjs`, cabeceras de seguridad en `netlify.toml` y botón «Reintentar» en errores de red. |
+| **Fase 22** *(Día 1)* | **Identidad coherente, iconos reales de app y página `404.html`** 🎟️ | ✅ **COMPLETADA** | *(Ya realizada)* | — |
+| **Fase 23** *(Día 2)* | **Blindaje para tráfico real (caché CDN y seguridad)** 🛡️ | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Activa caché CDN en `netlify/functions/tmdb.mjs`, cabeceras de seguridad en `netlify.toml` y botón «Reintentar» en errores de red. |
 | **Fase 24** *(Día 3)* | **Enganche en 5 segundos: atajos rápidos y «El Plan del Día»** ⚡ | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade 3–4 atajos de 1 clic en portada y una recomendación diaria automática para que visitas frías vean valor al instante. |
 | **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ⬜ **PENDIENTE** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
 | **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
@@ -212,17 +212,16 @@
 
 ---
 
-### ⏳ Fase 22 (Día 1): Identidad coherente, iconos reales de app y página `404.html` — SIGUIENTE
-- **Archivos a crear / actualizar:** `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `manifest.webmanifest`, `index.html`, `404.html`, `styles.css`
-- **Alcance:**
-  1. Rediseñar `icon.svg` para que encaje con la estética actual de **Taquilla y Entrada de Cine Clásica** (papel crema `#f4efe4`, tinta `#1b1917`, acento cálido).
-  2. Generar iconos PNG reales (`192×192`, `512×512` y `180×180` para `apple-touch-icon.png`) y actualizar `manifest.webmanifest` (`background_color`, `theme_color`, iconos `any` y `maskable`) junto con las etiquetas `<link>` de `index.html`.
-  3. Crear `404.html` con la estética de la web y un botón directo para volver a la cartelera (cerrando la redirección ya declarada en `netlify.toml`).
-- **Verificación:** Comprobar en local (`http://127.0.0.1:8080` y `/404.html`) en escritorio y móvil, revisar que el manifiesto y los iconos cargan sin errores de consola y subir a GitHub.
+### ✅ Fase 22 (Día 1): Identidad coherente, iconos reales de app y página `404.html` — COMPLETADA
+- **Archivos creados / actualizados:** `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `manifest.webmanifest`, `index.html`, `404.html`, `styles.css`
+- **Qué hace:**
+  1. Rediseña `icon.svg` con la estética de **Taquilla y Entrada de Cine Clásica** (papel crema `#f4efe4`, tinta oscura `#1b1917`, talón rojo editorial `#b83327` y proyección ámbar `#e5a344`) respetando la zona segura para iconos `maskable`.
+  2. Genera los iconos PNG reales (`icon-192.png`, `icon-512.png` y `apple-touch-icon.png` de `180×180`), actualiza `manifest.webmanifest` (`background_color`, `theme_color` y entradas `any` y `maskable` separadas) y conecta los enlaces de iconos en `index.html`.
+  3. Crea `404.html` con diseño de entrada de cine clásica, soporte automático para Modo Día / Modo Cine Nocturno y botón directo **«Volver a la cartelera»** cerrando las redirecciones de `netlify.toml`.
 
 ---
 
-### ⬜ Fase 23 (Día 2): Blindaje para tráfico real (caché CDN y seguridad) — PENDIENTE
+### ⏳ Fase 23 (Día 2): Blindaje para tráfico real (caché CDN y seguridad) — SIGUIENTE
 - **Archivos a actualizar:** `netlify/functions/tmdb.mjs`, `netlify.toml`, `app.js`, `styles.css`
 - **Alcance:**
   1. Activar caché en el CDN de Netlify (`Netlify-CDN-Cache-Control` / `Cache-Control` con `stale-while-revalidate`) en `netlify/functions/tmdb.mjs` para absorber picos de visitas desde anuncios sin agotar cuota ni ralentizar respuestas.
