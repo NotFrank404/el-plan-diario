@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <!-- Declaramos soporte para modo día y modo cine nocturno -->
   <meta name="color-scheme" content="light dark" />
-  <!-- Color de la barra superior del navegador móvil en modo día y modo noche -->
-  <meta name="theme-color" id="meta-theme-color" content="#fff8f0" />
+  <!-- Color de la barra superior del navegador móvil en modo día (papel) y modo noche (35mm) -->
+  <meta name="theme-color" id="meta-theme-color" content="#f4efe4" />
   <!-- Toque de App al pulsar "Añadir a pantalla de inicio" en iPhone y Android -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,6 +15,13 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
+  <!-- Tipografías editoriales de taquilla y guion (con respaldo local si no hay conexión) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <!-- Evita parpadeos de color al cargar si ya elegiste Modo noche o Modo día -->
   <script>
     try {
@@ -27,7 +34,7 @@
       }
       var metaTheme = document.getElementById("meta-theme-color");
       if (metaTheme) {
-        metaTheme.content = activeScheme === "dark" ? "#0f0d15" : "#fff8f0";
+        metaTheme.content = activeScheme === "dark" ? "#141210" : "#f4efe4";
       }
     } catch (e) {}
   </script>
@@ -67,12 +74,11 @@
     <header class="hero">
       <div class="hero-top-bar">
         <div class="brand-badge">
-          <span aria-hidden="true">🍿</span>
-          <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DE BIENVENIDA DE LA CABECERA -->
-          <span>Tu puente emocional de cine y series</span>
+          <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DE LA CABECERA -->
+          <span>Cartelera emocional</span>
         </div>
 
-        <!-- Botón compacto para abrir los Filtros opcionales (Toques Mágicos) en una ventana modal (Fase 9) -->
+        <!-- Botón compacto para abrir los Filtros opcionales en una ventana modal -->
         <button
           type="button"
           id="hero-filters-btn"
@@ -81,12 +87,11 @@
           command="show-modal"
           aria-haspopup="dialog"
         >
-          <span aria-hidden="true">🪄</span>
-          <span>Filtros opcionales</span>
+          <span>Filtros</span>
           <span id="hero-filters-count" class="filters-count-pill" hidden>0</span>
         </button>
 
-        <!-- Acceso rápido a tus películas guardadas en un panel modal (Fase 16) -->
+        <!-- Acceso rápido a tus películas guardadas en un panel modal -->
         <button
           type="button"
           id="hero-botiquin-btn"
@@ -95,23 +100,22 @@
           command="show-modal"
           aria-haspopup="dialog"
         >
-          <span aria-hidden="true">💊</span>
           <span>Mi Botiquín</span>
           <span id="hero-botiquin-count" class="botiquin-count-pill">0</span>
         </button>
 
-        <!-- Botón compacto para alternar entre Modo día y Modo Cine Nocturno (Fase 6) -->
+        <!-- Botón compacto para alternar entre Modo día y Modo Cine Nocturno -->
         <button
           type="button"
           id="theme-toggle-btn"
           class="theme-toggle-pill"
         >
           <span class="theme-option-dark">
-            <span aria-hidden="true">🌙</span>
+            <span aria-hidden="true">◐</span>
             <span>Modo noche</span>
           </span>
           <span class="theme-option-light">
-            <span aria-hidden="true">☀️</span>
+            <span aria-hidden="true">○</span>
             <span>Modo día</span>
           </span>
         </button>
@@ -122,63 +126,57 @@
 
       <!-- AQUÍ PUEDES CAMBIAR LA FRASE DE BIENVENIDA -->
       <p class="hero-subtitle">
-        Tu rincón acogedor de cine y series según cómo late tu día. Dinos cómo llegas hoy
-        y hacia dónde quieres viajar con una buena historia.
+        Elige cómo estás hoy y cómo quieres sentirte.
       </p>
 
       <!-- ========================================================== -->
-      <!-- SELECTOR RÁPIDO: PELÍCULAS | SERIES | TODO (FASE 7)        -->
+      <!-- SELECTOR RÁPIDO: PELÍCULAS | SERIES | TODO                 -->
       <!-- ========================================================== -->
       <fieldset class="media-type-switcher">
         <legend class="visually-hidden">¿Qué te apetece ver hoy?</legend>
         <div class="media-type-option">
           <input type="radio" id="media-movie" name="media-type" value="movie" class="visually-hidden" checked />
-          <label for="media-movie" class="media-type-label">🎬 Películas</label>
+          <label for="media-movie" class="media-type-label">Películas</label>
         </div>
         <div class="media-type-option">
           <input type="radio" id="media-tv" name="media-type" value="tv" class="visually-hidden" />
-          <label for="media-tv" class="media-type-label">📺 Series</label>
+          <label for="media-tv" class="media-type-label">Series</label>
         </div>
         <div class="media-type-option">
           <input type="radio" id="media-all" name="media-type" value="all" class="visually-hidden" />
-          <label for="media-all" class="media-type-label">✨ Todo</label>
+          <label for="media-all" class="media-type-label">Todo</label>
         </div>
       </fieldset>
 
       <!-- ========================================================== -->
-      <!-- BOTÓN «🎲 SORPRÉNDEME HOY» EN 1 CLIC (FASE 15)             -->
+      <!-- BOTÓN «SORPRÉNDEME HOY» EN 1 CLIC                          -->
       <!-- ========================================================== -->
       <div class="hero-surprise-wrap">
         <button
           type="button"
           id="surprise-today-btn"
           class="surprise-today-btn"
-          aria-describedby="surprise-today-hint"
         >
-          <span class="surprise-dice" aria-hidden="true">🎲</span>
           <!-- AQUÍ PUEDES CAMBIAR EL TEXTO DEL BOTÓN SORPRESA -->
           <span class="surprise-label">Sorpréndeme hoy</span>
         </button>
         <p id="surprise-today-hint" class="surprise-today-hint">
-          ¿Sin ganas de pensar? Te elegimos un puente acogedor y abrimos 1 plan listo para ver.
+          Un plan al azar en un clic.
         </p>
       </div>
     </header>
 
     <main class="planner">
       <!-- ========================================== -->
-      <!-- ZONA 2: PASO 1 - ¿CÓMO TE SIENTES HOY?     -->
+      <!-- ZONA 2: PASO 1 - ¿CÓMO ESTÁS HOY?          -->
       <!-- ========================================== -->
       <section class="step-section" aria-labelledby="step-current-heading">
         <div class="step-header">
-          <span class="step-pill">Paso 1 de 2</span>
-          <h2 id="step-current-heading">1. ¿Cómo te sientes ahora mismo?</h2>
-          <p class="step-description">
-            Elige la tarjeta que mejor describe tu punto de partida hoy.
-          </p>
+          <span class="step-pill">Paso 1</span>
+          <h2 id="step-current-heading">¿Cómo estás hoy?</h2>
         </div>
 
-        <!-- Cuadrícula con las 6 emociones actuales -->
+        <!-- Cuadrícula con las 6 emociones actuales (texto breve y directo) -->
         <div id="step-current" class="emotion-grid" role="group" aria-labelledby="step-current-heading">
           <button
             type="button"
@@ -186,9 +184,7 @@
             data-current="agotado"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">🛋️</span>
             <span class="card-title">Agotado</span>
-            <span class="card-desc">Mi mente pide sofá, manta y cero complicaciones</span>
           </button>
 
           <button
@@ -197,9 +193,7 @@
             data-current="estresado"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">🌪️</span>
             <span class="card-title">Estresado</span>
-            <span class="card-desc">Mi día fue a mil por hora y necesito bajar revoluciones</span>
           </button>
 
           <button
@@ -208,9 +202,7 @@
             data-current="melancolico"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">🌧️</span>
-            <span class="card-title">Triste o Melancólico</span>
-            <span class="card-desc">Tengo el corazón sensible y necesito compañía</span>
+            <span class="card-title">Triste</span>
           </button>
 
           <button
@@ -219,9 +211,7 @@
             data-current="aburrido"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">🥱</span>
             <span class="card-title">Aburrido</span>
-            <span class="card-desc">Todo me parece igual hoy, busco una chispa</span>
           </button>
 
           <button
@@ -230,9 +220,7 @@
             data-current="feliz"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">☀️</span>
-            <span class="card-title">Feliz y con energía</span>
-            <span class="card-desc">Me siento genial y quiero celebrar este buen humor</span>
+            <span class="card-title">Feliz</span>
           </button>
 
           <button
@@ -241,9 +229,7 @@
             data-current="curioso"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">🔮</span>
-            <span class="card-title">Pensativo o Curioso</span>
-            <span class="card-desc">Tengo ganas de descubrir algo diferente y especial</span>
+            <span class="card-title">Curioso</span>
           </button>
         </div>
       </section>
@@ -253,14 +239,11 @@
       <!-- ========================================== -->
       <section class="step-section" aria-labelledby="step-target-heading">
         <div class="step-header">
-          <span class="step-pill step-pill-warm">Paso 2 de 2</span>
-          <h2 id="step-target-heading">2. ¿Cómo quieres sentirte al terminar?</h2>
-          <p class="step-description">
-            Ahora elige tu destino emocional: qué sensación quieres que te deje la historia.
-          </p>
+          <span class="step-pill step-pill-warm">Paso 2</span>
+          <h2 id="step-target-heading">¿Cómo quieres sentirte?</h2>
         </div>
 
-        <!-- Cuadrícula con los 6 destinos emocionales -->
+        <!-- Cuadrícula con los 6 destinos emocionales (texto breve y directo) -->
         <div id="step-target" class="emotion-grid" role="group" aria-labelledby="step-target-heading">
           <button
             type="button"
@@ -268,9 +251,7 @@
             data-target="reir"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">😂</span>
-            <span class="card-title">Reír y desconectar</span>
-            <span class="card-desc">Pasar un rato divertido y olvidarme de todo</span>
+            <span class="card-title">Reír</span>
           </button>
 
           <button
@@ -279,9 +260,7 @@
             data-target="abrazo"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">☕</span>
-            <span class="card-title">Sentir un abrazo cálido</span>
-            <span class="card-desc">Historias tiernas y acogedoras que reconfortan el alma</span>
+            <span class="card-title">Abrazo cálido</span>
           </button>
 
           <button
@@ -290,9 +269,7 @@
             data-target="catarsis"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">💧</span>
-            <span class="card-title">Soltar una lágrima (Catarsis)</span>
-            <span class="card-desc">Emocionarme de verdad para desahogarme a gusto</span>
+            <span class="card-title">Desahogarme</span>
           </button>
 
           <button
@@ -301,9 +278,7 @@
             data-target="aventura"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">🚀</span>
-            <span class="card-title">Vivir una gran aventura</span>
-            <span class="card-desc">Viajar a otro mundo lleno de emoción y ritmo</span>
+            <span class="card-title">Aventura</span>
           </button>
 
           <button
@@ -312,9 +287,7 @@
             data-target="inspiracion"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">✨</span>
-            <span class="card-title">Maravillarme e inspirarme</span>
-            <span class="card-desc">Quedarme con una sonrisa y ganas de comerme el mundo</span>
+            <span class="card-title">Inspiración</span>
           </button>
 
           <button
@@ -323,9 +296,7 @@
             data-target="misterio"
             aria-pressed="false"
           >
-            <span class="card-emoji" aria-hidden="true">🧩</span>
-            <span class="card-title">Resolver un buen misterio</span>
-            <span class="card-desc">Engancharme a una trama intrigante hasta el final</span>
+            <span class="card-title">Misterio</span>
           </button>
         </div>
       </section>
@@ -335,29 +306,28 @@
       <!-- ========================================== -->
       <section id="bridge-summary" class="bridge-summary" aria-labelledby="bridge-heading" aria-live="polite">
         <div class="bridge-header">
-          <span class="bridge-eyebrow">Tu Puente Emocional en El Plan Diario</span>
-          <h2 id="bridge-heading">Elige tus dos sensaciones para trazar tu plan</h2>
+          <span class="bridge-eyebrow">Tu plan</span>
+          <h2 id="bridge-heading">Elige dos emociones</h2>
         </div>
 
-        <!-- Cápsulas visuales que muestran la conexión: [Cómo estoy] -> [Cómo quiero sentirme] -->
+        <!-- Cápsulas visuales que muestran la conexión: [Ahora] -> [Destino] -->
         <div class="bridge-capsules">
           <div id="capsule-current" class="bridge-capsule is-empty">
-            <span class="capsule-label">Hoy llegas:</span>
-            <span id="capsule-current-value" class="capsule-value">Pendiente de elegir</span>
+            <span class="capsule-label">Ahora</span>
+            <span id="capsule-current-value" class="capsule-value">Sin elegir</span>
           </div>
 
           <span class="bridge-arrow" aria-hidden="true">➔</span>
 
           <div id="capsule-target" class="bridge-capsule is-empty">
-            <span class="capsule-label">Tu destino:</span>
-            <span id="capsule-target-value" class="capsule-value">Pendiente de elegir</span>
+            <span class="capsule-label">Destino</span>
+            <span id="capsule-target-value" class="capsule-value">Sin elegir</span>
           </div>
         </div>
 
-        <!-- Mensaje empático que cambia automáticamente según la combinación -->
+        <!-- Mensaje empático corto que cambia según la combinación -->
         <p id="bridge-message" class="bridge-message">
-          Pulsa una tarjeta del <strong>Paso 1</strong> y otra del <strong>Paso 2</strong>
-          para ver cómo cambia la atmósfera de tu sala y leer tu plan emocional de hoy.
+          Marca una emoción del <strong>Paso 1</strong> y otra del <strong>Paso 2</strong>.
         </p>
 
         <!-- Botones de acción -->
@@ -370,10 +340,10 @@
             aria-controls="recipe-card"
             disabled
           >
-            Descubrir mi receta de cine
+            Ver mi receta
           </button>
           <button type="button" id="reset-btn" class="btn-secondary" hidden>
-            Probar otra combinación
+            Reiniciar
           </button>
         </div>
       </section>
@@ -386,11 +356,11 @@
         <header class="recipe-header">
           <div class="recipe-topline">
             <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA SUPERIOR DE LA RECETA -->
-            <span class="recipe-eyebrow">Tu Receta de Cine para Hoy</span>
+            <span class="recipe-eyebrow">Tu receta</span>
             <span id="recipe-adjustment-badge" class="recipe-adjustment-badge"></span>
           </div>
 
-          <h2 id="recipe-heading" tabindex="-1">Tu Receta de Cine para Hoy</h2>
+          <h2 id="recipe-heading" tabindex="-1">Tu receta para hoy</h2>
           <p id="recipe-subtitle" class="recipe-subtitle"></p>
         </header>
 
@@ -399,29 +369,29 @@
             <!-- Bloque 1: Géneros que sí encajan con cómo quieres sentirte -->
             <div class="recipe-block recipe-block-include">
               <!-- AQUÍ PUEDES CAMBIAR EL TÍTULO DE LOS GÉNEROS IDEALES -->
-              <h3><span aria-hidden="true">🎯</span> Géneros ideales que buscaremos</h3>
+              <h3>Buscamos</h3>
               <ul id="recipe-include-list" class="genre-pill-list" role="list"></ul>
             </div>
 
             <!-- Bloque 2: Géneros que evitaremos para cuidar tu estado de ánimo -->
             <div class="recipe-block recipe-block-exclude">
               <!-- AQUÍ PUEDES CAMBIAR EL TÍTULO DE LOS GÉNEROS EVITADOS -->
-              <h3><span aria-hidden="true">🚫</span> Géneros que evitaremos hoy</h3>
+              <h3>Evitamos</h3>
               <ul id="recipe-exclude-list" class="genre-pill-list" role="list"></ul>
             </div>
 
             <!-- Bloque 3: Ritmo, tono y nota mínima sugerida -->
             <div class="recipe-block recipe-block-vibe">
               <!-- AQUÍ PUEDES CAMBIAR EL TÍTULO DE RITMO Y TONO -->
-              <h3><span aria-hidden="true">✨</span> Ritmo, tono y filtro de calidad</h3>
+              <h3>Ritmo y calidad</h3>
 
               <dl class="recipe-vibe-list">
                 <div class="vibe-item">
-                  <dt>Ritmo sugerido</dt>
+                  <dt>Ritmo</dt>
                   <dd id="recipe-pace"></dd>
                 </div>
                 <div class="vibe-item">
-                  <dt>Tono ideal</dt>
+                  <dt>Tono</dt>
                   <dd id="recipe-tone"></dd>
                 </div>
                 <div class="vibe-item">
@@ -445,9 +415,9 @@
                       aria-describedby="recipe-rating-hint"
                     />
                     <div class="rating-scale" aria-hidden="true">
-                      <span>0 (Vale todo)</span>
+                      <span>0</span>
                       <span>5</span>
-                      <span>10 (Top)</span>
+                      <span>10</span>
                     </div>
                     <p id="recipe-rating-hint" class="rating-hint"></p>
                   </dd>
@@ -533,7 +503,7 @@
           <div class="recipe-actions">
             <!-- AQUÍ PUEDES CAMBIAR EL TEXTO DEL BOTÓN QUE BUSCA PELÍCULAS REALES EN TMDB -->
             <button type="button" id="search-movies-btn" class="btn-primary">
-              🎬 Buscar películas reales con esta receta
+              Ver cartelera con esta receta
             </button>
             <button type="button" id="change-recipe-btn" class="btn-secondary">
               Cambiar mis emociones
@@ -565,7 +535,7 @@
         <div id="movies-batch-actions" class="movies-batch-actions" hidden>
           <!-- AQUÍ PUEDES CAMBIAR EL TEXTO DEL BOTÓN PARA VER OTRO LOTE -->
           <button type="button" id="next-batch-btn" class="btn-secondary">
-            🔄 Ver otro lote de películas
+            Ver otro lote de películas
           </button>
           <span id="movies-page-info" class="movies-page-info"></span>
         </div>
@@ -575,7 +545,7 @@
         <!-- ========================================================== -->
         <details id="watched-drawer" class="watched-drawer" hidden>
           <summary id="watched-summary">
-            <span>👁️ Títulos que ya has visto (<strong id="watched-count">0</strong>) — ocultos del buscador</span>
+            <span>Títulos que ya has visto (<strong id="watched-count">0</strong>) — ocultos del buscador</span>
           </summary>
           <div class="watched-drawer-body">
             <p class="watched-drawer-hint">
@@ -639,10 +609,10 @@
           </div>
         </div>
 
-        <!-- Bloque: Reparto y dirección (Fase 13 · credits de TMDB) -->
+        <!-- Bloque: Reparto y dirección (credits de TMDB) -->
         <section id="movie-dialog-credits-section" class="movie-dialog-section" aria-labelledby="dialog-credits-heading">
           <h3 id="dialog-credits-heading" class="movie-dialog-section-title">
-            <span aria-hidden="true">🎭</span> Reparto y dirección
+            Reparto y dirección
           </h3>
           <div id="movie-dialog-credits" class="credits-container"></div>
         </section>
@@ -650,7 +620,7 @@
         <!-- Bloque: ¿Dónde verla en streaming? -->
         <section class="movie-dialog-section" aria-labelledby="dialog-providers-heading">
           <h3 id="dialog-providers-heading" class="movie-dialog-section-title">
-            <span aria-hidden="true">📺</span> ¿Dónde verla? <span id="movie-dialog-country" class="dialog-country-tag">(España)</span>
+            ¿Dónde verla? <span id="movie-dialog-country" class="dialog-country-tag">(España)</span>
           </h3>
           <div id="movie-dialog-providers" class="providers-container"></div>
         </section>
@@ -659,7 +629,7 @@
         <section class="movie-dialog-section" aria-labelledby="dialog-trailer-heading">
           <div class="dialog-trailer-header">
             <h3 id="dialog-trailer-heading" class="movie-dialog-section-title">
-              <span aria-hidden="true">🎞️</span> Tráiler oficial
+              Tráiler oficial
             </h3>
             <a
               id="movie-dialog-youtube-link"
@@ -669,7 +639,7 @@
               rel="noopener noreferrer"
               hidden
             >
-              ▶ Abrir en YouTube
+              Abrir en YouTube ↗
             </a>
           </div>
           <div id="movie-dialog-trailer" class="trailer-container"></div>
@@ -679,17 +649,21 @@
       <!-- Pie de la ventana modal con acciones rápidas -->
       <footer class="movie-dialog-footer">
         <button type="button" id="dialog-favorite-btn" class="btn-secondary btn-small" aria-pressed="false">
-          🤍 Guardar en mi Botiquín
+          Guardar en mi Botiquín
         </button>
-        <!-- Botón de Fase 11: comparte el plan por WhatsApp/nativo o lo copia al portapapeles -->
+        <!-- Botón de compartir plan por WhatsApp/nativo o portapapeles (con enlace directo) -->
         <button type="button" id="dialog-share-btn" class="btn-secondary btn-small">
-          📤 Compartir plan
+          Compartir plan
+        </button>
+        <!-- Botón para generar y descargar/compartir la imagen vertical «Entrada de cine» (Fase 20) -->
+        <button type="button" id="dialog-ticket-btn" class="btn-secondary btn-small">
+          🎟️ Guardar entrada
         </button>
         <button type="button" id="dialog-similar-btn" class="btn-primary btn-small">
-          ✨ Dame otra parecida
+          Dame otra parecida
         </button>
         <button type="button" id="dialog-watched-btn" class="btn-secondary btn-small">
-          👁️ Ya la vi (ocultar)
+          Ya la vi (ocultar)
         </button>
         <form method="dialog" class="dialog-close-form-footer">
           <button type="submit" value="close" class="btn-secondary btn-small">
@@ -708,9 +682,9 @@
     <div class="movie-dialog-surface">
       <header class="movie-dialog-header">
         <div class="movie-dialog-title-wrap">
-          <span class="recipe-eyebrow">Toques Mágicos · Opcional</span>
+          <span class="recipe-eyebrow">Ajuste de sesión · Opcional</span>
           <h2 id="magic-filters-heading" class="movie-dialog-title">
-            <span aria-hidden="true">🪄</span> Filtros opcionales
+            Filtros opcionales
           </h2>
         </div>
         <!-- Botón de cierre declarativo (command="close" fuera de <form method="dialog">) -->
@@ -744,7 +718,7 @@
           <div class="magic-filters-grid">
             <!-- Filtro 1: Tiempo disponible -->
             <fieldset class="filter-fieldset">
-              <legend id="filter-time-legend" class="filter-legend">⏱️ Tiempo disponible</legend>
+              <legend id="filter-time-legend" class="filter-legend">Tiempo disponible</legend>
               <div class="filter-chips-row">
                 <div class="filter-chip-item">
                   <input type="radio" id="time-any" name="filter-time" value="cualquiera" class="visually-hidden" checked />
@@ -767,7 +741,7 @@
 
             <!-- Filtro 2: Nivel de energía mental -->
             <fieldset class="filter-fieldset">
-              <legend class="filter-legend">🧠 Nivel de energía mental</legend>
+              <legend class="filter-legend">Nivel de energía mental</legend>
               <div class="filter-chips-row">
                 <div class="filter-chip-item">
                   <input type="radio" id="energy-any" name="filter-energy" value="cualquiera" class="visually-hidden" checked />
@@ -775,22 +749,22 @@
                 </div>
                 <div class="filter-chip-item">
                   <input type="radio" id="energy-light" name="filter-energy" value="ligera" class="visually-hidden" />
-                  <label for="energy-light" class="filter-chip-label">☁️ Ligera</label>
+                  <label for="energy-light" class="filter-chip-label">Ligera</label>
                 </div>
                 <div class="filter-chip-item">
                   <input type="radio" id="energy-medium" name="filter-energy" value="media" class="visually-hidden" />
-                  <label for="energy-medium" class="filter-chip-label">⚖️ Media</label>
+                  <label for="energy-medium" class="filter-chip-label">Media</label>
                 </div>
                 <div class="filter-chip-item">
                   <input type="radio" id="energy-intense" name="filter-energy" value="intensa" class="visually-hidden" />
-                  <label for="energy-intense" class="filter-chip-label">🔥 Intensa</label>
+                  <label for="energy-intense" class="filter-chip-label">Intensa</label>
                 </div>
               </div>
             </fieldset>
 
             <!-- Filtro 3: ¿Con quién la ves? -->
             <fieldset class="filter-fieldset">
-              <legend class="filter-legend">👥 ¿Con quién la ves?</legend>
+              <legend class="filter-legend">¿Con quién la ves?</legend>
               <div class="filter-chips-row">
                 <div class="filter-chip-item">
                   <input type="radio" id="company-any" name="filter-company" value="cualquiera" class="visually-hidden" checked />
@@ -798,20 +772,98 @@
                 </div>
                 <div class="filter-chip-item">
                   <input type="radio" id="company-solo" name="filter-company" value="solo" class="visually-hidden" />
-                  <label for="company-solo" class="filter-chip-label">🎧 A solas</label>
+                  <label for="company-solo" class="filter-chip-label">A solas</label>
                 </div>
                 <div class="filter-chip-item">
                   <input type="radio" id="company-partner" name="filter-company" value="pareja" class="visually-hidden" />
-                  <label for="company-partner" class="filter-chip-label">💛 En pareja</label>
+                  <label for="company-partner" class="filter-chip-label">En pareja</label>
                 </div>
                 <div class="filter-chip-item">
                   <input type="radio" id="company-friends" name="filter-company" value="amigos" class="visually-hidden" />
-                  <label for="company-friends" class="filter-chip-label">🍕 Con amigos</label>
+                  <label for="company-friends" class="filter-chip-label">Con amigos</label>
                 </div>
                 <div class="filter-chip-item">
                   <input type="radio" id="company-family" name="filter-company" value="familia" class="visually-hidden" />
-                  <label for="company-family" class="filter-chip-label">🏡 En familia</label>
+                  <label for="company-family" class="filter-chip-label">En familia</label>
                 </div>
+              </div>
+            </fieldset>
+
+            <!-- Filtro 4: País para plataformas de streaming (Fase 19) -->
+            <fieldset class="filter-fieldset filter-fieldset-streaming">
+              <legend class="filter-legend">País para streaming</legend>
+              <div class="filter-country-row">
+                <label for="filter-country-select" class="visually-hidden">
+                  Selecciona tu país para ver plataformas disponibles
+                </label>
+                <!-- AQUÍ PUEDES AÑADIR O CAMBIAR LOS PAÍSES DISPONIBLES (CÓDIGO ISO DE TMDB) -->
+                <select id="filter-country-select" class="filter-country-select" aria-describedby="filter-country-hint">
+                  <option value="ES">España (ES)</option>
+                  <option value="MX">México (MX)</option>
+                  <option value="AR">Argentina (AR)</option>
+                  <option value="CO">Colombia (CO)</option>
+                  <option value="CL">Chile (CL)</option>
+                  <option value="PE">Perú (PE)</option>
+                  <option value="US">Estados Unidos (US)</option>
+                </select>
+                <p id="filter-country-hint" class="filter-inline-hint">
+                  Se guarda en tu navegador y actualiza «¿Dónde verla?».
+                </p>
+              </div>
+            </fieldset>
+
+            <!-- Filtro 5: Mis plataformas de streaming (Fase 19 - Multiselección) -->
+            <fieldset class="filter-fieldset filter-fieldset-platforms">
+              <legend class="filter-legend">Mis plataformas (puedes elegir varias)</legend>
+              <p class="filter-inline-hint">
+                Si no marcas ninguna, buscaremos en todo el catálogo sin restringir por plataforma.
+              </p>
+              <!-- AQUÍ PUEDES AÑADIR O QUITAR PLATAFORMAS USANDO SU ID OFICIAL DE TMDB -->
+              <div id="filter-platforms-row" class="filter-chips-row">
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="8" class="visually-hidden" />
+                  <span>Netflix</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="119" class="visually-hidden" />
+                  <span>Prime Video</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="337" class="visually-hidden" />
+                  <span>Disney+</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="1899" class="visually-hidden" />
+                  <span>Max</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="350" class="visually-hidden" />
+                  <span>Apple TV+</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="149" class="visually-hidden" />
+                  <span>Movistar Plus+</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="63" class="visually-hidden" />
+                  <span>Filmin</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="1773" class="visually-hidden" />
+                  <span>SkyShowtime</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="541" class="visually-hidden" />
+                  <span>RTVE Play</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="531" class="visually-hidden" />
+                  <span>Paramount+</span>
+                </label>
+                <label class="filter-chip-label filter-chip-checkbox">
+                  <input type="checkbox" name="filter-platform" value="283" class="visually-hidden" />
+                  <span>Crunchyroll</span>
+                </label>
               </div>
             </fieldset>
           </div>
@@ -845,7 +897,7 @@
           </div>
           <!-- AQUÍ PUEDES CAMBIAR EL NOMBRE DE TU LISTA DE FAVORITAS -->
           <h2 id="botiquin-heading" class="movie-dialog-title" tabindex="-1">
-            <span aria-hidden="true">💊</span> Mi Botiquín de Cine y Series
+            Mi Botiquín de Cine y Series
           </h2>
         </div>
         <button
@@ -862,15 +914,15 @@
 
       <div class="movie-dialog-body botiquin-dialog-body">
         <p class="recipe-subtitle botiquin-dialog-subtitle">
-          Tu colección personal de películas y series favoritas, siempre a mano en un clic.
+          Tu archivo personal de películas y series favoritas, siempre a mano en un clic.
         </p>
 
-        <!-- Mensaje acogedor cuando todavía no hay ningún título guardado -->
+        <!-- Mensaje cuando todavía no hay ningún título guardado -->
         <div id="botiquin-empty" class="botiquin-empty">
-          <span class="botiquin-empty-emoji" aria-hidden="true">💝</span>
+          <span class="botiquin-empty-emoji" aria-hidden="true">ARCHIVO VACÍO</span>
           <p>
             Tu Botiquín todavía está vacío. Cuando busques películas o series, pulsa
-            <strong>«🤍 Guardar en mi Botiquín»</strong> en cualquier tarjeta o ficha para conservar tus favoritos aquí.
+            <strong>«Guardar en mi Botiquín»</strong> en cualquier tarjeta o ficha para conservar tus favoritos aquí.
           </p>
         </div>
 

@@ -25,14 +25,19 @@
 | **Fase 14** | **«Deshacer» al vaciar Botiquín/Vistos y control de caja API Key** ↩️ | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Cambio pequeño y acotado en `app.js`, `styles.css` e `index.html`. |
 | **Fase 15** | **Botón «🎲 Sorpréndeme hoy» (1 clic)** 🎲 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Botón en cabecera que elige un puente acogedor al azar, carga TMDB y abre 1 recomendación aleatoria lista para ver. |
 | **Fase 16** | **Panel modal «💊 Mi Botiquín»** 💊 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Convierte Mi Botiquín en un panel modal `<dialog>` que se abre directamente desde la cabecera en lugar de estar al final de la página. |
+| **Fase 17** | **Rediseño visual «Taquilla y Entrada de Cine Clásica» (local)** 🎟️ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Rediseño completo a estética de programa de mano / entrada de cine clásica (papel crema, tinta oscura, tipografía serifa + monoespaciada, modo 35mm nocturno), probado en local sin publicar aún en Netlify. |
+| **Fase 18** | **Menos texto y mayor legibilidad (local)** ✨ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Recorte de texto en toda la página (sobre todo en las 12 tarjetas de emociones) y mejora de legibilidad: fondo limpio sin trama de puntos, adiós al abuso de mayúsculas/monoespaciada, sombras suaves, alto contraste en día/noche y cuadrícula simétrica 3×2. |
+| **Fase 19** | **Filtro de plataformas de streaming y país (España / LATAM)** 🌍 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Extiende los filtros opcionales existentes (`with_watch_providers` y `watch_region` en TMDB) y guarda las plataformas/país en `localStorage`. Cambio muy acotado que ahorra tokens en esfuerzo bajo. |
+| **Fase 20** | **Enlaces directos compartibles e imagen «Entrada de cine»** 🎟️ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Genera URLs directas al plan/película (`?de=...&a=...&peli=...`) y dibuja una imagen vertical tipo entrada de cine en `<canvas>` para WhatsApp/Instagram Stories; el esfuerzo medio evita reintentos de diseño. |
+| **Fase 21** | **SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción)** 🔍 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Archivos estáticos de SEO, imagen social real, datos estructurados JSON-LD y enlaces directos por estado de ánimo. Muy mecánico y económico en tokens. |
 
 ---
 
 ## Frases de Arranque Rápido
 
-- **Para empezar la Fase 8:** `Ejecuta la Fase 8 de PLAN_DE_FASES.md`
-- **Para empezar la Fase 9:** `Ejecuta la Fase 9 de PLAN_DE_FASES.md`
-- **Para empezar la Fase 11:** `Ejecuta la Fase 11 de PLAN_DE_FASES.md`
+- **Para empezar la Fase 19:** `Ejecuta la Fase 19 de PLAN_DE_FASES.md`
+- **Para empezar la Fase 20:** `Ejecuta la Fase 20 de PLAN_DE_FASES.md`
+- **Para empezar la Fase 21:** `Ejecuta la Fase 21 de PLAN_DE_FASES.md`
 
 ---
 
@@ -131,3 +136,40 @@
 ### ✅ Fase 16: Panel modal «💊 Mi Botiquín» — COMPLETADA
 - **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
 - **Qué hace:** Retira la sección fija `#botiquin-section` del final de la página y la convierte en un panel modal nativo `<dialog id="botiquin-dialog">` (`closedby="any"` con respaldo Safari y `commandfor`/`command`) que se abre directamente al pulsar **«💊 Mi Botiquín»** en la cabecera, mostrando todas las películas y series guardadas con cabecera, contador, botón de vaciar con *Deshacer* y pie fijo (`sticky`), adaptado a escritorio, Modo Cine Nocturno y móvil (`390×844`).
+
+
+---
+
+### ✅ Fase 17: Rediseño visual «Taquilla y Entrada de Cine Clásica» (local) — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
+- **Qué hace:** Sustituye la estética pastel redondeada con emojis por un diseño artesanal de **taquilla y entrada de cine clásica** (papel prensa `#f4efe4`, tinta oscura `#1b1917`, bordes definidos con sombra seca desplazada, tipografía editorial `Fraunces` + `DM Sans` + `IBM Plex Mono`, códigos numerados `01–06` y `A–F` en las emociones, y **Modo Cine Nocturno 35mm** en carbón cálido `#141210` y ámbar). Mantiene intactas todas las funciones (Puente Emocional, Receta, TMDB, Películas/Series, Sorpréndeme hoy, Filtros y Mi Botiquín) y queda servido en local (`http://127.0.0.1:8080`) pendiente de revisión antes de publicar en Netlify.
+
+---
+
+### ✅ Fase 18: Menos texto y mayor legibilidad (local) — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
+- **Qué hace:** Reduce drásticamente el texto en toda la página —eliminando las descripciones largas y códigos `01–06` / `A–F` de las 12 tarjetas de emociones, acortando subtítulos, pasos, resumen del puente y encabezados de receta— y mejora la legibilidad sustituyendo el fondo de puntos y las sombras negras duras por un fondo liso con degradado ambiental muy sutil, tarjetas blancas de alto contraste (`> 15:1` en día y `> 14:1` en noche), tipografía `DM Sans` sin mayúsculas forzadas y cuadrícula simétrica 3×2 en escritorio (2×3 en móvil). Probado en local (`http://127.0.0.1:8080`) pendiente de confirmación antes de publicar en Netlify.
+
+---
+
+### ✅ Fase 19: Filtro de plataformas de streaming y país (España / LATAM) — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js` (revisado `netlify/functions/tmdb.mjs`, que ya reenvía todos los parámetros de TMDB automáticamente).
+- **Qué hace:** Añade dentro del modal **«Filtros opcionales»** (`#magic-filters-dialog`) un **selector de país** (`ES`, `MX`, `AR`, `CO`, `CL`, `PE`, `US`) y 11 chips multiselección de **«Mis plataformas»** (Netflix, Prime Video, Disney+, Max, Apple TV+, Movistar Plus+, Filmin, SkyShowtime, RTVE Play, Paramount+, Crunchyroll); guarda ambas preferencias en `localStorage` (`el_plan_diario_streaming_prefs`); envía `watch_region`, `with_watch_providers` (unidos por `|`) y `with_watch_monetization_types=flatrate|free|ads` a `/3/discover/movie` y `/3/discover/tv`; actualiza automáticamente *«¿Dónde verla?»* y *«Compartir plan»* al país elegido; y respeta Modo Día, Modo Cine Nocturno y móvil (`390×844`).
+
+---
+
+### ✅ Fase 20: Enlaces directos compartibles e imagen «Entrada de cine» — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
+- **Qué hace:**
+  1. **URLs directas (Deep linking):** Sincroniza automáticamente la barra de direcciones (`?de=...&a=...&tipo=...&peli=...`) y genera enlaces directos reales al pulsar *«Compartir plan»*. Al abrir ese enlace, la web selecciona automáticamente las emociones, despliega la receta, consulta la cartelera y abre directamente la ficha de la película/serie compartida.
+  2. **Imagen «Entrada de cine» (`1080×1920`):** Añade el botón **«🎟️ Guardar entrada»** (`#dialog-ticket-btn`) dentro de la ficha modal para dibujar una entrada vertical estilo taquilla clásica en `<canvas>` (con póster o respaldo tipográfico si falla CORS, título, año, nota, puente emocional, plataformas y URL), compartible directamente en móvil (`navigator.share`) o descargable como PNG en escritorio, respetando Modo Día, Modo Cine Nocturno y móvil (`390×844`).
+
+---
+
+### ⏳ Fase 21: SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción) — SIGUIENTE
+- **Archivos a crear / actualizar:** `robots.txt`, `sitemap.xml`, `og-image.png` (o imagen social real en lugar de solo `icon.svg`), `index.html`, `styles.css`, `app.js`
+- **Qué hará:**
+  1. Crea `robots.txt` y `sitemap.xml` apuntando a `https://el-plan-diario.netlify.app/` y a las rutas/enlaces temáticos principales.
+  2. Sustituye `og:image` (`icon.svg`) por una imagen panorámica real (`1200×630`) con el diseño de *El Plan Diario* para que al compartir el enlace en WhatsApp, X o LinkedIn se vea una tarjeta profesional (`summary_large_image`).
+  3. Añade datos estructurados **JSON-LD** (`WebApplication` + `FAQPage`) en `index.html` y una sección compacta y discreta en el pie con **accesos rápidos por emoción** (enlaces indexables como *"Películas para reír si estás agotado"*, *"Cine reconfortante para días tristes"*, etc.) que activan directamente ese puente emocional.
+  4. Revisa el despliegue completo en **Netlify** para dejar publicadas en producción todas las mejoras acumuladas.
