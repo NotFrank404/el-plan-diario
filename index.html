@@ -40,11 +40,14 @@
   </script>
   <!-- AQUÍ PUEDES CAMBIAR EL NOMBRE QUE APARECE EN LA PESTAÑA DEL NAVEGADOR -->
   <title>El Plan Diario — Cine y series según cómo late tu día</title>
-  <!-- Metaetiquetas básicas de SEO y vista previa al compartir por WhatsApp o redes sociales -->
+  <!-- Metaetiquetas SEO reales para Google y vista previa enriquecida en redes sociales -->
   <meta
     name="description"
     content="Descubre qué película o serie ver hoy según cómo te sientes y cómo quieres sentirte al terminar. Tu puente emocional de cine y series con recomendaciones reales."
   />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://el-plan-diario.netlify.app/" />
+  <meta property="og:site_name" content="El Plan Diario" />
   <meta property="og:title" content="El Plan Diario — Cine y series según cómo late tu día" />
   <meta
     property="og:description"
@@ -53,13 +56,86 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://el-plan-diario.netlify.app/" />
   <meta property="og:locale" content="es_ES" />
-  <meta property="og:image" content="https://el-plan-diario.netlify.app/icon.svg" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://el-plan-diario.netlify.app/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="El Plan Diario: cartelera emocional para elegir películas y series según cómo te sientes hoy"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="El Plan Diario — Cine y series según cómo late tu día" />
   <meta
     name="twitter:description"
     content="Dinos cómo llegas hoy y hacia dónde quieres viajar con una buena historia."
   />
+  <meta name="twitter:image" content="https://el-plan-diario.netlify.app/og-image.png" />
+  <meta
+    name="twitter:image:alt"
+    content="El Plan Diario: cartelera emocional para elegir películas y series según cómo te sientes hoy"
+  />
+  <!-- Datos estructurados JSON-LD para Google (aplicación web y preguntas frecuentes) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "El Plan Diario",
+          "url": "https://el-plan-diario.netlify.app/",
+          "description": "Recomendador gratuito de películas y series mediante un Puente Emocional: elige cómo te sientes hoy y cómo quieres sentirte al terminar.",
+          "inLanguage": "es",
+          "applicationCategory": "EntertainmentApplication",
+          "operatingSystem": "All",
+          "isAccessibleForFree": true,
+          "image": "https://el-plan-diario.netlify.app/og-image.png",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cómo funciona el Puente Emocional de El Plan Diario?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Eliges cómo te sientes hoy (agotado, estresado, triste, aburrido, feliz o curioso) y cómo quieres sentirte al terminar (reír, abrazo cálido, desahogarme, aventura, inspiración o misterio). Con eso creamos una receta de géneros, ritmo y nota mínima para mostrarte películas y series reales."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Es gratis usar El Plan Diario y hace falta registrarse?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Es completamente gratis y no requiere crear ninguna cuenta. Tus favoritos de Mi Botiquín, títulos ya vistos y plataformas preferidas se guardan directamente en tu navegador."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Puedo filtrar por mis plataformas de streaming y mi país?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí. En el botón superior Filtros puedes elegir tu país (España, México, Argentina, Colombia, Chile, Perú o Estados Unidos) y marcar tus plataformas como Netflix, Prime Video, Disney+, Max, Movistar Plus+ o Filmin."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Puedo compartir una película o serie recomendada con alguien?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí. Dentro de cada ficha tienes el botón Compartir plan, que genera un enlace directo al puente emocional y título elegido, y el botón Guardar entrada, que crea una imagen tipo entrada de cine lista para compartir."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <!-- Conectamos este archivo HTML con el archivo de diseño (styles.css) -->
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -565,8 +641,57 @@
       <!-- ZONA 8: MI BOTIQUÍN (FASE 5 Y FASE 7)      -->
     </main>
 
-    <!-- Pie de página sencillo -->
+    <!-- Pie de página con accesos rápidos indexables por estado de ánimo -->
     <footer class="site-footer">
+      <!-- AQUÍ PUEDES EDITAR O AÑADIR ACCESOS RÁPIDOS POR ESTADO DE ÁNIMO -->
+      <nav class="footer-mood-nav" aria-labelledby="footer-mood-heading">
+        <h2 id="footer-mood-heading" class="footer-mood-heading">
+          Accesos rápidos por estado de ánimo
+        </h2>
+        <ul class="footer-mood-list">
+          <li>
+            <a class="footer-mood-link" href="?de=agotado&amp;a=reir" data-mood-de="agotado" data-mood-a="reir">
+              Películas para reír si estás agotado
+            </a>
+          </li>
+          <li>
+            <a class="footer-mood-link" href="?de=melancolico&amp;a=abrazo" data-mood-de="melancolico" data-mood-a="abrazo">
+              Cine reconfortante para días tristes
+            </a>
+          </li>
+          <li>
+            <a class="footer-mood-link" href="?de=estresado&amp;a=abrazo" data-mood-de="estresado" data-mood-a="abrazo">
+              Películas suaves para desconectar del estrés
+            </a>
+          </li>
+          <li>
+            <a class="footer-mood-link" href="?de=aburrido&amp;a=aventura" data-mood-de="aburrido" data-mood-a="aventura">
+              Cine de aventura para salir del aburrimiento
+            </a>
+          </li>
+          <li>
+            <a class="footer-mood-link" href="?de=curioso&amp;a=misterio" data-mood-de="curioso" data-mood-a="misterio">
+              Películas de misterio para mentes curiosas
+            </a>
+          </li>
+          <li>
+            <a class="footer-mood-link" href="?de=melancolico&amp;a=catarsis" data-mood-de="melancolico" data-mood-a="catarsis">
+              Dramas emotivos para desahogarte
+            </a>
+          </li>
+          <li>
+            <a class="footer-mood-link" href="?de=agotado&amp;a=inspiracion" data-mood-de="agotado" data-mood-a="inspiracion">
+              Historias inspiradoras para recargar pilas
+            </a>
+          </li>
+          <li>
+            <a class="footer-mood-link" href="?de=feliz&amp;a=reir" data-mood-de="feliz" data-mood-a="reir">
+              Comedias luminosas para alargar un buen día
+            </a>
+          </li>
+        </ul>
+      </nav>
+
       <p>El Plan Diario · Cine y series según cómo late tu día</p>
       <p class="tmdb-attribution">
         Datos, pósters y disponibilidad en streaming proporcionados por <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> y JustWatch (este producto utiliza la API de TMDB pero no está avalado ni certificado por TMDB).

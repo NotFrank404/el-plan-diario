@@ -4347,6 +4347,64 @@ dialog::backdrop {
   color: var(--text-soft);
 }
 
+/* ==========================================================================
+   ACCESOS RÁPIDOS POR ESTADO DE ÁNIMO (PIE DE PÁGINA - FASE 21)
+   Aquí puedes personalizar el tamaño o colores de los enlaces rápidos del pie.
+   ========================================================================== */
+.footer-mood-nav {
+  margin-bottom: 1.25rem;
+}
+
+.footer-mood-heading {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.footer-mood-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.footer-mood-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--ink-border);
+  background-color: var(--surface-card);
+  color: var(--text-soft);
+  text-decoration: none;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.footer-mood-link:hover {
+  border-color: var(--mood-accent);
+  background-color: var(--mood-accent-soft);
+  color: var(--text-main);
+  transform: translateY(-1px);
+}
+
+.footer-mood-link:focus-visible {
+  outline: 3px solid var(--mood-accent);
+  outline-offset: 2px;
+  color: var(--text-main);
+}
+
 /* Ajustes móviles */
 @media (max-width: 600px) {
   .hero {
@@ -4409,7 +4467,8 @@ dialog::backdrop {
   .theme-toggle-pill,
   .media-type-switcher,
   .movie-dialog,
-  .filter-country-select {
+  .filter-country-select,
+  .footer-mood-link {
     border: 2px solid CanvasText;
     box-shadow: none;
   }
@@ -4433,7 +4492,8 @@ dialog::backdrop {
   .movie-card:hover,
   .btn-primary:hover:not(:disabled),
   .btn-secondary:hover,
-  .surprise-today-btn:hover:not(:disabled) {
+  .surprise-today-btn:hover:not(:disabled),
+  .footer-mood-link:hover {
     transform: none;
   }
 }

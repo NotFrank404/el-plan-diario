@@ -29,7 +29,7 @@
 | **Fase 18** | **Menos texto y mayor legibilidad (local)** ✨ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Recorte de texto en toda la página (sobre todo en las 12 tarjetas de emociones) y mejora de legibilidad: fondo limpio sin trama de puntos, adiós al abuso de mayúsculas/monoespaciada, sombras suaves, alto contraste en día/noche y cuadrícula simétrica 3×2. |
 | **Fase 19** | **Filtro de plataformas de streaming y país (España / LATAM)** 🌍 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Extiende los filtros opcionales existentes (`with_watch_providers` y `watch_region` en TMDB) y guarda las plataformas/país en `localStorage`. Cambio muy acotado que ahorra tokens en esfuerzo bajo. |
 | **Fase 20** | **Enlaces directos compartibles e imagen «Entrada de cine»** 🎟️ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Genera URLs directas al plan/película (`?de=...&a=...&peli=...`) y dibuja una imagen vertical tipo entrada de cine en `<canvas>` para WhatsApp/Instagram Stories; el esfuerzo medio evita reintentos de diseño. |
-| **Fase 21** | **SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción)** 🔍 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Archivos estáticos de SEO, imagen social real, datos estructurados JSON-LD y enlaces directos por estado de ánimo. Muy mecánico y económico en tokens. |
+| **Fase 21** | **SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción)** 🔍 | ✅ **COMPLETADA** | *(Ya realizada)* | — |
 
 ---
 
@@ -166,10 +166,10 @@
 
 ---
 
-### ⏳ Fase 21: SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción) — SIGUIENTE
-- **Archivos a crear / actualizar:** `robots.txt`, `sitemap.xml`, `og-image.png` (o imagen social real en lugar de solo `icon.svg`), `index.html`, `styles.css`, `app.js`
-- **Qué hará:**
-  1. Crea `robots.txt` y `sitemap.xml` apuntando a `https://el-plan-diario.netlify.app/` y a las rutas/enlaces temáticos principales.
-  2. Sustituye `og:image` (`icon.svg`) por una imagen panorámica real (`1200×630`) con el diseño de *El Plan Diario* para que al compartir el enlace en WhatsApp, X o LinkedIn se vea una tarjeta profesional (`summary_large_image`).
-  3. Añade datos estructurados **JSON-LD** (`WebApplication` + `FAQPage`) en `index.html` y una sección compacta y discreta en el pie con **accesos rápidos por emoción** (enlaces indexables como *"Películas para reír si estás agotado"*, *"Cine reconfortante para días tristes"*, etc.) que activan directamente ese puente emocional.
-  4. Revisa el despliegue completo en **Netlify** para dejar publicadas en producción todas las mejoras acumuladas.
+### ✅ Fase 21: SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción) — COMPLETADA
+- **Archivos creados / actualizados:** `robots.txt`, `sitemap.xml`, `og-image.png`, `index.html`, `styles.css`, `app.js`, `servidor-local.mjs`
+- **Qué hace:**
+  1. Crea `robots.txt` (permitiendo la indexación pública y bloqueando `/api/`) y `sitemap.xml` apuntando a `https://el-plan-diario.netlify.app/` y a los 8 enlaces temáticos por estado de ánimo.
+  2. Genera `og-image.png` (`1200×630`) con el diseño editorial de *El Plan Diario* y actualiza `og:image`, `twitter:card` (`summary_large_image`), `canonical` y `robots` en `index.html`.
+  3. Añade datos estructurados **JSON-LD** (`WebApplication` + `FAQPage`) en `index.html` y una barra discreta de **accesos rápidos por estado de ánimo** en el pie de página (`footer.site-footer`) conectada en `app.js` con título de pestaña dinámico.
+  4. Publica en **Netlify** (`https://el-plan-diario.netlify.app`) todas las mejoras acumuladas (Fases 17–21) y verifica producción.

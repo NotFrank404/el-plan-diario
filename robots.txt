@@ -1,0 +1,8 @@
+# Reglas de rastreo para buscadores (Google, Bing, etc.)
+# Permite indexar toda la web pública y evita que los bots llamen al proxy de TMDB.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Mapa del sitio para facilitar el descubrimiento de enlaces por estado de ánimo
+Sitemap: https://el-plan-diario.netlify.app/sitemap.xml

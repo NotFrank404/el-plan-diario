@@ -1112,7 +1112,24 @@ function actualizarResumen() {
   }
 
   actualizarTemaVisual();
+  actualizarTituloDocumento();
   sincronizarUrlActual();
+}
+
+const TITULO_BASE_DOCUMENTO = "El Plan Diario — Cine y series según cómo late tu día";
+
+/**
+ * Actualiza el título de la pestaña del navegador según el puente emocional activo (SEO y accesibilidad SPA).
+ */
+function actualizarTituloDocumento() {
+  const infoActual = estado.actual ? EMOCIONES_ACTUALES[estado.actual] : null;
+  const infoDestino = estado.destino ? DESTINOS_EMOCIONALES[estado.destino] : null;
+
+  if (infoActual && infoDestino) {
+    document.title = `${infoActual.nombre} ➔ ${infoDestino.nombre} | El Plan Diario`;
+  } else {
+    document.title = TITULO_BASE_DOCUMENTO;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -4531,6 +4548,63 @@ async function activarPlanSorpresaHoy() {
 if (botonSorprendemeHoy) {
   botonSorprendemeHoy.addEventListener("click", activarPlanSorpresaHoy);
 }
+
+/**
+ * Activa un puente emocional directamente desde los enlaces rápidos del pie de página (Fase 21).
+ */
+async function activarAccesoRapidoEmocion(de, a) {
+  if (!EMOCIONES_ACTUALES[de] || !DESTINOS_EMOCIONALES[a]) return;
+
+  estado.actual = de;
+  estado.destino = a;
+  estado.notaMinimaPersonalizada = null;
+
+  actualizarBotones(botonesActual, "current", estado.actual);
+  actualizarBotones(botonesDestino, "target", estado.destino);
+  actualizarResumen();
+
+  estado.recetaActual = construirReceta(estado.actual, estado.destino);
+  pintarReceta(estado.recetaActual);
+  estado.recetaVisible = true;
+  botonSiguienteFase.setAttribute("aria-expanded", "true");
+  showElement(tarjetaReceta);
+
+  tarjetaReceta.scrollIntoView({ behavior: comportamientoScroll(), block: "start" });
+  tituloReceta.focus({ preventScroll: true });
+
+  const actualInfo = EMOCIONES_ACTUALES[de];
+  const destinoInfo = DESTINOS_EMOCIONALES[a];
+  if (actualInfo && destinoInfo) {
+    mostrarToast(`✨ Plan cargado: ${actualInfo.nombre} ➔ ${destinoInfo.nombre}`);
+  }
+
+  if (obtenerLlaveTmdb() || usarProxyServidor()) {
+    await buscarPeliculasEnTMDB(1);
+  }
+}
+
+document.querySelectorAll(".footer-mood-link").forEach((enlace) => {
+  enlace.addEventListener("click", (evento) => {
+    // Respetar apertura en nueva pestaña o botón distinto al principal
+    if (
+      evento.defaultPrevented ||
+      evento.button !== 0 ||
+      evento.metaKey ||
+      evento.ctrlKey ||
+      evento.shiftKey ||
+      evento.altKey
+    ) {
+      return;
+    }
+
+    const de = enlace.dataset.moodDe;
+    const a = enlace.dataset.moodA;
+    if (!EMOCIONES_ACTUALES[de] || !DESTINOS_EMOCIONALES[a]) return;
+
+    evento.preventDefault();
+    activarAccesoRapidoEmocion(de, a);
+  });
+});
 
 // Inicializamos la vista al cargar la página por primera vez
 aplicarEsquemaColor(obtenerEsquemaGuardado());
