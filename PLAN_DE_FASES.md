@@ -30,14 +30,42 @@
 | **Fase 19** | **Filtro de plataformas de streaming y país (España / LATAM)** 🌍 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Extiende los filtros opcionales existentes (`with_watch_providers` y `watch_region` en TMDB) y guarda las plataformas/país en `localStorage`. Cambio muy acotado que ahorra tokens en esfuerzo bajo. |
 | **Fase 20** | **Enlaces directos compartibles e imagen «Entrada de cine»** 🎟️ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Genera URLs directas al plan/película (`?de=...&a=...&peli=...`) y dibuja una imagen vertical tipo entrada de cine en `<canvas>` para WhatsApp/Instagram Stories; el esfuerzo medio evita reintentos de diseño. |
 | **Fase 21** | **SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción)** 🔍 | ✅ **COMPLETADA** | *(Ya realizada)* | — |
+| **Fase 22** *(Día 1)* | **Identidad coherente, iconos reales de app y página `404.html`** 🎟️ | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Rediseña `icon.svg` al estilo taquilla clásica, añade iconos PNG para iOS/Android, actualiza `manifest.webmanifest` y crea `404.html`. |
+| **Fase 23** *(Día 2)* | **Blindaje para tráfico real (caché CDN y seguridad)** 🛡️ | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Activa caché CDN en `netlify/functions/tmdb.mjs`, cabeceras de seguridad en `netlify.toml` y botón «Reintentar» en errores de red. |
+| **Fase 24** *(Día 3)* | **Enganche en 5 segundos: atajos rápidos y «El Plan del Día»** ⚡ | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade 3–4 atajos de 1 clic en portada y una recomendación diaria automática para que visitas frías vean valor al instante. |
+| **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ⬜ **PENDIENTE** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
+| **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
+| **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
+| **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
+| **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
+| **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época** 💎 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*. |
+| **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
+| **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
+| **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
+| **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
+| **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
 
 ---
 
 ## Frases de Arranque Rápido
 
-- **Para empezar la Fase 19:** `Ejecuta la Fase 19 de PLAN_DE_FASES.md`
-- **Para empezar la Fase 20:** `Ejecuta la Fase 20 de PLAN_DE_FASES.md`
-- **Para empezar la Fase 21:** `Ejecuta la Fase 21 de PLAN_DE_FASES.md`
+### Semana 1 (Días 1–7: lista para abrir puertas)
+- **Día 1 (Fase 22):** `Ejecuta la Fase 22 de PLAN_DE_FASES.md`
+- **Día 2 (Fase 23):** `Ejecuta la Fase 23 de PLAN_DE_FASES.md`
+- **Día 3 (Fase 24):** `Ejecuta la Fase 24 de PLAN_DE_FASES.md`
+- **Día 4 (Fase 25):** `Ejecuta la Fase 25 de PLAN_DE_FASES.md`
+- **Día 5 (Fase 26):** `Ejecuta la Fase 26 de PLAN_DE_FASES.md`
+- **Día 6 (Fase 27):** `Ejecuta la Fase 27 de PLAN_DE_FASES.md`
+- **Día 7 (Fase 28):** `Ejecuta la Fase 28 de PLAN_DE_FASES.md`
+
+### Semana 2 (Días 8–14: primeras visitas, viralidad y publicidad)
+- **Día 8 (Fase 29):** `Ejecuta la Fase 29 de PLAN_DE_FASES.md`
+- **Día 9 (Fase 30):** `Ejecuta la Fase 30 de PLAN_DE_FASES.md`
+- **Día 10 (Fase 31):** `Ejecuta la Fase 31 de PLAN_DE_FASES.md`
+- **Día 11 (Fase 32):** `Ejecuta la Fase 32 de PLAN_DE_FASES.md`
+- **Día 12 (Fase 33):** `Ejecuta la Fase 33 de PLAN_DE_FASES.md`
+- **Día 13 (Fase 34):** `Ejecuta la Fase 34 de PLAN_DE_FASES.md`
+- **Día 14 (Fase 35):** `Ejecuta la Fase 35 de PLAN_DE_FASES.md`
 
 ---
 
@@ -173,3 +201,145 @@
   2. Genera `og-image.png` (`1200×630`) con el diseño editorial de *El Plan Diario* y actualiza `og:image`, `twitter:card` (`summary_large_image`), `canonical` y `robots` en `index.html`.
   3. Añade datos estructurados **JSON-LD** (`WebApplication` + `FAQPage`) en `index.html` y una barra discreta de **accesos rápidos por estado de ánimo** en el pie de página (`footer.site-footer`) conectada en `app.js` con título de pestaña dinámico.
   4. Publica en **Netlify** (`https://el-plan-diario.netlify.app`) todas las mejoras acumuladas (Fases 17–21) y verifica producción.
+
+---
+
+## Plan de 14 Días para Lanzamiento y Publicidad (Fases 22 a 35)
+
+> **Estrategia en 2 bloques:**
+> - **Semana 1 (Días 1–7 · Fases 22–28):** Dejar la web técnicamente blindada, rápida, legal, medible y con enganche en 5 segundos para hacer un **primer lanzamiento suave al terminar el Día 7**.
+> - **Semana 2 (Días 8–14 · Fases 29–35):** Mientras ya entran las primeras visitas reales y el SEO empieza a rodar, añadir funciones virales, pulir según datos reales y preparar la primera campaña publicitaria medible.
+
+---
+
+### ⏳ Fase 22 (Día 1): Identidad coherente, iconos reales de app y página `404.html` — SIGUIENTE
+- **Archivos a crear / actualizar:** `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `manifest.webmanifest`, `index.html`, `404.html`, `styles.css`
+- **Alcance:**
+  1. Rediseñar `icon.svg` para que encaje con la estética actual de **Taquilla y Entrada de Cine Clásica** (papel crema `#f4efe4`, tinta `#1b1917`, acento cálido).
+  2. Generar iconos PNG reales (`192×192`, `512×512` y `180×180` para `apple-touch-icon.png`) y actualizar `manifest.webmanifest` (`background_color`, `theme_color`, iconos `any` y `maskable`) junto con las etiquetas `<link>` de `index.html`.
+  3. Crear `404.html` con la estética de la web y un botón directo para volver a la cartelera (cerrando la redirección ya declarada en `netlify.toml`).
+- **Verificación:** Comprobar en local (`http://127.0.0.1:8080` y `/404.html`) en escritorio y móvil, revisar que el manifiesto y los iconos cargan sin errores de consola y subir a GitHub.
+
+---
+
+### ⬜ Fase 23 (Día 2): Blindaje para tráfico real (caché CDN y seguridad) — PENDIENTE
+- **Archivos a actualizar:** `netlify/functions/tmdb.mjs`, `netlify.toml`, `app.js`, `styles.css`
+- **Alcance:**
+  1. Activar caché en el CDN de Netlify (`Netlify-CDN-Cache-Control` / `Cache-Control` con `stale-while-revalidate`) en `netlify/functions/tmdb.mjs` para absorber picos de visitas desde anuncios sin agotar cuota ni ralentizar respuestas.
+  2. Añadir cabeceras de seguridad estándar en `netlify.toml` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` / CSP compatible con YouTube, Google Fonts y TMDB).
+  3. Mejorar la gestión de errores de red en `app.js` con mensaje claro y un botón **«Reintentar»** en la cartelera y en el modal de detalles.
+- **Verificación:** Probar la cartelera, tráilers y simulación de fallo de red en local (`http://127.0.0.1:8080`), verificar sintaxis de `tmdb.mjs` y `netlify.toml`, y subir a GitHub.
+
+---
+
+### ⬜ Fase 24 (Día 3): Enganche en 5 segundos: atajos rápidos y «El Plan del Día» — PENDIENTE
+- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
+- **Alcance:**
+  1. Añadir en la cabecera / inicio de la portada 3–4 **atajos de 1 clic** (p. ej. *«Agotado ➔ Reír»*, *«Estrés ➔ Abrazo»*, *«Aburrido ➔ Aventura»*) que aplican el puente emocional y cargan la cartelera inmediatamente, pensado para visitas frías desde redes o anuncios.
+  2. Crear un bloque compacto **«El Plan del Día»** que propone automáticamente una combinación y título destacado determinista según la fecha actual (cambia una vez al día para todos los visitantes) con acceso directo a su ficha.
+- **Verificación:** Probar en local los atajos y «El Plan del Día» en Modo Día, Modo Cine Nocturno y móvil (`390×844`) usando el subagente `browser`, y subir a GitHub.
+
+---
+
+### ⬜ Fase 25 (Día 4): Vistas previas dinámicas al compartir y SEO real por emoción — PENDIENTE
+- **Archivos a crear / actualizar:** `netlify/edge-functions/og-dinamico.ts` (o `.mjs`), `netlify.toml`, `index.html`
+- **Alcance:**
+  1. Crear una Netlify Edge Function que intercepte peticiones HTML con parámetros `?de=...&a=...` (y opcionalmente `&peli=...` / `&tipo=...`) e inyecte `<title>`, `<meta name="description">`, `<link rel="canonical">` y etiquetas `og:title` / `og:description` / `twitter:*` específicas del puente emocional o título compartido.
+  2. Asegurar que cada URL del `sitemap.xml` tenga su propia etiqueta `canonical` y descripción única para que Google pueda indexar cada estado de ánimo por separado y WhatsApp/redes muestren vistas previas reales.
+- **Verificación:** Probar las rutas con parámetros en local / Netlify CLI si aplica y verificar que la página normal sin parámetros sigue intacta; subir a GitHub.
+
+---
+
+### ⬜ Fase 26 (Día 5): Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias — PENDIENTE
+- **Archivos a crear / actualizar:** `privacidad.html`, `sobre.html`, `index.html`, `styles.css`, `sitemap.xml`
+- **Alcance:**
+  1. Crear `privacidad.html` en español claro explicando que no hay cuentas ni cookies publicitarias, qué se guarda localmente (`localStorage`), el uso del proxy de TMDB y la atribución legal a TMDB/JustWatch.
+  2. Crear `sobre.html` contando brevemente qué es *El Plan Diario* e incluyendo un formulario sencillo de **Contacto / Sugerencias** funcionando con **Netlify Forms** (con honeypot antispam, sin backend extra).
+  3. Enlazar ambas páginas de forma limpia desde el pie de página de `index.html` e incluirlas en `sitemap.xml`.
+- **Verificación:** Comprobar navegación, contraste en Modo Día/Noche, vista móvil (`390×844`) y envío/estructura del formulario en local; subir a GitHub.
+
+---
+
+### ⬜ Fase 27 (Día 6): Analítica sin cookies y rastreo de campañas (`UTM`) — PENDIENTE
+- **Archivos a actualizar:** `index.html`, `app.js`, `privacidad.html`
+- **Alcance:**
+  1. Integrar una analítica ligera **sin cookies ni banners intrusivos** (p. ej. GoatCounter o Cloudflare Web Analytics, según la cuenta gratuita que elijas).
+  2. Registrar eventos anónimos clave en `app.js`: puente elegido, uso de *Sorpréndeme hoy*, uso de *Atajos rápidos*, apertura de ficha, clic en *Compartir plan* y descarga de *Entrada de cine*.
+  3. Capturar parámetros `utm_source`, `utm_medium` y `utm_campaign` al entrar para saber qué vídeo o anuncio convierte mejor, y reflejarlo de forma transparente en `privacidad.html`.
+- **Verificación:** Comprobar en local que los eventos y `UTM` no producen errores si el bloqueador de anuncios impide cargar el script externo; subir a GitHub.
+
+---
+
+### ⬜ Fase 28 (Día 7): Limpieza final, auditoría móvil, Search Console y lanzamiento suave — PENDIENTE
+- **Archivos a actualizar:** `styles.css`, `app.js`, `index.html` (y despliegue en **Netlify**)
+- **Alcance:**
+  1. Limpiar reglas CSS heredadas de la estética pastel antigua que ya no se usen, revisar pesos de fuentes/imágenes y verificar contraste, foco de teclado y accesibilidad.
+  2. Auditoría completa en móvil (`360px` y `390×844`) y escritorio en Modo Día y Modo Noche 35mm.
+  3. Publicar la versión lista para tráfico en **Netlify** (`https://el-plan-diario.netlify.app`), verificar producción en vivo y dejar preparada la guía para dar de alta el `sitemap.xml` en **Google Search Console** y hacer el **primer lanzamiento suave**.
+- **Verificación:** Verificar en vivo `http://127.0.0.1:8080` y `https://el-plan-diario.netlify.app` con `browser`, subir a GitHub y validar flujo completo.
+
+---
+
+### ⬜ Fase 29 (Día 8): Función viral: «Modo 2 personas / En pareja» — PENDIENTE
+- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
+- **Alcance:**
+  1. Añadir un selector discreto en la zona del Puente Emocional para activar **«Plan para 2 personas»** (Persona 1 y Persona 2 eligen su estado actual o destino deseado).
+  2. Calcular en `app.js` un **Puente Punto Medio** combinando o equilibrando géneros ideales y evitando conflictos entre ambos estados, explicando en 1 frase por qué es buena idea para los dos.
+  3. Permitir compartir ese plan doble con enlace directo.
+- **Verificación:** Probar combinaciones distintas de 2 personas en Modo Día/Noche y móvil (`390×844`), y subir a GitHub.
+
+---
+
+### ⬜ Fase 30 (Día 9): Recomendaciones más finas: «Joyas ocultas» y filtro por época — PENDIENTE
+- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
+- **Alcance:**
+  1. Añadir dentro del modal **«Filtros opcionales»** un selector de **Época** (*Cualquiera*, *Recientes (2018+)*, *2000–2017*, *Clásicos (antes del 2000)*) conectado a `primary_release_date` / `first_air_date` en TMDB.
+  2. Añadir un interruptor **«Solo joyas ocultas»** que prioriza títulos muy bien valorados con menos popularidad masiva (`vote_count` acotado y `vote_average` alto) para sorprender a cinéfilos o evitar repetir los éxitos de siempre.
+- **Verificación:** Probar ambos filtros combinados con plataformas, Modo Películas/Series y contador de filtros activos en local; subir a GitHub.
+
+---
+
+### ⬜ Fase 31 (Día 10): «Entrada de cine» optimizada para Stories, Reels y WhatsApp — PENDIENTE
+- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
+- **Alcance:**
+  1. Ampliar la herramienta **«🎟️ Guardar entrada»** para ofrecer dos formatos listos para compartir: **Vertical (`1080×1920`)** para Stories/Reels/TikTok y **Cuadrado (`1080×1080`)** para WhatsApp, X o feed.
+  2. Añadir en el pie de la entrada generada en `<canvas>` la marca limpia de *El Plan Diario* con el enlace corto legible (y un QR discreto opcional o código de sesión) para que quien vea la entrada sepa dónde entrar.
+- **Verificación:** Generar y revisar visualmente ambas entradas (Día y Noche) en local con `browser`, y subir a GitHub.
+
+---
+
+### ⬜ Fase 32 (Día 11): «Mi Botiquín» nivel pro: filtros, respaldo y compartir lista — PENDIENTE
+- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
+- **Alcance:**
+  1. Añadir pestañas/filtros rápidos dentro de **«Mi Botiquín»** (*Todo*, *Películas*, *Series*) cuando haya elementos guardados.
+  2. Añadir botones discretos para **Exportar / Importar respaldo** (archivo `.json` ligero) para no perder tus favoritas al cambiar de móvil o navegador.
+  3. Añadir **«Compartir mi lista»** generando un enlace compacto con los IDs guardados para pasárselo a amigos o pareja.
+- **Verificación:** Probar filtrado, exportación, importación y apertura de lista compartida en local; subir a GitHub.
+
+---
+
+### ⬜ Fase 33 (Día 12): App instalable completa (Service Worker y aviso offline) — PENDIENTE
+- **Archivos a crear / actualizar:** `sw.js`, `offline.html`, `app.js`, `netlify.toml`
+- **Alcance:**
+  1. Registrar un **Service Worker** ligero (`sw.js`) que cachee los archivos estáticos de la interfaz (`index.html`, `styles.css`, `app.js`, iconos) con estrategia segura (*network-first* para HTML/JS/CSS y sin cachear `/api/tmdb` para no servir datos viejos).
+  2. Mostrar `offline.html` cuidada si el usuario intenta navegar sin conexión, y añadir un aviso muy discreto (no intrusivo) para instalar la app cuando el navegador lo permita.
+- **Verificación:** Comprobar registro del Service Worker y comportamiento offline simulado en local con `browser`; subir a GitHub.
+
+---
+
+### ⬜ Fase 34 (Día 13): Dominio propio (opcional) y ajustes guiados por datos reales — PENDIENTE
+- **Archivos a actualizar:** según métricas recogidas (`index.html`, `sitemap.xml`, `robots.txt`, `netlify.toml`, etc.)
+- **Alcance:**
+  1. Revisar los primeros datos reales de analítica y mensajes del buzón de sugerencias recogidos desde el Día 7 para aplicar **2–3 mejoras concretas de alto impacto** donde los usuarios duden o abandonen.
+  2. Si decides conectar un dominio propio (`.es` o `.com`), actualizar `canonical`, `og:url`, `sitemap.xml`, `robots.txt` y redirecciones, y republicar en **Netlify**.
+- **Verificación:** Verificar la web completa en local y producción (`browser`), comprobar enlaces y SEO tras los cambios y subir a GitHub.
+
+---
+
+### ⬜ Fase 35 (Día 14): Kit de lanzamiento y primer test publicitario medible — PENDIENTE
+- **Archivos a crear / actualizar:** `KIT_LANZAMIENTO.md` (y verificación final en producción)
+- **Alcance:**
+  1. Crear `KIT_LANZAMIENTO.md` con **3 guiones cortos de 20–30 segundos** listos para grabar en TikTok, Reels y YouTube Shorts (incluyendo el gancho de *«¿No os ponéis de acuerdo en pareja?»* y la *Entrada de cine*).
+  2. Redactar textos listos para publicar en comunidades de cine/series (Reddit, X/Twitter, grupos de Telegram/WhatsApp) sin sonar a spam.
+  3. Incluir una tabla de **enlaces `UTM` ya construidos** y una guía paso a paso para lanzar tu primer test pequeño de publicidad (qué objetivo elegir, qué presupuesto mínimo probar y qué métricas mirar a los 3 días).
+- **Verificación:** Revisar todos los enlaces `UTM` funcionando en producción (`browser`), confirmar que la web está 100 % estable y subir a GitHub.
