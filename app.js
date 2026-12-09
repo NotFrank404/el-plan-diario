@@ -215,63 +215,17 @@ const GENEROS_TMDB_TV = {
   37: { nombre: "Western", emoji: "🤠" }
 };
 
-/* Equivalencias de géneros de Cine ➔ Series en TMDB */
-const MAPA_CINE_A_TV_IDEALES = {
-  28: [10759],       // Acción -> Acción y Aventura
-  12: [10759],       // Aventura -> Acción y Aventura
-  16: [16],          // Animación -> Animación
-  35: [35],          // Comedia -> Comedia
-  80: [80],          // Crimen -> Crimen
-  99: [99],          // Documental -> Documental
-  18: [18],          // Drama -> Drama
-  10751: [10751],    // Familia -> Familia
-  14: [10765],       // Fantasía -> Sci-Fi y Fantasía
-  36: [18, 99],      // Historia -> Drama / Documental
-  10402: [35, 18],   // Música -> Comedia / Drama
-  9648: [9648],      // Misterio -> Misterio
-  10749: [18, 35],   // Romance -> Drama / Comedia
-  878: [10765],      // Ciencia ficción -> Sci-Fi y Fantasía
-  53: [9648, 80],    // Suspense -> Misterio / Crimen
-  10752: [10768]     // Bélica -> Guerra y Política
-};
+/* Géneros de TV que son ruido para ficción/entretenimiento emocional (siempre excluidos en TMDB, ocultos en pastillas para no saturar) */
+const GENEROS_RUIDO_TV_SIEMPRE_OCULTOS = [10763, 10767, 10764, 10766, 10762];
 
-const MAPA_CINE_A_TV_EVITAR = {
-  28: [10759],
-  12: [10759],
-  16: [16],
-  35: [35],
-  80: [80],
-  99: [99],
-  18: [18],
-  10751: [10751],
-  10752: [10768],
-  27: [10768],       // En TV evitamos guerra/política y realities en lugar de excluir Sci-Fi
-  53: [80]
-};
-
-/**
- * Traduce una lista de IDs de género de cine a sus equivalentes oficiales de TV en TMDB.
- */
-function traducirGenerosATv(listaIdsCine, esParaEvitar = false) {
-  const mapa = esParaEvitar ? MAPA_CINE_A_TV_EVITAR : MAPA_CINE_A_TV_IDEALES;
-  const resultado = [];
-  listaIdsCine.forEach((id) => {
-    const equivalentes = mapa[id];
-    if (Array.isArray(equivalentes)) {
-      equivalentes.forEach((tvId) => {
-        if (!resultado.includes(tvId)) resultado.push(tvId);
-      });
-    }
-  });
-  return resultado;
-}
-
-/* Receta base según cómo quieres sentirte al terminar la película (Paso 2) */
+/* Receta base de CINE según cómo quieres sentirte al terminar la película (Paso 2) */
 const RECETAS_BASE_POR_DESTINO = {
   reir: {
     tituloReceta: "Dosis de risas ligeras",
-    generosIdeales: [35, 16, 10751],
-    generosEvitar: [27, 10752, 80],
+    generosIdeales: [35],
+    generosBonus: [10751, 16, 10749],
+    generosPenalizar: [18, 80, 53],
+    generosEvitar: [27, 10752, 53, 99],
     ritmo: "Ágil y desenfadado",
     tono: "Luminoso, ingenioso y sin dramas pesados",
     notaMinima: 6.8,
@@ -281,8 +235,10 @@ const RECETAS_BASE_POR_DESTINO = {
   },
   abrazo: {
     tituloReceta: "Cine manta y taza caliente",
-    generosIdeales: [10751, 16, 10749, 35],
-    generosEvitar: [27, 53, 80, 10752],
+    generosIdeales: [10751, 16, 10749],
+    generosBonus: [35, 14, 10402],
+    generosPenalizar: [18, 878],
+    generosEvitar: [27, 53, 80, 10752, 28, 9648],
     ritmo: "Tranquilo y envolvente",
     tono: "Tierno, humano y con final luminoso",
     notaMinima: 7.0,
@@ -292,8 +248,10 @@ const RECETAS_BASE_POR_DESTINO = {
   },
   catarsis: {
     tituloReceta: "Emoción honesta para desahogarse",
-    generosIdeales: [18, 10749, 10402],
-    generosEvitar: [27, 28],
+    generosIdeales: [18],
+    generosBonus: [10749, 10402, 36],
+    generosPenalizar: [35, 14, 878, 12],
+    generosEvitar: [27, 28, 35, 16, 878, 12],
     ritmo: "Pausado y profundo",
     tono: "Sensible, sincero y liberador",
     notaMinima: 7.3,
@@ -303,8 +261,10 @@ const RECETAS_BASE_POR_DESTINO = {
   },
   aventura: {
     tituloReceta: "Billete de ida a otro mundo",
-    generosIdeales: [12, 14, 878, 28],
-    generosEvitar: [99, 10752],
+    generosIdeales: [12, 14, 878],
+    generosBonus: [28, 16],
+    generosPenalizar: [80, 18, 10749],
+    generosEvitar: [99, 10752, 27],
     ritmo: "Vibrante y dinámico",
     tono: "Épico, entretenido y lleno de descubrimientos",
     notaMinima: 6.9,
@@ -314,8 +274,10 @@ const RECETAS_BASE_POR_DESTINO = {
   },
   inspiracion: {
     tituloReceta: "Chispa creativa y pura ilusión",
-    generosIdeales: [16, 14, 10402, 36],
-    generosEvitar: [27, 53, 80],
+    generosIdeales: [10402, 36, 16],
+    generosBonus: [18, 10751, 14],
+    generosPenalizar: [28, 878],
+    generosEvitar: [27, 53, 80, 10752],
     ritmo: "Fluido y estimulante",
     tono: "Esperanzador, bello visualmente y motivador",
     notaMinima: 7.2,
@@ -325,8 +287,10 @@ const RECETAS_BASE_POR_DESTINO = {
   },
   misterio: {
     tituloReceta: "Enigma elegante de principio a fin",
-    generosIdeales: [9648, 53, 80],
-    generosEvitar: [27, 10751],
+    generosIdeales: [9648],
+    generosBonus: [53, 80, 878],
+    generosPenalizar: [35, 10749],
+    generosEvitar: [27, 10751, 16, 10752],
     ritmo: "Intrigante y bien medido",
     tono: "Astuto, absorbente y con giros inteligentes",
     notaMinima: 7.1,
@@ -336,12 +300,62 @@ const RECETAS_BASE_POR_DESTINO = {
   }
 };
 
+/* Receta base propia de SERIES (TV) en TMDB según cómo quieres sentirte (Paso 2) */
+const RECETAS_BASE_TV_POR_DESTINO = {
+  reir: {
+    generosIdeales: [35],
+    generosBonus: [10751],
+    generosPenalizar: [16, 80, 9648, 10765],
+    generosEvitar: [18, 10759, 10768, 99],
+    votosMinimosTv: 135
+  },
+  abrazo: {
+    generosIdeales: [10751, 35],
+    generosBonus: [10751],
+    generosPenalizar: [37],
+    generosEvitar: [10759, 10765, 9648, 80, 10768, 16, 99],
+    ordenPreferidoTv: "vote_average.desc",
+    votosMinimosTv: 115
+  },
+  catarsis: {
+    generosIdeales: [18],
+    generosBonus: [10751],
+    generosPenalizar: [9648, 80, 37],
+    generosEvitar: [35, 16, 10759, 10765, 10768, 99],
+    votosMinimosTv: 140
+  },
+  aventura: {
+    generosIdeales: [10759, 10765],
+    generosBonus: [10759, 10765],
+    generosPenalizar: [16, 35],
+    generosEvitar: [99, 10768, 80],
+    votosMinimosTv: 160
+  },
+  inspiracion: {
+    generosIdeales: [99, 10751],
+    generosBonus: [99, 10751],
+    generosPenalizar: [16, 80, 9648],
+    generosEvitar: [80, 10759, 10765, 10768],
+    ordenPreferidoTv: "vote_average.desc",
+    votosMinimosTv: 90
+  },
+  misterio: {
+    generosIdeales: [9648],
+    generosBonus: [80, 10765, 18],
+    generosPenalizar: [35, 10759],
+    generosEvitar: [10751, 16, 10768, 99],
+    votosMinimosTv: 130
+  }
+};
+
 /* Ajustes finos según cómo llegas hoy (Paso 1) para proteger tu energía */
 const AJUSTES_POR_ESTADO_ACTUAL = {
   agotado: {
     etiquetaAjuste: "Filtro sofá y manta",
     emojiAjuste: "🛋️",
-    evitarExtra: [53, 10752, 27],
+    evitarExtra: [53, 10752, 27, 80],
+    evitarExtraTv: [10768, 9648, 10759],
+    sortBy: "popularity.desc",
     ritmoExtra: "fácil de seguir y sin tramas enrevesadas",
     ajusteNota: 0,
     consejoExtra:
@@ -350,7 +364,9 @@ const AJUSTES_POR_ESTADO_ACTUAL = {
   estresado: {
     etiquetaAjuste: "Escudo antiestrés",
     emojiAjuste: "🛡️",
-    evitarExtra: [27, 53, 10752, 18],
+    evitarExtra: [27, 53, 10752, 18, 80],
+    evitarExtraTv: [10768, 18, 80, 9648, 10759],
+    sortBy: "popularity.desc",
     ritmoExtra: "sin tensión innecesaria ni dramas duros",
     ajusteNota: 0.1,
     consejoExtra:
@@ -359,7 +375,9 @@ const AJUSTES_POR_ESTADO_ACTUAL = {
   melancolico: {
     etiquetaAjuste: "Cuidado emocional",
     emojiAjuste: "💙",
-    evitarExtra: [27, 10752, 80],
+    evitarExtra: [27, 10752, 80, 28],
+    evitarExtraTv: [10768, 80, 10759],
+    sortBy: "vote_average.desc",
     ritmoExtra: "delicado, cálido y respetuoso con tu momento",
     ajusteNota: 0.2,
     consejoExtra:
@@ -369,6 +387,10 @@ const AJUSTES_POR_ESTADO_ACTUAL = {
     etiquetaAjuste: "Chispa antirutina",
     emojiAjuste: "⚡",
     evitarExtra: [99],
+    evitarExtraTv: [99],
+    sortBy: "popularity.desc",
+    bonusGenerosCine: [12, 28, 878, 9648],
+    bonusGenerosTv: [10759, 10765, 9648],
     ritmoExtra: "con gancho desde los primeros minutos",
     ajusteNota: 0,
     consejoExtra:
@@ -377,7 +399,11 @@ const AJUSTES_POR_ESTADO_ACTUAL = {
   feliz: {
     etiquetaAjuste: "Modo celebración",
     emojiAjuste: "🎉",
-    evitarExtra: [10752, 27],
+    evitarExtra: [10752, 27, 18],
+    evitarExtraTv: [10768, 18],
+    sortBy: "popularity.desc",
+    bonusGenerosCine: [35, 10402, 10751, 14],
+    bonusGenerosTv: [35, 10751],
     ritmoExtra: "alegre, expansivo y con buena energía",
     ajusteNota: 0,
     consejoExtra:
@@ -387,6 +413,8 @@ const AJUSTES_POR_ESTADO_ACTUAL = {
     etiquetaAjuste: "Toque de autor y descubrimiento",
     emojiAjuste: "🔍",
     evitarExtra: [],
+    evitarExtraTv: [],
+    sortBy: "vote_average.desc",
     ritmoExtra: "original, estimulante y con detalles por descubrir",
     ajusteNota: 0.3,
     consejoExtra:
@@ -540,6 +568,12 @@ const estado = {
   peliculasCandidatas: [],
   paginaActualTMDB: 1,
   totalPaginasTMDB: 1,
+  loteActual: 1,
+  siguientePaginaMovie: 1,
+  siguientePaginaTv: 1,
+  colaPendientesMovie: [],
+  colaPendientesTv: [],
+  clavesMostradasEnLotes: new Set(),
   peliculaModalActual: null,
   cargandoDetalleId: null,
   historialSimilares: []
@@ -679,13 +713,14 @@ function construirReceta(actualId, destinoId) {
   const infoActual = EMOCIONES_ACTUALES[actualId];
   const infoDestino = DESTINOS_EMOCIONALES[destinoId];
   const base = RECETAS_BASE_POR_DESTINO[destinoId];
+  const baseTv = RECETAS_BASE_TV_POR_DESTINO[destinoId];
   const ajuste = AJUSTES_POR_ESTADO_ACTUAL[actualId];
 
   const filtroTiempo = FILTROS_MAGICOS.tiempo[estado.filtros.tiempo] || FILTROS_MAGICOS.tiempo.cualquiera;
   const filtroEnergia = FILTROS_MAGICOS.energia[estado.filtros.energia] || FILTROS_MAGICOS.energia.cualquiera;
   const filtroCompania = FILTROS_MAGICOS.compania[estado.filtros.compania] || FILTROS_MAGICOS.compania.cualquiera;
 
-  // 1. Géneros ideales (añadimos extras si se eligió "En familia")
+  // 1A. Géneros ideales y a evitar para CINE
   let idealesIds = [...new Set([...base.generosIdeales, ...(filtroCompania.incluirExtra || [])])];
 
   // Si se eligió "En familia", sacamos géneros duros incluso de los ideales
@@ -693,7 +728,6 @@ function construirReceta(actualId, destinoId) {
     idealesIds = idealesIds.filter((id) => !filtroCompania.evitarForzado.includes(id));
   }
 
-  // 2. Géneros a evitar (sumando estado actual y filtros opcionales sin contradecir los ideales)
   const evitarBruto = [
     ...base.generosEvitar,
     ...ajuste.evitarExtra,
@@ -702,6 +736,48 @@ function construirReceta(actualId, destinoId) {
     ...(filtroCompania.evitarForzado || [])
   ];
   const evitarIds = [...new Set(evitarBruto)].filter((id) => !idealesIds.includes(id));
+
+  // 1B. Géneros ideales y a evitar propios para SERIES (TV)
+  const esModoFamilia = estado.filtros.compania === "familia";
+  let idealesTvIds = [
+    ...new Set([
+      ...baseTv.generosIdeales,
+      ...(esModoFamilia ? [10751, 16] : [])
+    ])
+  ];
+  if (esModoFamilia) {
+    idealesTvIds = idealesTvIds.filter((id) => ![80, 10768, 9648].includes(id));
+  }
+
+  const evitarExtraEnergiaTv = estado.filtros.energia === "ligera" ? [18, 99, 10768] : [];
+  const evitarExtraCompaniaTv =
+    estado.filtros.compania === "pareja"
+      ? [10768]
+      : estado.filtros.compania === "amigos"
+        ? [99]
+        : esModoFamilia
+          ? [80, 10768, 9648]
+          : [];
+
+  let evitarBaseTv = [...baseTv.generosEvitar];
+  if (esModoFamilia) {
+    // Si busca ver en familia, permitimos animación y familia en TV
+    evitarBaseTv = evitarBaseTv.filter((id) => id !== 16 && id !== 10751);
+  }
+
+  const evitarTvSinRuido = [
+    ...new Set([
+      ...evitarBaseTv,
+      ...(ajuste.evitarExtraTv || []),
+      ...evitarExtraEnergiaTv,
+      ...evitarExtraCompaniaTv
+    ])
+  ].filter((id) => !idealesTvIds.includes(id));
+
+  const ruidoOcultoTv = GENEROS_RUIDO_TV_SIEMPRE_OCULTOS.filter(
+    (id) => !idealesTvIds.includes(id) && (!esModoFamilia || id !== 10762)
+  );
+  const evitarTvIds = [...new Set([...evitarTvSinRuido, ...ruidoOcultoTv])];
 
   const mapearGenero = (id) => ({
     id,
@@ -715,21 +791,12 @@ function construirReceta(actualId, destinoId) {
     emoji: GENEROS_TMDB_TV[id]?.emoji || "📺"
   });
 
-  // 2B. Traducción oficial de géneros a TV para TMDB (/discover/tv)
-  const idealesTvIds = traducirGenerosATv(idealesIds, false);
-  const evitarTvBruto = [
-    ...traducirGenerosATv(evitarIds, true),
-    10763, // Noticias
-    10767  // Talk Show
-  ];
-  const evitarTvIds = [...new Set(evitarTvBruto)].filter((id) => !idealesTvIds.includes(id));
-
   const esSoloTv = estado.tipoContenido === "tv";
   const generosIdealesMostrar = esSoloTv
     ? idealesTvIds.map(mapearGeneroTv)
     : idealesIds.map(mapearGenero);
   const generosEvitarMostrar = esSoloTv
-    ? evitarTvIds.map(mapearGeneroTv)
+    ? evitarTvSinRuido.map(mapearGeneroTv)
     : evitarIds.map(mapearGenero);
 
   // 3. Nota mínima sugerida (teniendo en cuenta el filtro de energía intensa)
@@ -789,14 +856,29 @@ function construirReceta(actualId, destinoId) {
     ...notasFiltros
   ].join(" ");
 
-  // Las series en TMDB suelen acumular menos votos que el cine; ajustamos el mínimo para no dejar vacía la cartelera
-  const votosMinimosTv = Math.max(80, Math.round(base.votosMinimos * 0.45));
+  const votosMinimosTv = baseTv.votosMinimosTv || Math.max(80, Math.round(base.votosMinimos * 0.45));
 
   // Parámetros de plataformas y país para TMDB (Fase 19)
   const watchRegion = estado.filtros.pais || CONFIG_TMDB.paisStreaming;
   const withWatchProviders =
     estado.filtros.plataformas.length > 0 ? estado.filtros.plataformas.join("|") : "";
   const withWatchMonetization = withWatchProviders ? "flatrate|free|ads" : "";
+
+  const sortByCine = ajuste.sortBy || "popularity.desc";
+  const sortByTv =
+    baseTv.ordenPreferidoTv && actualId !== "aburrido"
+      ? baseTv.ordenPreferidoTv
+      : ajuste.sortBy || "popularity.desc";
+
+  const bonusCine = [
+    ...new Set([...(base.generosBonus || []), ...(ajuste.bonusGenerosCine || [])])
+  ].filter((id) => !evitarIds.includes(id));
+  const penalizarCine = (base.generosPenalizar || []).filter((id) => !idealesIds.includes(id));
+
+  const bonusTv = [
+    ...new Set([...(baseTv.generosBonus || []), ...(ajuste.bonusGenerosTv || [])])
+  ].filter((id) => !evitarTvIds.includes(id));
+  const penalizarTv = (baseTv.generosPenalizar || []).filter((id) => !idealesTvIds.includes(id));
 
   return {
     titulo: base.tituloReceta,
@@ -810,9 +892,26 @@ function construirReceta(actualId, destinoId) {
     notaSugerida,
     explicacion: explicacionCompleta,
     etiquetasFiltros,
+    perfilPuntuacion: {
+      movie: {
+        ideales: idealesIds,
+        bonus: bonusCine,
+        penalizar: penalizarCine,
+        actualId,
+        destinoId
+      },
+      tv: {
+        ideales: idealesTvIds,
+        bonus: bonusTv,
+        penalizar: penalizarTv,
+        actualId,
+        destinoId
+      }
+    },
     // En TMDB, "|" en with_genres significa "cualquiera de estos" y "," en without_genres excluye todos.
     parametrosTMDB: {
       language: "es-ES",
+      sort_by: sortByCine,
       with_genres: idealesIds.join("|"),
       without_genres: evitarIds.join(","),
       vote_average_gte: notaActiva,
@@ -825,6 +924,7 @@ function construirReceta(actualId, destinoId) {
     },
     parametrosTMDBTv: {
       language: "es-ES",
+      sort_by: sortByTv,
       with_genres: idealesTvIds.join("|"),
       without_genres: evitarTvIds.join(","),
       vote_average_gte: notaActiva,
@@ -1608,6 +1708,9 @@ function renderizarCarteleraFiltrada() {
   } else {
     badgeContadorPeliculas.textContent = `${peliculasNoVistas.length} ${sustantivo} para ti`;
     feedbackPeliculas.hidden = true;
+    peliculasNoVistas.forEach((peli) => {
+      estado.clavesMostradasEnLotes.add(obtenerClaveItem(peli));
+    });
     cuadriculaPeliculas.replaceChildren(...peliculasNoVistas.map(crearTarjetaPelicula));
   }
 }
@@ -1765,121 +1868,213 @@ function prepararPeticionTMDB(ruta, apiKey, parametros = {}) {
 }
 
 /**
+ * Puntúa en cliente cada película o serie según su encaje emocional con la receta activa.
+ * AQUÍ PUEDES AJUSTAR EL PESO DE GÉNEROS, PUREZA TONAL, NOTA Y RECONOCIMIENTO.
+ */
+function puntuarEncajeEmocional(item, perfil) {
+  const generosItem = Array.isArray(item.genre_ids) ? item.genre_ids : [];
+  const ideales = Array.isArray(perfil?.ideales) ? perfil.ideales : [];
+  const bonus = Array.isArray(perfil?.bonus) ? perfil.bonus : [];
+  const penalizar = Array.isArray(perfil?.penalizar) ? perfil.penalizar : [];
+
+  const idealesSet = new Set(ideales);
+  const bonusSet = new Set(bonus);
+  const penalizarSet = new Set(penalizar);
+
+  let puntos = (Number(item.vote_average) || 0) * 10;
+
+  let tieneIdeal = false;
+  let todoPermitido = generosItem.length > 0;
+
+  generosItem.forEach((gid) => {
+    if (idealesSet.has(gid)) {
+      puntos += 12;
+      tieneIdeal = true;
+    }
+    if (bonusSet.has(gid)) {
+      puntos += 8;
+    }
+    if (penalizarSet.has(gid)) {
+      puntos -= 12;
+    }
+    if (!idealesSet.has(gid) && !bonusSet.has(gid)) {
+      todoPermitido = false;
+    }
+  });
+
+  // En "Abrazo cálido" para Series, priorizamos títulos familiares y tiernos sobre comedias ácidas
+  if (perfil?.destinoId === "abrazo" && item.media_type === "tv" && generosItem.includes(10751)) {
+    puntos += 16;
+  }
+
+  // Bonus de pureza tonal cuando todos sus géneros encajan en la receta sin mezclas extrañas
+  if (tieneIdeal && todoPermitido) {
+    puntos += 10;
+  }
+
+  // Desempate por reconocimiento público (sin aplastar el encaje emocional)
+  const votos = Math.max(10, Number(item.vote_count) || 10);
+  puntos += Math.min(12, Math.log10(votos) * 3);
+
+  // Priorizamos fichas con sinopsis legible en español
+  if (item.overview && item.overview.trim().length > 20) {
+    puntos += 4;
+  }
+
+  return puntos;
+}
+
+/**
  * Actualiza el botón "Ver otro lote de películas" y el indicador de lote actual.
  */
 function actualizarBarraOtroLote() {
-  const hayMasPaginas = estado.totalPaginasTMDB > 1;
-  barraOtroLote.hidden = !hayMasPaginas;
-  if (hayMasPaginas) {
-    const totalMostrar = Math.min(estado.totalPaginasTMDB, 20);
-    infoPaginaPeliculas.textContent = `Lote ${estado.paginaActualTMDB} de ${totalMostrar}`;
+  const totalMostrar = Math.min(estado.totalPaginasTMDB, 20);
+  const hayColaPendiente =
+    estado.tipoContenido === "tv"
+      ? estado.colaPendientesTv.length > 0
+      : estado.tipoContenido === "all"
+        ? estado.colaPendientesMovie.length > 0 || estado.colaPendientesTv.length > 0
+        : estado.colaPendientesMovie.length > 0;
+  const hayMasLotes = totalMostrar > 1 || hayColaPendiente;
+  barraOtroLote.hidden = !hayMasLotes;
+  if (hayMasLotes) {
+    const totalVisible = Math.max(totalMostrar, estado.loteActual);
+    infoPaginaPeliculas.textContent = `Lote ${estado.loteActual} de ${totalVisible}`;
   }
 }
 
 /**
- * Consulta `/discover/movie` o `/discover/tv` en TMDB y devuelve resultados normalizados.
+ * Consulta `/discover/movie` o `/discover/tv` en TMDB, evita repeticiones entre lotes
+ * y ordena los candidatos según su precisión emocional.
  */
 async function consultarDiscoverPorTipo(
   tipo,
   params,
   apiKey,
-  paginaSolicitada,
+  paginaInicial,
+  colaInicial,
   vistasClaves,
-  limiteObjetivo
+  clavesMostradas,
+  limiteObjetivo,
+  perfilPuntuacion,
+  totalPaginasPrevio = 1
 ) {
   const ruta = tipo === "tv" ? "/discover/tv" : "/discover/movie";
-  const parametrosDiscover = {
+  const pool = [];
+  const clavesPool = new Set();
+
+  const agregarSiElegible = (item) => {
+    const clave = obtenerClaveItem(item);
+    if (vistasClaves.has(clave) || clavesMostradas.has(clave) || clavesPool.has(clave)) {
+      return false;
+    }
+    clavesPool.add(clave);
+    pool.push(item);
+    return true;
+  };
+
+  if (Array.isArray(colaInicial)) {
+    colaInicial.forEach((item) => {
+      agregarSiElegible(item);
+    });
+  }
+
+  const parametrosBase = {
     language: params.language,
-    sort_by: "popularity.desc",
+    sort_by: params.sort_by || "popularity.desc",
     include_adult: "false",
     with_genres: params.with_genres,
     without_genres: params.without_genres,
     "vote_average.gte": String(params.vote_average_gte),
-    "vote_count.gte": String(params.vote_count_gte),
-    page: String(paginaSolicitada)
+    "vote_count.gte": String(params.vote_count_gte)
   };
   if (params.with_runtime_gte) {
-    parametrosDiscover["with_runtime.gte"] = String(params.with_runtime_gte);
+    parametrosBase["with_runtime.gte"] = String(params.with_runtime_gte);
   }
   if (params.with_runtime_lte) {
-    parametrosDiscover["with_runtime.lte"] = String(params.with_runtime_lte);
+    parametrosBase["with_runtime.lte"] = String(params.with_runtime_lte);
   }
   if (params.with_watch_providers) {
-    parametrosDiscover.watch_region = params.watch_region || CONFIG_TMDB.paisStreaming;
-    parametrosDiscover.with_watch_providers = params.with_watch_providers;
-    parametrosDiscover.with_watch_monetization_types =
+    parametrosBase.watch_region = params.watch_region || CONFIG_TMDB.paisStreaming;
+    parametrosBase.with_watch_providers = params.with_watch_providers;
+    parametrosBase.with_watch_monetization_types =
       params.with_watch_monetization_types || "flatrate|free|ads";
   }
 
-  const { url, opcionesFetch } = prepararPeticionTMDB(ruta, apiKey, parametrosDiscover);
-  const respuesta = await fetchConTimeout(url, opcionesFetch);
+  let paginaCursor = Math.max(1, Number(paginaInicial) || 1);
+  let totalPaginas = Math.max(1, Number(totalPaginasPrevio) || 1);
+  let limitePaginas = paginaCursor === 1 ? 20 : Math.min(totalPaginas, 20);
+  let peticionesHechas = 0;
+  const tamanoPoolObjetivo = Math.max(limiteObjetivo * 2, 24);
 
-  if (!respuesta.ok) {
-    if (respuesta.status === 401 || respuesta.status === 403) {
-      throw new Error("CLAVE_INVALIDA");
-    }
-    throw new Error(`HTTP_${respuesta.status}`);
-  }
+  while (
+    peticionesHechas < 2 &&
+    pool.length < tamanoPoolObjetivo &&
+    paginaCursor <= limitePaginas
+  ) {
+    const { url, opcionesFetch } = prepararPeticionTMDB(ruta, apiKey, {
+      ...parametrosBase,
+      page: String(paginaCursor)
+    });
+    const respuesta = await fetchConTimeout(url, opcionesFetch);
 
-  const datos = await respuesta.json();
-  const resultadosTotales = Array.isArray(datos.results)
-    ? datos.results.map((item) => normalizarItemTMDB(item, tipo))
-    : [];
-  const totalPaginas = Math.max(1, Number(datos.total_pages) || 1);
-
-  const clavesPresentes = new Set(resultadosTotales.map((p) => obtenerClaveItem(p)));
-  let disponibles = resultadosTotales.filter((p) => !vistasClaves.has(obtenerClaveItem(p)));
-
-  // Si quedan menos títulos nuevos que el objetivo, traemos la página siguiente
-  if (disponibles.length < limiteObjetivo && paginaSolicitada < totalPaginas) {
-    const { url: urlSiguiente, opcionesFetch: opcionesSig } = prepararPeticionTMDB(
-      ruta,
-      apiKey,
-      { ...parametrosDiscover, page: String(paginaSolicitada + 1) }
-    );
-    const respPag2 = await fetchConTimeout(urlSiguiente, opcionesSig);
-    if (respPag2.ok) {
-      const datosPag2 = await respPag2.json();
-      if (Array.isArray(datosPag2.results)) {
-        datosPag2.results.forEach((raw) => {
-          const item = normalizarItemTMDB(raw, tipo);
-          const clave = obtenerClaveItem(item);
-          if (!clavesPresentes.has(clave)) {
-            clavesPresentes.add(clave);
-            resultadosTotales.push(item);
-          }
-        });
+    if (!respuesta.ok) {
+      if (respuesta.status === 401 || respuesta.status === 403) {
+        throw new Error("CLAVE_INVALIDA");
       }
+      throw new Error(`HTTP_${respuesta.status}`);
     }
-    disponibles = resultadosTotales.filter((p) => !vistasClaves.has(obtenerClaveItem(p)));
+
+    const datos = await respuesta.json();
+    totalPaginas = Math.max(1, Number(datos.total_pages) || totalPaginas);
+    limitePaginas = Math.min(totalPaginas, 20);
+
+    if (Array.isArray(datos.results)) {
+      datos.results.forEach((raw) => {
+        agregarSiElegible(normalizarItemTMDB(raw, tipo));
+      });
+    }
+
+    peticionesHechas += 1;
+    paginaCursor += 1;
   }
 
-  // Respaldo con los mejor valorados si la nota mínima era muy exigente
+  // Respaldo con los mejor valorados si la nota mínima era muy exigente, respetando filtros activos
   let completadoConMejores = false;
-  if (disponibles.length < limiteObjetivo) {
+  if (pool.length < limiteObjetivo) {
+    const parametrosRespaldo = {
+      language: params.language,
+      sort_by: "vote_average.desc",
+      include_adult: "false",
+      with_genres: params.with_genres,
+      without_genres: params.without_genres,
+      "vote_count.gte": tipo === "tv" ? "40" : "80",
+      page: String(Math.max(1, Math.min(paginaInicial, 5)))
+    };
+    if (params.with_runtime_gte) {
+      parametrosRespaldo["with_runtime.gte"] = String(params.with_runtime_gte);
+    }
+    if (params.with_runtime_lte) {
+      parametrosRespaldo["with_runtime.lte"] = String(params.with_runtime_lte);
+    }
+    if (params.with_watch_providers) {
+      parametrosRespaldo.watch_region = params.watch_region || CONFIG_TMDB.paisStreaming;
+      parametrosRespaldo.with_watch_providers = params.with_watch_providers;
+      parametrosRespaldo.with_watch_monetization_types =
+        params.with_watch_monetization_types || "flatrate|free|ads";
+    }
+
     const { url: urlRespaldo, opcionesFetch: opcionesRespaldo } = prepararPeticionTMDB(
       ruta,
       apiKey,
-      {
-        language: params.language,
-        sort_by: "vote_average.desc",
-        include_adult: "false",
-        with_genres: params.with_genres,
-        without_genres: params.without_genres,
-        "vote_count.gte": tipo === "tv" ? "50" : "100",
-        page: String(paginaSolicitada)
-      }
+      parametrosRespaldo
     );
     const respRespaldo = await fetchConTimeout(urlRespaldo, opcionesRespaldo);
     if (respRespaldo.ok) {
       const datosRespaldo = await respRespaldo.json();
       if (Array.isArray(datosRespaldo.results)) {
         datosRespaldo.results.forEach((raw) => {
-          const item = normalizarItemTMDB(raw, tipo);
-          const clave = obtenerClaveItem(item);
-          if (!clavesPresentes.has(clave)) {
-            clavesPresentes.add(clave);
-            resultadosTotales.push(item);
+          if (agregarSiElegible(normalizarItemTMDB(raw, tipo))) {
             completadoConMejores = true;
           }
         });
@@ -1887,8 +2082,20 @@ async function consultarDiscoverPorTipo(
     }
   }
 
+  // Reordenamos por precisión emocional para que suban los títulos más fieles al estado de ánimo
+  pool.sort(
+    (a, b) =>
+      puntuarEncajeEmocional(b, perfilPuntuacion) -
+      puntuarEncajeEmocional(a, perfilPuntuacion)
+  );
+
+  const seleccionados = pool.slice(0, limiteObjetivo);
+  const restantes = pool.slice(limiteObjetivo);
+
   return {
-    resultados: resultadosTotales,
+    seleccionados,
+    restantes,
+    paginaSiguiente: paginaCursor,
     totalPaginas,
     completadoConMejores
   };
@@ -1910,7 +2117,7 @@ function intercalarResultados(listaPeliculas, listaSeries) {
 /**
  * Consulta en vivo TMDB (`/3/discover/movie` y/o `/3/discover/tv`) usando la Receta Emocional.
  */
-async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
+async function buscarPeliculasEnTMDB(loteSolicitado = 1) {
   if (!estado.recetaActual || estado.buscandoPeliculas) return;
 
   const conProxy = usarProxyServidor();
@@ -1928,6 +2135,18 @@ async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
     formularioLlaveTmdb.hidden = false;
     inputLlaveTmdb.focus();
     return;
+  }
+
+  const esReinicio = loteSolicitado <= 1;
+  if (esReinicio) {
+    estado.loteActual = 1;
+    estado.siguientePaginaMovie = 1;
+    estado.siguientePaginaTv = 1;
+    estado.colaPendientesMovie = [];
+    estado.colaPendientesTv = [];
+    estado.clavesMostradasEnLotes = new Set();
+  } else {
+    estado.loteActual = loteSolicitado;
   }
 
   avisoFase3.hidden = true;
@@ -1953,8 +2172,8 @@ async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
   mostrarEsqueletosCartelera(6);
   feedbackPeliculas.classList.remove("is-error");
   feedbackPeliculas.textContent =
-    paginaSolicitada > 1
-      ? `🔄 Trayendo el lote ${paginaSolicitada} desde TMDB...`
+    estado.loteActual > 1
+      ? `🔄 Trayendo el lote ${estado.loteActual} desde TMDB...`
       : modo === "tv"
         ? "📺 Buscando en TMDB series en español que encajen con tu puente emocional..."
         : modo === "all"
@@ -1975,11 +2194,17 @@ async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
         "tv",
         receta.parametrosTMDBTv,
         apiKey,
-        paginaSolicitada,
+        estado.siguientePaginaTv,
+        estado.colaPendientesTv,
         vistasClaves,
-        CONFIG_TMDB.maximoPeliculas
+        estado.clavesMostradasEnLotes,
+        CONFIG_TMDB.maximoPeliculas,
+        receta.perfilPuntuacion?.tv,
+        estado.totalPaginasTMDB
       );
-      resultadosTotales = respTv.resultados;
+      estado.siguientePaginaTv = respTv.paginaSiguiente;
+      estado.colaPendientesTv = respTv.restantes;
+      resultadosTotales = [...respTv.seleccionados, ...respTv.restantes];
       totalPaginas = respTv.totalPaginas;
       completadoConMejores = respTv.completadoConMejores;
     } else if (modo === "all") {
@@ -1989,20 +2214,34 @@ async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
           "movie",
           receta.parametrosTMDB,
           apiKey,
-          paginaSolicitada,
+          estado.siguientePaginaMovie,
+          estado.colaPendientesMovie,
           vistasClaves,
-          mitad
+          estado.clavesMostradasEnLotes,
+          mitad,
+          receta.perfilPuntuacion?.movie,
+          estado.totalPaginasTMDB
         ),
         consultarDiscoverPorTipo(
           "tv",
           receta.parametrosTMDBTv,
           apiKey,
-          paginaSolicitada,
+          estado.siguientePaginaTv,
+          estado.colaPendientesTv,
           vistasClaves,
-          mitad
+          estado.clavesMostradasEnLotes,
+          mitad,
+          receta.perfilPuntuacion?.tv,
+          estado.totalPaginasTMDB
         )
       ]);
-      resultadosTotales = intercalarResultados(respCine.resultados, respTv.resultados);
+      estado.siguientePaginaMovie = respCine.paginaSiguiente;
+      estado.colaPendientesMovie = respCine.restantes;
+      estado.siguientePaginaTv = respTv.paginaSiguiente;
+      estado.colaPendientesTv = respTv.restantes;
+      const seleccionados = intercalarResultados(respCine.seleccionados, respTv.seleccionados);
+      const restantes = intercalarResultados(respCine.restantes, respTv.restantes);
+      resultadosTotales = [...seleccionados, ...restantes];
       totalPaginas = Math.max(respCine.totalPaginas, respTv.totalPaginas);
       completadoConMejores = respCine.completadoConMejores || respTv.completadoConMejores;
     } else {
@@ -2010,16 +2249,22 @@ async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
         "movie",
         receta.parametrosTMDB,
         apiKey,
-        paginaSolicitada,
+        estado.siguientePaginaMovie,
+        estado.colaPendientesMovie,
         vistasClaves,
-        CONFIG_TMDB.maximoPeliculas
+        estado.clavesMostradasEnLotes,
+        CONFIG_TMDB.maximoPeliculas,
+        receta.perfilPuntuacion?.movie,
+        estado.totalPaginasTMDB
       );
-      resultadosTotales = respCine.resultados;
+      estado.siguientePaginaMovie = respCine.paginaSiguiente;
+      estado.colaPendientesMovie = respCine.restantes;
+      resultadosTotales = [...respCine.seleccionados, ...respCine.restantes];
       totalPaginas = respCine.totalPaginas;
       completadoConMejores = respCine.completadoConMejores;
     }
 
-    estado.paginaActualTMDB = paginaSolicitada;
+    estado.paginaActualTMDB = estado.loteActual;
     estado.totalPaginasTMDB = totalPaginas;
 
     if (completadoConMejores) {
@@ -2046,7 +2291,7 @@ async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
       contexto: "cartelera"
     });
     mostrarAvisoConReintento(feedbackPeliculas, mensaje, () => {
-      buscarPeliculasEnTMDB(paginaSolicitada);
+      buscarPeliculasEnTMDB(loteSolicitado);
     });
   } finally {
     cuadriculaPeliculas.setAttribute("aria-busy", "false");
@@ -3276,8 +3521,21 @@ botonBuscarPeliculas.addEventListener("click", () => {
 
 botonOtroLote.addEventListener("click", () => {
   const maxLotes = Math.min(estado.totalPaginasTMDB, 20);
-  const siguientePagina = estado.paginaActualTMDB >= maxLotes ? 1 : estado.paginaActualTMDB + 1;
-  buscarPeliculasEnTMDB(siguientePagina);
+  const hayColaPendiente =
+    estado.tipoContenido === "tv"
+      ? estado.colaPendientesTv.length > 0
+      : estado.tipoContenido === "all"
+        ? estado.colaPendientesMovie.length > 0 || estado.colaPendientesTv.length > 0
+        : estado.colaPendientesMovie.length > 0;
+  const hayPaginasPendientes =
+    estado.tipoContenido === "tv"
+      ? estado.siguientePaginaTv <= maxLotes
+      : estado.tipoContenido === "all"
+        ? estado.siguientePaginaMovie <= maxLotes || estado.siguientePaginaTv <= maxLotes
+        : estado.siguientePaginaMovie <= maxLotes;
+
+  const siguienteLote = hayColaPendiente || hayPaginasPendientes ? estado.loteActual + 1 : 1;
+  buscarPeliculasEnTMDB(siguienteLote);
 });
 
 botonOtraParecida.addEventListener("click", () => {
