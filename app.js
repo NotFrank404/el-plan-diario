@@ -218,18 +218,57 @@ const GENEROS_TMDB_TV = {
 /* Géneros de TV que son ruido para ficción/entretenimiento emocional (siempre excluidos en TMDB, ocultos en pastillas para no saturar) */
 const GENEROS_RUIDO_TV_SIEMPRE_OCULTOS = [10763, 10767, 10764, 10766, 10762];
 
+/* Palabras clave oficiales de TMDB (without_keywords) para blindar el tono emocional
+   cuando los géneros amplios de TMDB mezclan terror, zombis, tragedia o humor cruel */
+const KEYWORDS_EVITAR_POR_DESTINO = {
+  // Evita terror, zombis, slasher, gore, suicidio, enfermedad terminal, tragedia y ataques de pánico
+  reir: "315058,12377,186565,12339,10292,236,6564,10614,189150,231500",
+  // Evita todo lo anterior + familia disfuncional, humor escatológico/oscuro, drogas y animación adulta
+  abrazo:
+    "315058,12377,186565,12339,10292,10327,250593,209568,256183,295907,236,6564,10614,189150,10041,9964,10123,11475,14964,231500,161919",
+  // Evita terror, zombis, postapocalipsis/infección (p. ej. The Last of Us) y juegos mortales
+  catarsis: "315058,12377,186565,12339,10292,10327,4458,359337,4884,17995,250593,295702",
+  // Evita zombis, slasher, gore y antologías de terror (sin quitar 315058 para conservar Stranger Things)
+  aventura: "12377,186565,12339,10292,10327,250593,209568,295907,3358,295702",
+  // Evita terror, asesinos en serie, sectas y narcotráfico en documentales/biografías
+  inspiracion: "315058,12377,12339,10292,10714,6158,14964",
+  // Evita slashers (Crystal Lake), antologías de terror (American Horror Story) y zombis
+  misterio: "12339,250593,12377,186565,10327"
+};
+
+/* Selección curada de títulos emblemáticos 100 % fieles a cada destino emocional.
+   Se integran directamente en la misma cartelera (#movies-grid) junto al buscador de TMDB. */
+const IMPRESCINDIBLES_POR_DESTINO = {
+  tv: {
+    reir: [2316, 1668, 1421, 48891, 8592], // The Office, Friends, Modern Family, Brooklyn Nine-Nine, Parks & Rec
+    abrazo: [97546, 4586, 124834, 70785, 61662], // Ted Lasso, Las chicas Gilmore, Heartstopper, Anne with an E, Schitt's Creek
+    catarsis: [67136, 87108, 65494, 87739], // This Is Us, Chernobyl, The Crown, Gambito de dama
+    aventura: [66732, 82856, 37854, 246], // Stranger Things, The Mandalorian, One Piece, Avatar: La leyenda de Aang
+    inspiracion: [68595, 83880, 58474, 79525], // Planeta Tierra II, Nuestro planeta, Cosmos, El último baile
+    misterio: [70523, 19885, 95396, 4607, 46648, 107113] // Dark, Sherlock, Separación, Perdidos, True Detective, Solo asesinatos en el edificio
+  },
+  movie: {
+    reir: [120467, 137, 8363, 18785, 445571, 1584], // El gran hotel Budapest, Atrapado en el tiempo, Supersalidos, Resacón en Las Vegas, Noche de juegos, Escuela de rock
+    abrazo: [77338, 194, 346648, 8392, 354912, 122906], // Intocable, Amelie, Paddington 2, Mi vecino Totoro, Coco, Una cuestión de tiempo
+    catarsis: [278, 1402, 489, 207, 637, 492188], // Cadena perpetua, En busca de la felicidad, El indomable Will Hunting, El club de los poetas muertos, La vida es bella, Historia de un matrimonio
+    aventura: [120, 85, 693134, 157336, 129, 324857], // El Señor de los Anillos, En busca del arca perdida, Dune: Parte dos, Interstellar, El viaje de Chihiro, Spider-Man: Un nuevo universo
+    inspiracion: [508442, 71, 244786, 381284, 313369, 37165], // Soul, Billy Elliot, Whiplash, Figuras ocultas, La La Land, El show de Truman
+    misterio: [546554, 11324, 1124, 210577, 807, 146233] // Puñales por la espalda, Shutter Island, El prestigio, Perdida, Seven, Prisioneros
+  }
+};
+
 /* Receta base de CINE según cómo quieres sentirte al terminar la película (Paso 2) */
 const RECETAS_BASE_POR_DESTINO = {
   reir: {
     tituloReceta: "Dosis de risas ligeras",
     generosIdeales: [35],
-    generosBonus: [10751, 16, 10749],
-    generosPenalizar: [18, 80, 53],
+    generosBonus: [10751, 10749],
+    generosPenalizar: [18, 80, 53, 28, 878],
     generosEvitar: [27, 10752, 53, 99],
     ritmo: "Ágil y desenfadado",
     tono: "Luminoso, ingenioso y sin dramas pesados",
     notaMinima: 6.8,
-    votosMinimos: 300,
+    votosMinimos: 500,
     explicacionBase:
       "Buscamos humor amable, personajes con chispa y situaciones divertidas para despejar la cabeza."
   },
@@ -242,7 +281,7 @@ const RECETAS_BASE_POR_DESTINO = {
     ritmo: "Tranquilo y envolvente",
     tono: "Tierno, humano y con final luminoso",
     notaMinima: 7.0,
-    votosMinimos: 250,
+    votosMinimos: 450,
     explicacionBase:
       "Priorizamos historias amables, relaciones cercanas y esa sensación acogedora que te cuida."
   },
@@ -251,11 +290,11 @@ const RECETAS_BASE_POR_DESTINO = {
     generosIdeales: [18],
     generosBonus: [10749, 10402, 36],
     generosPenalizar: [35, 14, 878, 12],
-    generosEvitar: [27, 28, 35, 16, 878, 12],
+    generosEvitar: [27, 28, 35, 16, 878, 12, 10752, 37, 53],
     ritmo: "Pausado y profundo",
     tono: "Sensible, sincero y liberador",
     notaMinima: 7.3,
-    votosMinimos: 350,
+    votosMinimos: 550,
     explicacionBase:
       "Elegimos relatos con alma y sensibilidad para emocionarte de verdad y quedarte en paz al terminar."
   },
@@ -268,20 +307,20 @@ const RECETAS_BASE_POR_DESTINO = {
     ritmo: "Vibrante y dinámico",
     tono: "Épico, entretenido y lleno de descubrimientos",
     notaMinima: 6.9,
-    votosMinimos: 400,
+    votosMinimos: 600,
     explicacionBase:
       "Apostamos por viajes inmersivos, mundos fascinantes y ritmo constante para desconectar del reloj."
   },
   inspiracion: {
     tituloReceta: "Chispa creativa y pura ilusión",
-    generosIdeales: [10402, 36, 16],
-    generosBonus: [18, 10751, 14],
+    generosIdeales: [10402, 36, 99],
+    generosBonus: [18, 10751, 16],
     generosPenalizar: [28, 878],
-    generosEvitar: [27, 53, 80, 10752],
+    generosEvitar: [27, 53, 80, 10752, 28],
     ritmo: "Fluido y estimulante",
     tono: "Esperanzador, bello visualmente y motivador",
     notaMinima: 7.2,
-    votosMinimos: 250,
+    votosMinimos: 450,
     explicacionBase:
       "Combinamos música, imaginación e historias luminosas que te devuelven las ganas de crear y soñar."
   },
@@ -294,7 +333,7 @@ const RECETAS_BASE_POR_DESTINO = {
     ritmo: "Intrigante y bien medido",
     tono: "Astuto, absorbente y con giros inteligentes",
     notaMinima: 7.1,
-    votosMinimos: 350,
+    votosMinimos: 550,
     explicacionBase:
       "Te proponemos pistas bien hiladas y suspense inteligente para atrapar tu mente sin recurrir al terror."
   }
@@ -305,31 +344,30 @@ const RECETAS_BASE_TV_POR_DESTINO = {
   reir: {
     generosIdeales: [35],
     generosBonus: [10751],
-    generosPenalizar: [16, 80, 9648, 10765],
+    generosPenalizar: [16, 9648, 10765],
     generosEvitar: [18, 10759, 10768, 99],
-    votosMinimosTv: 135
+    votosMinimosTv: 350
   },
   abrazo: {
     generosIdeales: [10751, 35],
     generosBonus: [10751],
     generosPenalizar: [37],
     generosEvitar: [10759, 10765, 9648, 80, 10768, 16, 99],
-    ordenPreferidoTv: "vote_average.desc",
-    votosMinimosTv: 115
+    votosMinimosTv: 450
   },
   catarsis: {
     generosIdeales: [18],
     generosBonus: [10751],
     generosPenalizar: [9648, 80, 37],
     generosEvitar: [35, 16, 10759, 10765, 10768, 99],
-    votosMinimosTv: 140
+    votosMinimosTv: 450
   },
   aventura: {
     generosIdeales: [10759, 10765],
     generosBonus: [10759, 10765],
-    generosPenalizar: [16, 35],
+    generosPenalizar: [],
     generosEvitar: [99, 10768, 80],
-    votosMinimosTv: 160
+    votosMinimosTv: 350
   },
   inspiracion: {
     generosIdeales: [99, 10751],
@@ -337,14 +375,14 @@ const RECETAS_BASE_TV_POR_DESTINO = {
     generosPenalizar: [16, 80, 9648],
     generosEvitar: [80, 10759, 10765, 10768],
     ordenPreferidoTv: "vote_average.desc",
-    votosMinimosTv: 90
+    votosMinimosTv: 350
   },
   misterio: {
     generosIdeales: [9648],
     generosBonus: [80, 10765, 18],
     generosPenalizar: [35, 10759],
     generosEvitar: [10751, 16, 10768, 99],
-    votosMinimosTv: 130
+    votosMinimosTv: 350
   }
 };
 
@@ -856,7 +894,7 @@ function construirReceta(actualId, destinoId) {
     ...notasFiltros
   ].join(" ");
 
-  const votosMinimosTv = baseTv.votosMinimosTv || Math.max(80, Math.round(base.votosMinimos * 0.45));
+  const baseVotosTv = baseTv.votosMinimosTv || Math.max(120, Math.round(base.votosMinimos * 0.45));
 
   // Parámetros de plataformas y país para TMDB (Fase 19)
   const watchRegion = estado.filtros.pais || CONFIG_TMDB.paisStreaming;
@@ -869,6 +907,26 @@ function construirReceta(actualId, destinoId) {
     baseTv.ordenPreferidoTv && actualId !== "aburrido"
       ? baseTv.ordenPreferidoTv
       : ajuste.sortBy || "popularity.desc";
+
+  // Si filtra por plataformas pequeñas, relajamos votos mínimos; si ordena por nota, exigimos más votos para evitar notas infladas
+  let votosMinimosCine = base.votosMinimos;
+  let votosMinimosTv = baseVotosTv;
+  if (estado.filtros.plataformas.length > 0) {
+    votosMinimosCine = Math.max(100, Math.round(votosMinimosCine * 0.4));
+    votosMinimosTv = Math.max(80, Math.round(votosMinimosTv * 0.4));
+  } else {
+    if (sortByCine === "vote_average.desc") {
+      votosMinimosCine = Math.max(votosMinimosCine, 800);
+    }
+    if (sortByTv === "vote_average.desc") {
+      votosMinimosTv =
+        destinoId === "inspiracion"
+          ? Math.max(votosMinimosTv, 350)
+          : Math.max(votosMinimosTv, 550);
+    }
+  }
+
+  const keywordsEvitar = KEYWORDS_EVITAR_POR_DESTINO[destinoId] || "";
 
   const bonusCine = [
     ...new Set([...(base.generosBonus || []), ...(ajuste.bonusGenerosCine || [])])
@@ -897,6 +955,7 @@ function construirReceta(actualId, destinoId) {
         ideales: idealesIds,
         bonus: bonusCine,
         penalizar: penalizarCine,
+        imprescindiblesIds: IMPRESCINDIBLES_POR_DESTINO.movie[destinoId] || [],
         actualId,
         destinoId
       },
@@ -904,6 +963,7 @@ function construirReceta(actualId, destinoId) {
         ideales: idealesTvIds,
         bonus: bonusTv,
         penalizar: penalizarTv,
+        imprescindiblesIds: IMPRESCINDIBLES_POR_DESTINO.tv[destinoId] || [],
         actualId,
         destinoId
       }
@@ -914,8 +974,9 @@ function construirReceta(actualId, destinoId) {
       sort_by: sortByCine,
       with_genres: idealesIds.join("|"),
       without_genres: evitarIds.join(","),
+      without_keywords: keywordsEvitar,
       vote_average_gte: notaActiva,
-      vote_count_gte: base.votosMinimos,
+      vote_count_gte: votosMinimosCine,
       with_runtime_gte: runtimeGte,
       with_runtime_lte: runtimeLte,
       watch_region: watchRegion,
@@ -927,6 +988,7 @@ function construirReceta(actualId, destinoId) {
       sort_by: sortByTv,
       with_genres: idealesTvIds.join("|"),
       without_genres: evitarTvIds.join(","),
+      without_keywords: keywordsEvitar,
       vote_average_gte: notaActiva,
       vote_count_gte: votosMinimosTv,
       with_runtime_gte: runtimeGteTv,
@@ -1361,6 +1423,11 @@ function normalizarItemTMDB(item, tipoForzado = null) {
     (mediaType === "tv" ? "Serie sin título" : "Película sin título");
   const tituloOriginal = item.original_title || item.original_name || titulo;
   const fecha = item.release_date || item.first_air_date || "";
+  const genreIds = Array.isArray(item.genre_ids)
+    ? item.genre_ids
+    : Array.isArray(item.genres)
+      ? item.genres.map((g) => Number(g.id)).filter(Boolean)
+      : [];
 
   return {
     ...item,
@@ -1369,6 +1436,7 @@ function normalizarItemTMDB(item, tipoForzado = null) {
     title: titulo,
     original_title: tituloOriginal,
     release_date: fecha,
+    genre_ids: genreIds,
     number_of_seasons:
       typeof item.number_of_seasons === "number" ? item.number_of_seasons : null,
     number_of_episodes:
@@ -1539,6 +1607,13 @@ function crearTarjetaBase(itemBruto, opciones = {}) {
     tagTemp.className = "tv-seasons-badge";
     tagTemp.textContent = `📺 ${resumenTemp}`;
     cabecera.appendChild(tagTemp);
+  }
+
+  if (!opciones.mostrarPuente && itemBruto.esImprescindible) {
+    const tagImprescindible = document.createElement("span");
+    tagImprescindible.className = "essential-mood-badge";
+    tagImprescindible.textContent = "✨ Clave para este ánimo";
+    cabecera.appendChild(tagImprescindible);
   }
 
   // En Mi Botiquín mostramos el Puente Emocional con el que guardaste el título
@@ -1876,6 +1951,9 @@ function puntuarEncajeEmocional(item, perfil) {
   const ideales = Array.isArray(perfil?.ideales) ? perfil.ideales : [];
   const bonus = Array.isArray(perfil?.bonus) ? perfil.bonus : [];
   const penalizar = Array.isArray(perfil?.penalizar) ? perfil.penalizar : [];
+  const imprescindibles = Array.isArray(perfil?.imprescindiblesIds)
+    ? perfil.imprescindiblesIds
+    : [];
 
   const idealesSet = new Set(ideales);
   const bonusSet = new Set(bonus);
@@ -1907,6 +1985,16 @@ function puntuarEncajeEmocional(item, perfil) {
     puntos += 16;
   }
 
+  // Afinidad curada para títulos emblemáticos de este estado de ánimo
+  if (imprescindibles.includes(Number(item.id))) {
+    puntos += 20;
+  }
+
+  // Penalizamos títulos casi sin actividad reciente para evitar rarezas regionales con nota inflada
+  if ((Number(item.popularity) || 0) < 8) {
+    puntos -= 18;
+  }
+
   // Bonus de pureza tonal cuando todos sus géneros encajan en la receta sin mezclas extrañas
   if (tieneIdeal && todoPermitido) {
     puntos += 10;
@@ -1922,6 +2010,44 @@ function puntuarEncajeEmocional(item, perfil) {
   }
 
   return puntos;
+}
+
+/**
+ * Extrae la raíz aproximada de una franquicia para evitar varias entregas seguidas en el Lote 1.
+ */
+function obtenerRaizFranquicia(titulo) {
+  const limpio = String(titulo || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  let raiz = limpio.split(/[:(]|\s+-\s+/)[0].trim();
+  const sinNumero = raiz.replace(/\s+(?:parte\s+\w+|ii+|iv|v|vi+|ix|x|\d+)$/i, "").trim();
+  if (sinNumero.length >= 5) {
+    raiz = sinNumero;
+  }
+  return raiz.length >= 4 ? raiz : limpio;
+}
+
+/**
+ * Mantiene como máximo 1 entrega por franquicia dentro de los primeros puestos del lote,
+ * desplazando secuelas o spin-offs a puestos posteriores sin perder ningún resultado.
+ */
+function aplicarVariedadFranquicias(lista, limiteObjetivo) {
+  const principales = [];
+  const diferidos = [];
+  const raicesEnLote = new Set();
+
+  lista.forEach((item) => {
+    const raiz = obtenerRaizFranquicia(item.title || item.original_title);
+    if (principales.length < limiteObjetivo && !raicesEnLote.has(raiz)) {
+      raicesEnLote.add(raiz);
+      principales.push(item);
+    } else {
+      diferidos.push(item);
+    }
+  });
+
+  return [...principales, ...diferidos];
 }
 
 /**
@@ -1988,6 +2114,9 @@ async function consultarDiscoverPorTipo(
     "vote_average.gte": String(params.vote_average_gte),
     "vote_count.gte": String(params.vote_count_gte)
   };
+  if (params.without_keywords) {
+    parametrosBase.without_keywords = params.without_keywords;
+  }
   if (params.with_runtime_gte) {
     parametrosBase["with_runtime.gte"] = String(params.with_runtime_gte);
   }
@@ -2007,14 +2136,11 @@ async function consultarDiscoverPorTipo(
   let peticionesHechas = 0;
   const tamanoPoolObjetivo = Math.max(limiteObjetivo * 2, 24);
 
-  while (
-    peticionesHechas < 2 &&
-    pool.length < tamanoPoolObjetivo &&
-    paginaCursor <= limitePaginas
-  ) {
+  const pedirPaginaDiscover = async (sortOverride, pageNum) => {
     const { url, opcionesFetch } = prepararPeticionTMDB(ruta, apiKey, {
       ...parametrosBase,
-      page: String(paginaCursor)
+      sort_by: sortOverride || parametrosBase.sort_by,
+      page: String(pageNum)
     });
     const respuesta = await fetchConTimeout(url, opcionesFetch);
 
@@ -2034,9 +2160,27 @@ async function consultarDiscoverPorTipo(
         agregarSiElegible(normalizarItemTMDB(raw, tipo));
       });
     }
+  };
 
-    peticionesHechas += 1;
-    paginaCursor += 1;
+  if (paginaCursor === 1) {
+    // En Lote 1 combinamos dos perspectivas en TMDB: el orden emocional elegido + los más votados
+    await pedirPaginaDiscover(parametrosBase.sort_by, 1);
+    if (totalPaginas >= 1) {
+      const segundoOrden =
+        parametrosBase.sort_by === "vote_count.desc" ? "popularity.desc" : "vote_count.desc";
+      await pedirPaginaDiscover(segundoOrden, 1);
+    }
+    paginaCursor = 2;
+  } else {
+    while (
+      peticionesHechas < 2 &&
+      pool.length < tamanoPoolObjetivo &&
+      paginaCursor <= limitePaginas
+    ) {
+      await pedirPaginaDiscover(parametrosBase.sort_by, paginaCursor);
+      peticionesHechas += 1;
+      paginaCursor += 1;
+    }
   }
 
   // Respaldo con los mejor valorados si la nota mínima era muy exigente, respetando filtros activos
@@ -2051,6 +2195,9 @@ async function consultarDiscoverPorTipo(
       "vote_count.gte": tipo === "tv" ? "40" : "80",
       page: String(Math.max(1, Math.min(paginaInicial, 5)))
     };
+    if (params.without_keywords) {
+      parametrosRespaldo.without_keywords = params.without_keywords;
+    }
     if (params.with_runtime_gte) {
       parametrosRespaldo["with_runtime.gte"] = String(params.with_runtime_gte);
     }
@@ -2082,15 +2229,70 @@ async function consultarDiscoverPorTipo(
     }
   }
 
-  // Reordenamos por precisión emocional para que suban los títulos más fieles al estado de ánimo
+  // Integramos los imprescindibles curados en la misma sección cuando no hay filtros restrictivos
+  const listaImprescindibles = Array.isArray(perfilPuntuacion?.imprescindiblesIds)
+    ? perfilPuntuacion.imprescindiblesIds
+    : [];
+  const imprescindiblesSet = new Set(listaImprescindibles);
+
+  const esLoteInicialLimpio =
+    Number(paginaInicial) === 1 && (!Array.isArray(colaInicial) || colaInicial.length === 0);
+  const sinFiltrosRestrictivos =
+    !params.with_watch_providers &&
+    !params.with_runtime_gte &&
+    !params.with_runtime_lte &&
+    estado.filtros.compania !== "familia";
+
+  if (esLoteInicialLimpio && sinFiltrosRestrictivos && listaImprescindibles.length > 0) {
+    const faltantes = listaImprescindibles
+      .filter((id) => {
+        const clave = `${tipo}:${Number(id)}`;
+        return !clavesPool.has(clave) && !vistasClaves.has(clave) && !clavesMostradas.has(clave);
+      })
+      .slice(0, 3);
+
+    if (faltantes.length > 0) {
+      const respuestasDetalle = await Promise.allSettled(
+        faltantes.map(async (id) => {
+          const { url, opcionesFetch } = prepararPeticionTMDB(`/${tipo}/${id}`, apiKey, {
+            language: params.language
+          });
+          const resp = await fetchConTimeout(url, opcionesFetch, 6000);
+          if (!resp.ok) return null;
+          return resp.json();
+        })
+      );
+
+      const notaMinimaImprescindible =
+        estado.notaMinimaPersonalizada !== null ? Number(params.vote_average_gte) : 7.0;
+
+      respuestasDetalle.forEach((res) => {
+        if (res.status !== "fulfilled" || !res.value || !res.value.id) return;
+        const item = normalizarItemTMDB(res.value, tipo);
+        if ((Number(item.vote_average) || 0) >= notaMinimaImprescindible) {
+          item.esImprescindible = true;
+          agregarSiElegible(item);
+        }
+      });
+    }
+  }
+
+  pool.forEach((item) => {
+    if (imprescindiblesSet.has(Number(item.id))) {
+      item.esImprescindible = true;
+    }
+  });
+
+  // Reordenamos por precisión emocional y aplicamos variedad para no apilar sagas repetidas
   pool.sort(
     (a, b) =>
       puntuarEncajeEmocional(b, perfilPuntuacion) -
       puntuarEncajeEmocional(a, perfilPuntuacion)
   );
+  const poolVariado = aplicarVariedadFranquicias(pool, limiteObjetivo);
 
-  const seleccionados = pool.slice(0, limiteObjetivo);
-  const restantes = pool.slice(limiteObjetivo);
+  const seleccionados = poolVariado.slice(0, limiteObjetivo);
+  const restantes = poolVariado.slice(limiteObjetivo);
 
   return {
     seleccionados,

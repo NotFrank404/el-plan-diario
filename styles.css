@@ -4203,6 +4203,21 @@ dialog::backdrop {
   color: light-dark(#5c3700, #f4cf7e);
 }
 
+.essential-mood-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  align-self: flex-start;
+  padding: 0.16rem 0.55rem;
+  border-radius: 6px;
+  font-family: var(--font-main);
+  font-size: 0.76rem;
+  font-weight: 600;
+  background-color: light-dark(#edf6f0, #1c2d23);
+  border: 1px solid light-dark(#2b7a56, #68c99d);
+  color: light-dark(#154a32, #a8eccb);
+}
+
 .btn-watched,
 .btn-favorite,
 .filter-chip-label,

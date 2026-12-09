@@ -10,7 +10,7 @@ const TIMEOUT_TMDB_MS = 10000;
 
 // Parámetros exactos que cambian la respuesta de TMDB (ignora utm_*, fbclid, etc. en la caché)
 const NETLIFY_VARY_QUERY =
-  "query=path|language|sort_by|include_adult|with_genres|without_genres|vote_average.gte|vote_count.gte|page|with_runtime.gte|with_runtime.lte|watch_region|with_watch_providers|with_watch_monetization_types|append_to_response";
+  "query=path|language|sort_by|include_adult|with_genres|without_genres|without_keywords|with_keywords|vote_average.gte|vote_count.gte|page|with_runtime.gte|with_runtime.lte|watch_region|with_watch_providers|with_watch_monetization_types|append_to_response";
 
 // AQUÍ PUEDES AJUSTAR LOS TIEMPOS DE CACHÉ EN NETLIFY CDN Y EN EL NAVEGADOR (EN SEGUNDOS)
 const CACHE_DISCOVER = {
