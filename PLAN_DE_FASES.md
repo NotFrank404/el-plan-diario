@@ -31,8 +31,8 @@
 | **Fase 20** | **Enlaces directos compartibles e imagen «Entrada de cine»** 🎟️ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Genera URLs directas al plan/película (`?de=...&a=...&peli=...`) y dibuja una imagen vertical tipo entrada de cine en `<canvas>` para WhatsApp/Instagram Stories; el esfuerzo medio evita reintentos de diseño. |
 | **Fase 21** | **SEO real para Google (`sitemap.xml`, `robots.txt`, Open Graph y accesos por emoción)** 🔍 | ✅ **COMPLETADA** | *(Ya realizada)* | — |
 | **Fase 22** *(Día 1)* | **Identidad coherente, iconos reales de app y página `404.html`** 🎟️ | ✅ **COMPLETADA** | *(Ya realizada)* | — |
-| **Fase 23** *(Día 2)* | **Blindaje para tráfico real (caché CDN y seguridad)** 🛡️ | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Activa caché CDN en `netlify/functions/tmdb.mjs`, cabeceras de seguridad en `netlify.toml` y botón «Reintentar» en errores de red. |
-| **Fase 24** *(Día 3)* | **Enganche en 5 segundos: atajos rápidos y «El Plan del Día»** ⚡ | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade 3–4 atajos de 1 clic en portada y una recomendación diaria automática para que visitas frías vean valor al instante. |
+| **Fase 23** *(Día 2)* | **Blindaje para tráfico real (caché CDN y seguridad)** 🛡️ | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Activa caché CDN en `netlify/functions/tmdb.mjs`, cabeceras de seguridad en `netlify.toml` y botón «Reintentar» en errores de red. |
+| **Fase 24** *(Día 3)* | **Enganche en 5 segundos: atajos rápidos y «El Plan del Día»** ⚡ | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Añade 3–4 atajos de 1 clic en portada y una recomendación diaria automática para que visitas frías vean valor al instante. |
 | **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ⬜ **PENDIENTE** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
 | **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
 | **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
@@ -221,17 +221,16 @@
 
 ---
 
-### ⏳ Fase 23 (Día 2): Blindaje para tráfico real (caché CDN y seguridad) — SIGUIENTE
-- **Archivos a actualizar:** `netlify/functions/tmdb.mjs`, `netlify.toml`, `app.js`, `styles.css`
-- **Alcance:**
-  1. Activar caché en el CDN de Netlify (`Netlify-CDN-Cache-Control` / `Cache-Control` con `stale-while-revalidate`) en `netlify/functions/tmdb.mjs` para absorber picos de visitas desde anuncios sin agotar cuota ni ralentizar respuestas.
-  2. Añadir cabeceras de seguridad estándar en `netlify.toml` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` / CSP compatible con YouTube, Google Fonts y TMDB).
-  3. Mejorar la gestión de errores de red en `app.js` con mensaje claro y un botón **«Reintentar»** en la cartelera y en el modal de detalles.
-- **Verificación:** Probar la cartelera, tráilers y simulación de fallo de red en local (`http://127.0.0.1:8080`), verificar sintaxis de `tmdb.mjs` y `netlify.toml`, y subir a GitHub.
+### ✅ Fase 23 (Día 2): Blindaje para tráfico real (caché CDN y seguridad) — COMPLETADA
+- **Archivos actualizados:** `netlify/functions/tmdb.mjs`, `netlify.toml`, `app.js`, `styles.css`
+- **Qué hace:**
+  1. Activa caché CDN durable en `netlify/functions/tmdb.mjs` (`Netlify-CDN-Cache-Control` y `Cache-Control` con `stale-while-revalidate` diferenciados para `/discover/` y fichas de detalle, `Netlify-Vary` por parámetros de TMDB ignorando `utm_*`/`fbclid`, timeout de 10 s con respuestas `504`/`502` y `no-store` en errores).
+  2. Añade `$schema` y cabeceras estándar de seguridad en `netlify.toml` (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security` y `Content-Security-Policy` compatible con Google Fonts, TMDB, YouTube y `<canvas>`).
+  3. Añade `fetchConTimeout` (12 s), detección clara de errores de red/proxy/límite de peticiones y el botón accesible **«↻ Reintentar»** en la cartelera, la ficha modal y «Dame otra parecida» (`app.js` y `styles.css`).
 
 ---
 
-### ⬜ Fase 24 (Día 3): Enganche en 5 segundos: atajos rápidos y «El Plan del Día» — PENDIENTE
+### ⏳ Fase 24 (Día 3): Enganche en 5 segundos: atajos rápidos y «El Plan del Día» — SIGUIENTE
 - **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
 - **Alcance:**
   1. Añadir en la cabecera / inicio de la portada 3–4 **atajos de 1 clic** (p. ej. *«Agotado ➔ Reír»*, *«Estrés ➔ Abrazo»*, *«Aburrido ➔ Aventura»*) que aplican el puente emocional y cargan la cartelera inmediatamente, pensado para visitas frías desde redes o anuncios.

@@ -5,12 +5,45 @@ const TMDB_API_BASE = "https://api.themoviedb.org/3";
 const RUTAS_PERMITIDAS =
   /^\/(discover\/(movie|tv)|(movie|tv)\/\d+(\/(videos|recommendations|similar|credits))?)$/;
 
+// Tiempo máximo de espera (en milisegundos) al consultar TMDB desde el servidor
+const TIMEOUT_TMDB_MS = 10000;
+
+// Parámetros exactos que cambian la respuesta de TMDB (ignora utm_*, fbclid, etc. en la caché)
+const NETLIFY_VARY_QUERY =
+  "query=path|language|sort_by|include_adult|with_genres|without_genres|vote_average.gte|vote_count.gte|page|with_runtime.gte|with_runtime.lte|watch_region|with_watch_providers|with_watch_monetization_types|append_to_response";
+
+// AQUÍ PUEDES AJUSTAR LOS TIEMPOS DE CACHÉ EN NETLIFY CDN Y EN EL NAVEGADOR (EN SEGUNDOS)
+const CACHE_DISCOVER = {
+  cdn: "public, durable, max-age=900, stale-while-revalidate=3600",
+  navegador: "public, max-age=300, stale-while-revalidate=600"
+};
+
+const CACHE_DETALLE = {
+  cdn: "public, durable, max-age=3600, stale-while-revalidate=86400",
+  navegador: "public, max-age=600, stale-while-revalidate=1800"
+};
+
+/**
+ * Construye las cabeceras comunes de seguridad, caché y variación para todas las respuestas.
+ */
+function crearCabecerasBase(cacheDirectivas = null) {
+  return {
+    "Content-Type": "application/json; charset=utf-8",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Netlify-Vary": NETLIFY_VARY_QUERY,
+    "Cache-Control": cacheDirectivas ? cacheDirectivas.navegador : "no-store",
+    "Netlify-CDN-Cache-Control": cacheDirectivas ? cacheDirectivas.cdn : "no-store"
+  };
+}
+
 export default async (req) => {
   const apiKey = Netlify.env.get("TMDB_API_KEY")?.trim();
   if (!apiKey) {
     return Response.json(
       { error: "Falta configurar TMDB_API_KEY en Netlify" },
-      { status: 500 }
+      { status: 500, headers: crearCabecerasBase(null) }
     );
   }
 
@@ -20,7 +53,7 @@ export default async (req) => {
   if (!RUTAS_PERMITIDAS.test(rutaTmdb)) {
     return Response.json(
       { error: "Ruta TMDB no permitida" },
-      { status: 400 }
+      { status: 400, headers: crearCabecerasBase(null) }
     );
   }
 
@@ -47,24 +80,34 @@ export default async (req) => {
     : `${TMDB_API_BASE}${rutaTmdb}`;
 
   try {
-    const respuestaTmdb = await fetch(urlDestino, { method: "GET", headers });
+    const respuestaTmdb = await fetch(urlDestino, {
+      method: "GET",
+      headers,
+      signal: AbortSignal.timeout(TIMEOUT_TMDB_MS)
+    });
     const texto = await respuestaTmdb.text();
 
-    const cabecerasRespuesta = {
-      "Content-Type": "application/json; charset=utf-8"
-    };
+    let cacheElegida = null;
     if (respuestaTmdb.ok) {
-      cabecerasRespuesta["Cache-Control"] = "public, max-age=300";
+      cacheElegida = rutaTmdb.startsWith("/discover/") ? CACHE_DISCOVER : CACHE_DETALLE;
     }
 
     return new Response(texto, {
       status: respuestaTmdb.status,
-      headers: cabecerasRespuesta
+      headers: crearCabecerasBase(cacheElegida)
     });
-  } catch {
+  } catch (error) {
+    const esTimeout = error?.name === "TimeoutError" || error?.name === "AbortError";
     return Response.json(
-      { error: "No se pudo conectar con TMDB desde el proxy" },
-      { status: 502 }
+      {
+        error: esTimeout
+          ? "TMDB tardó demasiado en responder desde el proxy"
+          : "No se pudo conectar con TMDB desde el proxy"
+      },
+      {
+        status: esTimeout ? 504 : 502,
+        headers: crearCabecerasBase(null)
+      }
     );
   }
 };

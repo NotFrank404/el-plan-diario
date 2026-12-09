@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "."
 
@@ -22,3 +24,22 @@
   to = "/404.html"
   status = 404
   force = true
+
+# Cabeceras de seguridad estándar para todos los archivos estáticos publicados
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Impide que el navegador adivine el tipo MIME de un archivo (protege contra XSS por archivos disfrazados)
+    X-Content-Type-Options = "nosniff"
+    # Envía solo el origen al salir hacia enlaces externos (YouTube, plataformas, TMDB)
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Impide incrustar El Plan Diario dentro de iframes ajenos (anti-clickjacking)
+    X-Frame-Options = "DENY"
+    # Desactiva cámara, geolocalización y micrófono porque la web no los necesita
+    Permissions-Policy = "camera=(), geolocation=(), microphone=()"
+    # Aísla la ventana frente a ataques entre pestañas permitiendo abrir enlaces externos
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    # Fuerza HTTPS con arranque prudente (300 s) antes de subirlo en producción consolidada
+    Strict-Transport-Security = "max-age=300; includeSubDomains"
+    # Política de seguridad de contenidos (CSP) compatible con Google Fonts, TMDB, YouTube y canvas
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org https://image.tmdb.org; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"

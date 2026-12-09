@@ -1640,6 +1640,95 @@ function quitarPeliculaDeVistas(itemOId) {
 }
 
 /**
+ * Ejecuta fetch() con tiempo máximo de espera para evitar bloqueos infinitos en redes lentas.
+ */
+async function fetchConTimeout(url, opciones = {}, tiempoLimiteMs = 12000) {
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), tiempoLimiteMs);
+
+  try {
+    return await fetch(url, { ...opciones, signal: controlador.signal });
+  } catch (error) {
+    if (error && error.name === "AbortError") {
+      throw new Error("TIMEOUT_RED");
+    }
+    throw error;
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+/**
+ * Traduce errores de red, límite de peticiones o proxy de TMDB a un mensaje claro en español.
+ */
+function obtenerMensajeErrorTmdb(error, { conProxy = false, contexto = "cartelera" } = {}) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return "📡 Parece que no tienes conexión a internet ahora mismo. Cuando recuperes la red, pulsa «Reintentar».";
+  }
+
+  const codigo = error instanceof Error ? error.message : "";
+
+  if (codigo === "CLAVE_INVALIDA") {
+    if (conProxy) {
+      return "⚠️ La conexión segura del servidor con TMDB ha rechazado la clave (error 401). Revisa la variable TMDB_API_KEY en Netlify.";
+    }
+    return "⚠️ TMDB ha rechazado la API Key (error 401). Revisa que hayas copiado entera tu «Clave de la API (v3)» o el «Token de acceso de lectura» en la cajita de arriba sin espacios extra.";
+  }
+
+  if (codigo === "TIMEOUT_RED" || codigo === "HTTP_504") {
+    return "⏱️ TMDB está tardando más de lo normal en responder. Pulsa «Reintentar» para volver a intentarlo.";
+  }
+
+  if (codigo === "HTTP_429") {
+    return "🚦 Hay muchas consultas seguidas en este momento. Espera un par de segundos y pulsa «Reintentar».";
+  }
+
+  if ((codigo === "HTTP_500" || codigo === "HTTP_502" || codigo === "HTTP_503") && conProxy) {
+    return "⚠️ El servidor proxy no pudo obtener respuesta de TMDB en este momento. Pulsa «Reintentar» en unos segundos.";
+  }
+
+  if (contexto === "detalle") {
+    return "⚠️ No pudimos cargar los detalles extra (reparto, tráiler y streaming) desde TMDB. Comprueba tu conexión y pulsa «Reintentar».";
+  }
+
+  if (contexto === "parecida") {
+    return "⚠️ No pudimos buscar una recomendación parecida por un fallo de conexión. Pulsa «Reintentar».";
+  }
+
+  return "⚠️ No pudimos conectar con TMDB en este momento. Comprueba tu conexión a internet e inténtalo de nuevo.";
+}
+
+/**
+ * Muestra un aviso de error accesible (sin innerHTML) con un botón «Reintentar» opcional.
+ */
+function mostrarAvisoConReintento(contenedor, mensaje, alReintentar) {
+  if (!contenedor) return;
+
+  contenedor.classList.add("is-error");
+  const fila = document.createElement("div");
+  fila.className = "feedback-error-row";
+
+  const texto = document.createElement("p");
+  texto.className = "feedback-error-text";
+  texto.textContent = mensaje;
+  fila.appendChild(texto);
+
+  if (typeof alReintentar === "function") {
+    const botonReintentar = document.createElement("button");
+    botonReintentar.type = "button";
+    botonReintentar.className = "btn-secondary btn-small feedback-retry-btn";
+    botonReintentar.textContent = "↻ Reintentar";
+    botonReintentar.addEventListener("click", () => {
+      alReintentar();
+    });
+    fila.appendChild(botonReintentar);
+  }
+
+  contenedor.replaceChildren(fila);
+  contenedor.hidden = false;
+}
+
+/**
  * Prepara la URL y las cabeceras de autenticación para cualquier llamada a TMDB
  * (usa /api/tmdb en Netlify o API Key v3 / Token v4 en servidor estático local).
  */
@@ -1723,7 +1812,7 @@ async function consultarDiscoverPorTipo(
   }
 
   const { url, opcionesFetch } = prepararPeticionTMDB(ruta, apiKey, parametrosDiscover);
-  const respuesta = await fetch(url, opcionesFetch);
+  const respuesta = await fetchConTimeout(url, opcionesFetch);
 
   if (!respuesta.ok) {
     if (respuesta.status === 401 || respuesta.status === 403) {
@@ -1748,7 +1837,7 @@ async function consultarDiscoverPorTipo(
       apiKey,
       { ...parametrosDiscover, page: String(paginaSolicitada + 1) }
     );
-    const respPag2 = await fetch(urlSiguiente, opcionesSig);
+    const respPag2 = await fetchConTimeout(urlSiguiente, opcionesSig);
     if (respPag2.ok) {
       const datosPag2 = await respPag2.json();
       if (Array.isArray(datosPag2.results)) {
@@ -1781,7 +1870,7 @@ async function consultarDiscoverPorTipo(
         page: String(paginaSolicitada)
       }
     );
-    const respRespaldo = await fetch(urlRespaldo, opcionesRespaldo);
+    const respRespaldo = await fetchConTimeout(urlRespaldo, opcionesRespaldo);
     if (respRespaldo.ok) {
       const datosRespaldo = await respRespaldo.json();
       if (Array.isArray(datosRespaldo.results)) {
@@ -1946,25 +2035,19 @@ async function buscarPeliculasEnTMDB(paginaSolicitada = 1) {
   } catch (error) {
     cuadriculaPeliculas.replaceChildren();
     badgeContadorPeliculas.textContent = "Aviso de conexión";
-    feedbackPeliculas.classList.add("is-error");
 
-    if (error instanceof Error && error.message === "CLAVE_INVALIDA") {
-      if (conProxy && !apiKey) {
-        feedbackPeliculas.textContent =
-          "⚠️ La conexión segura del servidor con TMDB ha rechazado la clave (error 401). Revisa la variable TMDB_API_KEY en Netlify.";
-      } else {
-        feedbackPeliculas.textContent =
-          "⚠️ TMDB ha rechazado la API Key (error 401). Revisa que hayas copiado entera tu «Clave de la API (v3)» o el «Token de acceso de lectura» en la cajita de arriba sin espacios extra.";
-        actualizarEstadoVisualLlave(true);
-      }
-    } else if (error instanceof Error && error.message === "HTTP_500" && conProxy) {
-      feedbackPeliculas.textContent =
-        "⚠️ El proxy seguro de Netlify devolvió un error (500). Verifica que la variable de entorno TMDB_API_KEY esté configurada.";
-    } else {
-      feedbackPeliculas.textContent =
-        "⚠️ No pudimos conectar con TMDB en este momento. Comprueba tu conexión a internet o tu API Key e inténtalo de nuevo.";
+    const esClaveInvalida = error instanceof Error && error.message === "CLAVE_INVALIDA";
+    if (esClaveInvalida && !(conProxy && !apiKey)) {
+      actualizarEstadoVisualLlave(true);
     }
-    feedbackPeliculas.hidden = false;
+
+    const mensaje = obtenerMensajeErrorTmdb(error, {
+      conProxy: conProxy && !apiKey,
+      contexto: "cartelera"
+    });
+    mostrarAvisoConReintento(feedbackPeliculas, mensaje, () => {
+      buscarPeliculasEnTMDB(paginaSolicitada);
+    });
   } finally {
     cuadriculaPeliculas.setAttribute("aria-busy", "false");
     estado.buscandoPeliculas = false;
@@ -2504,8 +2587,13 @@ async function abrirDetallesPelicula(itemBaseBruto, esDesdeParecida = false) {
       append_to_response: "videos,watch/providers,credits"
     });
 
-    const resp = await fetch(url, opcionesFetch);
-    if (!resp.ok) throw new Error(`HTTP_${resp.status}`);
+    const resp = await fetchConTimeout(url, opcionesFetch);
+    if (!resp.ok) {
+      if (resp.status === 401 || resp.status === 403) {
+        throw new Error("CLAVE_INVALIDA");
+      }
+      throw new Error(`HTTP_${resp.status}`);
+    }
     const detalleRaw = await resp.json();
     const detalle = normalizarItemTMDB(detalleRaw, peliculaBase.media_type);
 
@@ -2620,7 +2708,7 @@ async function abrirDetallesPelicula(itemBaseBruto, esDesdeParecida = false) {
         apiKey,
         { language: "en-US" }
       );
-      const respVideosEn = await fetch(urlVideosEn, opcEn);
+      const respVideosEn = await fetchConTimeout(urlVideosEn, opcEn);
       if (respVideosEn.ok) {
         const datosVideosEn = await respVideosEn.json();
         mejorTrailer = elegirMejorTrailer(datosVideosEn.results);
@@ -2632,7 +2720,7 @@ async function abrirDetallesPelicula(itemBaseBruto, esDesdeParecida = false) {
 
     cuerpoDialog.setAttribute("aria-busy", "false");
     estadoDialog.hidden = true;
-  } catch {
+  } catch (error) {
     if (estado.cargandoDetalleId !== claveUnica) return;
     cuerpoDialog.setAttribute("aria-busy", "false");
     if (seccionCreditosDialog && creditosDialog) {
@@ -2641,10 +2729,13 @@ async function abrirDetallesPelicula(itemBaseBruto, esDesdeParecida = false) {
     }
     proveedoresDialog.replaceChildren();
     trailerDialog.replaceChildren();
-    estadoDialog.classList.add("is-error");
-    estadoDialog.textContent =
-      "⚠️ No pudimos cargar todos los detalles extra (reparto, tráiler y streaming) desde TMDB. Puedes intentarlo de nuevo en unos segundos.";
-    estadoDialog.hidden = false;
+    const mensaje = obtenerMensajeErrorTmdb(error, {
+      conProxy: usarProxyServidor() && !apiKey,
+      contexto: "detalle"
+    });
+    mostrarAvisoConReintento(estadoDialog, mensaje, () => {
+      abrirDetallesPelicula(peliculaBase, esDesdeParecida);
+    });
   }
 }
 
@@ -2673,7 +2764,10 @@ async function abrirPeliculaParecida() {
       apiKey,
       { language: "es-ES", page: "1" }
     );
-    const resp = await fetch(url, opcionesFetch);
+    const resp = await fetchConTimeout(url, opcionesFetch);
+    if (!resp.ok && (resp.status >= 500 || resp.status === 429)) {
+      throw new Error(`HTTP_${resp.status}`);
+    }
     let candidatas = [];
 
     if (resp.ok) {
@@ -2692,7 +2786,10 @@ async function abrirPeliculaParecida() {
         apiKey,
         { language: "es-ES", page: "1" }
       );
-      const respSim = await fetch(urlSim, opcSim);
+      const respSim = await fetchConTimeout(urlSim, opcSim);
+      if (!respSim.ok && (respSim.status >= 500 || respSim.status === 429)) {
+        throw new Error(`HTTP_${respSim.status}`);
+      }
       if (respSim.ok) {
         const datosSim = await respSim.json();
         if (Array.isArray(datosSim.results)) {
@@ -2713,11 +2810,14 @@ async function abrirPeliculaParecida() {
           : "🎬 No encontramos más películas parecidas nuevas para esta ficha. Prueba a cerrar y pulsar «Ver otro lote».";
       estadoDialog.hidden = false;
     }
-  } catch {
-    estadoDialog.classList.add("is-error");
-    estadoDialog.textContent =
-      "⚠️ No pudimos buscar una recomendación parecida en este momento.";
-    estadoDialog.hidden = false;
+  } catch (error) {
+    const mensaje = obtenerMensajeErrorTmdb(error, {
+      conProxy: usarProxyServidor() && !apiKey,
+      contexto: "parecida"
+    });
+    mostrarAvisoConReintento(estadoDialog, mensaje, () => {
+      abrirPeliculaParecida();
+    });
   } finally {
     botonOtraParecida.disabled = false;
     botonOtraParecida.textContent = textoOriginal;

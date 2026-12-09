@@ -4577,3 +4577,29 @@ dialog::backdrop {
   min-height: 46px;
   padding: 0 24px;
 }
+
+/* ==========================================================================
+   MENSAJES DE ERROR DE RED CON BOTÓN «REINTENTAR» (FASE 23)
+   Aquí puedes ajustar la alineación o el estilo del botón de reintento
+   ========================================================================== */
+.feedback-error-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+}
+
+.feedback-error-text {
+  margin: 0;
+  line-height: 1.5;
+  flex: 1 1 260px;
+}
+
+.feedback-retry-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0.55rem 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
