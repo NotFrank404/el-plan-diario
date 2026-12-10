@@ -1275,6 +1275,7 @@ function actualizarResumen() {
 
   actualizarTemaVisual();
   actualizarTituloDocumento();
+  sincronizarAtajosRapidos();
   sincronizarUrlActual();
 }
 
@@ -5110,7 +5111,8 @@ if (botonSorprendemeHoy) {
 }
 
 /**
- * Activa un puente emocional directamente desde los enlaces rápidos del pie de página (Fase 21).
+ * Activa un puente emocional directamente desde los atajos rápidos de portada (Fase 24)
+ * o desde los enlaces rápidos del pie de página (Fase 21).
  */
 async function activarAccesoRapidoEmocion(de, a) {
   if (!EMOCIONES_ACTUALES[de] || !DESTINOS_EMOCIONALES[a]) return;
@@ -5129,9 +5131,6 @@ async function activarAccesoRapidoEmocion(de, a) {
   botonSiguienteFase.setAttribute("aria-expanded", "true");
   showElement(tarjetaReceta);
 
-  tarjetaReceta.scrollIntoView({ behavior: comportamientoScroll(), block: "start" });
-  tituloReceta.focus({ preventScroll: true });
-
   const actualInfo = EMOCIONES_ACTUALES[de];
   const destinoInfo = DESTINOS_EMOCIONALES[a];
   if (actualInfo && destinoInfo) {
@@ -5140,6 +5139,341 @@ async function activarAccesoRapidoEmocion(de, a) {
 
   if (obtenerLlaveTmdb() || usarProxyServidor()) {
     await buscarPeliculasEnTMDB(1);
+    if (!seccionPeliculas.hidden) {
+      seccionPeliculas.scrollIntoView({ behavior: comportamientoScroll(), block: "start" });
+      tituloPeliculas.focus({ preventScroll: true });
+      return;
+    }
+  }
+
+  tarjetaReceta.scrollIntoView({ behavior: comportamientoScroll(), block: "start" });
+  tituloReceta.focus({ preventScroll: true });
+}
+
+/* ==========================================================================
+   FASE 24: ATAJOS RÁPIDOS DE 1 CLIC Y BLOQUE «EL PLAN DEL DÍA»
+   ========================================================================== */
+const botonesAtajoRapido = document.querySelectorAll(".quick-shortcut-btn");
+
+function sincronizarAtajosRapidos() {
+  botonesAtajoRapido.forEach((boton) => {
+    const activo =
+      boton.dataset.shortcutDe === estado.actual &&
+      boton.dataset.shortcutA === estado.destino;
+    boton.setAttribute("aria-pressed", activo ? "true" : "false");
+  });
+}
+
+botonesAtajoRapido.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    const de = boton.dataset.shortcutDe;
+    const a = boton.dataset.shortcutA;
+    activarAccesoRapidoEmocion(de, a);
+  });
+});
+
+/* AQUÍ PUEDES PERSONALIZAR O AÑADIR PLANES PARA «EL PLAN DEL DÍA».
+   La web elige uno automáticamente según la fecha de hoy (cambia 1 vez al día). */
+const CATALOGO_PLAN_DEL_DIA = [
+  {
+    actual: "agotado",
+    destino: "abrazo",
+    id: 346648,
+    media_type: "movie",
+    titulo: "Paddington 2",
+    anio: "2017",
+    nota: 7.5,
+    frase: "Ternura, humor amable y color cálido para recargar pilas sin exigirte nada."
+  },
+  {
+    actual: "estresado",
+    destino: "reir",
+    id: 120467,
+    media_type: "movie",
+    titulo: "El gran hotel Budapest",
+    anio: "2014",
+    nota: 8.0,
+    frase: "Comedia visual con ritmo ágil y personajes inolvidables para desconectar del ruido."
+  },
+  {
+    actual: "aburrido",
+    destino: "aventura",
+    id: 129,
+    media_type: "movie",
+    titulo: "El viaje de Chihiro",
+    anio: "2001",
+    nota: 8.5,
+    frase: "Un billete de ida a un mundo mágico lleno de asombro, detalle y pura aventura."
+  },
+  {
+    actual: "curioso",
+    destino: "misterio",
+    id: 546554,
+    media_type: "movie",
+    titulo: "Puñales por la espalda",
+    anio: "2019",
+    nota: 7.8,
+    frase: "Un enigma elegante, divertido y lleno de giros para jugar a detective desde el sofá."
+  },
+  {
+    actual: "estresado",
+    destino: "abrazo",
+    id: 97546,
+    media_type: "tv",
+    titulo: "Ted Lasso",
+    anio: "2020",
+    nota: 8.4,
+    frase: "Optimismo contagioso y humor con corazón en capítulos que sientan como un abrazo."
+  },
+  {
+    actual: "melancolico",
+    destino: "abrazo",
+    id: 77338,
+    media_type: "movie",
+    titulo: "Intocable",
+    anio: "2011",
+    nota: 8.3,
+    frase: "Una amistad luminosa que combina emoción real con risas sinceras."
+  },
+  {
+    actual: "agotado",
+    destino: "inspiracion",
+    id: 508442,
+    media_type: "movie",
+    titulo: "Soul",
+    anio: "2020",
+    nota: 8.1,
+    frase: "Música, calma y una invitación preciosa a volver a disfrutar las cosas pequeñas."
+  },
+  {
+    actual: "feliz",
+    destino: "reir",
+    id: 137,
+    media_type: "movie",
+    titulo: "Atrapado en el tiempo",
+    anio: "1993",
+    nota: 7.6,
+    frase: "Un clásico ingenioso y entrañable perfecto para alargar un buen día."
+  },
+  {
+    actual: "curioso",
+    destino: "misterio",
+    id: 107113,
+    media_type: "tv",
+    titulo: "Solo asesinatos en el edificio",
+    anio: "2021",
+    nota: 8.4,
+    frase: "Misterio acogedor en Nueva York con química brillante y humor muy fino."
+  },
+  {
+    actual: "aburrido",
+    destino: "aventura",
+    id: 324857,
+    media_type: "movie",
+    titulo: "Spider-Man: Un nuevo universo",
+    anio: "2018",
+    nota: 8.4,
+    frase: "Energía desbordante, banda sonora increíble y animación que te atrapa al instante."
+  },
+  {
+    actual: "melancolico",
+    destino: "catarsis",
+    id: 207,
+    media_type: "movie",
+    titulo: "El club de los poetas muertos",
+    anio: "1989",
+    nota: 8.3,
+    frase: "Una historia con alma para emocionarte de verdad y terminar con el pecho en paz."
+  },
+  {
+    actual: "agotado",
+    destino: "reir",
+    id: 1584,
+    media_type: "movie",
+    titulo: "Escuela de rock",
+    anio: "2003",
+    nota: 7.1,
+    frase: "Risas fáciles, buena música y cero dramas para levantar el ánimo en minutos."
+  },
+  {
+    actual: "feliz",
+    destino: "inspiracion",
+    id: 313369,
+    media_type: "movie",
+    titulo: "La La Land",
+    anio: "2016",
+    nota: 7.9,
+    frase: "Color, música y sueños grandes en una película hecha para enamorarse del cine."
+  },
+  {
+    actual: "curioso",
+    destino: "aventura",
+    id: 157336,
+    media_type: "movie",
+    titulo: "Interstellar",
+    anio: "2014",
+    nota: 8.4,
+    frase: "Ciencia ficción épica y emotiva para perder la noción del tiempo."
+  }
+];
+
+const tarjetaPlanDelDia = document.getElementById("daily-plan-card");
+const fechaPlanDelDiaEl = document.getElementById("daily-plan-date");
+const puentePlanDelDiaEl = document.getElementById("daily-plan-bridge");
+const tituloPlanDelDiaEl = document.getElementById("daily-plan-heading");
+const metaPlanDelDiaEl = document.getElementById("daily-plan-meta");
+const frasePlanDelDiaEl = document.getElementById("daily-plan-pitch");
+const botonAbrirPlanDelDia = document.getElementById("daily-plan-open-btn");
+const botonExplorarPlanDelDia = document.getElementById("daily-plan-explore-btn");
+
+let itemPlanDelDiaActual = null;
+
+/**
+ * Obtiene la fecha de calendario actual (año, mes, día) sin desfase de zona horaria.
+ * Usa la API moderna Temporal.PlainDate si está disponible y respalda con Date local.
+ */
+function obtenerFechaCalendarioHoy() {
+  if (typeof Temporal !== "undefined" && Temporal.Now && typeof Temporal.Now.plainDateISO === "function") {
+    const hoy = Temporal.Now.plainDateISO();
+    const etiqueta = hoy.toLocaleString("es-ES", { day: "numeric", month: "short" });
+    return {
+      year: hoy.year,
+      month: hoy.month,
+      day: hoy.day,
+      etiqueta
+    };
+  }
+
+  const ahora = new Date();
+  const etiqueta = new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "short"
+  }).format(ahora);
+
+  return {
+    year: ahora.getFullYear(),
+    month: ahora.getMonth() + 1,
+    day: ahora.getDate(),
+    etiqueta
+  };
+}
+
+/**
+ * Devuelve un plan determinista para la fecha actual (mismo plan todo el día para todos).
+ */
+function obtenerPlanDelDia() {
+  const fecha = obtenerFechaCalendarioHoy();
+  const semilla = fecha.year * 10000 + fecha.month * 100 + fecha.day;
+  const hash = Math.imul(semilla, 2654435761) >>> 0;
+  const indice = hash % CATALOGO_PLAN_DEL_DIA.length;
+  return {
+    plan: CATALOGO_PLAN_DEL_DIA[indice],
+    fecha
+  };
+}
+
+function pintarDatosPlanDelDia(plan, fecha, detalleTMDB = null) {
+  const actualInfo = EMOCIONES_ACTUALES[plan.actual];
+  const destinoInfo = DESTINOS_EMOCIONALES[plan.destino];
+  const titulo = detalleTMDB?.title || plan.titulo;
+  const anio = detalleTMDB?.release_date ? detalleTMDB.release_date.slice(0, 4) : plan.anio;
+  const notaNum =
+    typeof detalleTMDB?.vote_average === "number" && detalleTMDB.vote_average > 0
+      ? detalleTMDB.vote_average
+      : plan.nota;
+  const tipoTexto = plan.media_type === "tv" ? "Serie" : "Película";
+
+  if (fechaPlanDelDiaEl) {
+    fechaPlanDelDiaEl.textContent = fecha.etiqueta;
+  }
+  if (puentePlanDelDiaEl && actualInfo && destinoInfo) {
+    puentePlanDelDiaEl.textContent = `${actualInfo.nombre} ➔ ${destinoInfo.nombre}`;
+  }
+  if (tituloPlanDelDiaEl) {
+    tituloPlanDelDiaEl.textContent = titulo;
+  }
+  if (metaPlanDelDiaEl) {
+    const partes = [tipoTexto, anio];
+    if (typeof notaNum === "number" && notaNum > 0) {
+      partes.push(`★ ${notaNum.toFixed(1)}`);
+    }
+    metaPlanDelDiaEl.textContent = partes.filter(Boolean).join(" · ");
+  }
+  if (frasePlanDelDiaEl) {
+    frasePlanDelDiaEl.textContent = plan.frase;
+  }
+
+  // Si TMDB devuelve póster, lo añadimos como hijo directo para activar el diseño adaptable
+  if (tarjetaPlanDelDia && detalleTMDB?.poster_path) {
+    let imgPoster = tarjetaPlanDelDia.querySelector(":scope > .daily-plan-poster");
+    if (!imgPoster) {
+      imgPoster = document.createElement("img");
+      imgPoster.className = "daily-plan-poster";
+      imgPoster.width = 185;
+      imgPoster.height = 278;
+      imgPoster.loading = "lazy";
+      imgPoster.decoding = "async";
+      tarjetaPlanDelDia.prepend(imgPoster);
+    }
+    imgPoster.src = `https://image.tmdb.org/t/p/w185${detalleTMDB.poster_path}`;
+    imgPoster.alt = `Póster de ${titulo}`;
+  }
+}
+
+async function inicializarPlanDelDia() {
+  if (!tarjetaPlanDelDia) return;
+
+  const { plan, fecha } = obtenerPlanDelDia();
+  itemPlanDelDiaActual = normalizarItemTMDB(
+    {
+      id: plan.id,
+      media_type: plan.media_type,
+      title: plan.titulo,
+      release_date: plan.anio ? `${plan.anio}-01-01` : "",
+      vote_average: plan.nota,
+      overview: plan.frase
+    },
+    plan.media_type
+  );
+
+  pintarDatosPlanDelDia(plan, fecha);
+
+  if (botonAbrirPlanDelDia) {
+    botonAbrirPlanDelDia.addEventListener("click", () => {
+      if (obtenerLlaveTmdb() || usarProxyServidor()) {
+        abrirDetallesPelicula(itemPlanDelDiaActual);
+      } else {
+        activarAccesoRapidoEmocion(plan.actual, plan.destino);
+        mostrarToast(
+          `🔑 Introduce tu API Key de TMDB para abrir la ficha completa de «${itemPlanDelDiaActual.title}».`
+        );
+      }
+    });
+  }
+
+  if (botonExplorarPlanDelDia) {
+    botonExplorarPlanDelDia.addEventListener("click", () => {
+      activarAccesoRapidoEmocion(plan.actual, plan.destino);
+    });
+  }
+
+  // Enriquecemos en segundo plano con póster y nota real de TMDB si hay conexión disponible
+  const apiKey = obtenerLlaveTmdb();
+  if (!apiKey && !usarProxyServidor()) return;
+
+  try {
+    const endpoint = plan.media_type === "tv" ? `/tv/${plan.id}` : `/movie/${plan.id}`;
+    const { url, opcionesFetch } = prepararPeticionTMDB(endpoint, apiKey, {
+      language: "es-ES"
+    });
+    const resp = await fetchConTimeout(url, opcionesFetch, 8000);
+    if (!resp.ok) return;
+    const detalleRaw = await resp.json();
+    const detalle = normalizarItemTMDB(detalleRaw, plan.media_type);
+    itemPlanDelDiaActual = detalle;
+    pintarDatosPlanDelDia(plan, fecha, detalle);
+  } catch {
+    // Si falla la red, mantenemos la tarjeta limpia con los datos locales sin mostrar error
   }
 }
 
@@ -5174,6 +5508,7 @@ actualizarEstadoVisualLlave();
 actualizarCajonPeliculasVistas();
 actualizarIndicadorFiltros();
 renderizarBotiquin();
+inicializarPlanDelDia();
 inicializandoDesdeUrl = true;
 actualizarResumen();
 inicializandoDesdeUrl = false;

@@ -241,9 +241,82 @@
           Un plan al azar en un clic.
         </p>
       </div>
+
+      <!-- ========================================================== -->
+      <!-- ATAJOS RÁPIDOS DE 1 CLIC PARA VISITAS NUEVAS (FASE 24)     -->
+      <!-- AQUÍ PUEDES CAMBIAR O AÑADIR COMBINACIONES DE 1 CLIC       -->
+      <!-- ========================================================== -->
+      <div class="hero-shortcuts" aria-label="Atajos rápidos de un clic">
+        <span class="hero-shortcuts-label">Atajos rápidos:</span>
+        <div class="hero-shortcuts-list">
+          <button
+            type="button"
+            class="quick-shortcut-btn"
+            data-shortcut-de="agotado"
+            data-shortcut-a="reir"
+          >
+            Agotado <span aria-hidden="true">➔</span> Reír
+          </button>
+          <button
+            type="button"
+            class="quick-shortcut-btn"
+            data-shortcut-de="estresado"
+            data-shortcut-a="abrazo"
+          >
+            Estrés <span aria-hidden="true">➔</span> Abrazo
+          </button>
+          <button
+            type="button"
+            class="quick-shortcut-btn"
+            data-shortcut-de="aburrido"
+            data-shortcut-a="aventura"
+          >
+            Aburrido <span aria-hidden="true">➔</span> Aventura
+          </button>
+          <button
+            type="button"
+            class="quick-shortcut-btn"
+            data-shortcut-de="curioso"
+            data-shortcut-a="misterio"
+          >
+            Curioso <span aria-hidden="true">➔</span> Misterio
+          </button>
+        </div>
+      </div>
     </header>
 
     <main class="planner">
+      <!-- ========================================================== -->
+      <!-- BLOQUE COMPACTO «EL PLAN DEL DÍA» (FASE 24)                -->
+      <!-- Cambia automáticamente una vez al día para todas las visitas -->
+      <!-- ========================================================== -->
+      <section class="daily-plan-section" aria-labelledby="daily-plan-heading">
+        <article id="daily-plan-card" class="daily-plan-card">
+          <header class="daily-plan-header">
+            <div class="daily-plan-topline">
+              <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DEL PLAN DIARIO -->
+              <span class="daily-plan-eyebrow">El Plan del Día</span>
+              <span id="daily-plan-date" class="daily-plan-date">Hoy</span>
+              <span id="daily-plan-bridge" class="daily-plan-bridge"></span>
+            </div>
+            <div class="daily-plan-title-row">
+              <h2 id="daily-plan-heading" class="daily-plan-title">Cargando recomendación de hoy...</h2>
+              <span id="daily-plan-meta" class="daily-plan-meta"></span>
+            </div>
+          </header>
+
+          <p id="daily-plan-pitch" class="daily-plan-pitch"></p>
+
+          <footer class="daily-plan-actions">
+            <button type="button" id="daily-plan-open-btn" class="btn-primary btn-small">
+              Ver ficha de hoy
+            </button>
+            <button type="button" id="daily-plan-explore-btn" class="btn-secondary btn-small">
+              Ver más de este plan
+            </button>
+          </footer>
+        </article>
+      </section>
       <!-- ========================================== -->
       <!-- ZONA 2: PASO 1 - ¿CÓMO ESTÁS HOY?          -->
       <!-- ========================================== -->
