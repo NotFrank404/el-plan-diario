@@ -91,7 +91,7 @@ const EMOCIONES_ACTUALES = {
 
 const DESTINOS_EMOCIONALES = {
   reir: {
-    nombre: "Reír",
+    nombre: "Pasarlo bien",
     emoji: "",
     metaFrase: "desconectar entre risas",
     colorFondo2: "#efe6cc",
@@ -102,7 +102,7 @@ const DESTINOS_EMOCIONALES = {
     colorSuaveNoche: "#2f271a"
   },
   abrazo: {
-    nombre: "Abrazo cálido",
+    nombre: "Sofá y manta",
     emoji: "",
     metaFrase: "una historia tierna y acogedora",
     colorFondo2: "#ebe0cf",
@@ -124,7 +124,7 @@ const DESTINOS_EMOCIONALES = {
     colorSuaveNoche: "#1e2732"
   },
   aventura: {
-    nombre: "Aventura",
+    nombre: "Con adrenalina",
     emoji: "",
     metaFrase: "un viaje lleno de ritmo",
     colorFondo2: "#eddcd9",
