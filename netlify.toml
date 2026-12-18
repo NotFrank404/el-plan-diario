@@ -6,6 +6,17 @@
 [functions]
   directory = "netlify/functions"
 
+# Función Edge para vistas previas dinámicas al compartir y SEO por emoción (Fase 25)
+[[edge_functions]]
+  path = "/"
+  function = "og-dinamico"
+  method = ["GET", "HEAD"]
+
+[[edge_functions]]
+  path = "/index.html"
+  function = "og-dinamico"
+  method = ["GET", "HEAD"]
+
 # Evitamos que archivos internos o el código de la función se sirvan como estáticos
 [[redirects]]
   from = "/netlify/*"

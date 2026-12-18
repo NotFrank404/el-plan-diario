@@ -33,8 +33,8 @@
 | **Fase 22** *(Día 1)* | **Identidad coherente, iconos reales de app y página `404.html`** 🎟️ | ✅ **COMPLETADA** | *(Ya realizada)* | — |
 | **Fase 23** *(Día 2)* | **Blindaje para tráfico real (caché CDN y seguridad)** 🛡️ | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Activa caché CDN en `netlify/functions/tmdb.mjs`, cabeceras de seguridad en `netlify.toml` y botón «Reintentar» en errores de red. |
 | **Fase 24** *(Día 3)* | **Enganche en 5 segundos: atajos rápidos y «El Plan del Día»** ⚡ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade 4 atajos de 1 clic en portada y el bloque determinista «El Plan del Día» según la fecha actual con acceso directo a ficha y cartelera. |
-| **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ⏳ **SIGUIENTE** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
-| **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
+| **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ✅ **COMPLETADA** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
+| **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
 | **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
 | **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
 | **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
@@ -238,16 +238,15 @@
 
 ---
 
-### ⏳ Fase 25 (Día 4): Vistas previas dinámicas al compartir y SEO real por emoción — SIGUIENTE
-- **Archivos a crear / actualizar:** `netlify/edge-functions/og-dinamico.ts` (o `.mjs`), `netlify.toml`, `index.html`
-- **Alcance:**
-  1. Crear una Netlify Edge Function que intercepte peticiones HTML con parámetros `?de=...&a=...` (y opcionalmente `&peli=...` / `&tipo=...`) e inyecte `<title>`, `<meta name="description">`, `<link rel="canonical">` y etiquetas `og:title` / `og:description` / `twitter:*` específicas del puente emocional o título compartido.
-  2. Asegurar que cada URL del `sitemap.xml` tenga su propia etiqueta `canonical` y descripción única para que Google pueda indexar cada estado de ánimo por separado y WhatsApp/redes muestren vistas previas reales.
-- **Verificación:** Probar las rutas con parámetros en local / Netlify CLI si aplica y verificar que la página normal sin parámetros sigue intacta; subir a GitHub.
+### ✅ Fase 25 (Día 4): Vistas previas dinámicas al compartir y SEO real por emoción — COMPLETADA
+- **Archivos creados / actualizados:** `netlify/edge-functions/og-dinamico.ts`, `netlify.toml`, `index.html`, `app.js`, `servidor-local.mjs`, `sitemap.xml`
+- **Qué hace:**
+  1. Crea la Netlify Edge Function `netlify/edge-functions/og-dinamico.ts` (declarada en `netlify.toml` para `/` y `/index.html`), que intercepta peticiones HTML con parámetros válidos (`?de=...&a=...`, `&tipo=...` y `&peli=...`) e inyecta `<title>`, `<meta name="description">`, `<link rel="canonical">` limpia (ignorando `utm_*`/`fbclid`) y etiquetas Open Graph / Twitter específicas del puente emocional o de la película/serie compartida (consultando TMDB con caché Edge + respaldo en catálogo local, y conservando intacta la portada base sin parámetros).
+  2. Sincroniza el SEO dinámico en `app.js` al navegar entre emociones o abrir/cerrar fichas, actualiza las fechas de `sitemap.xml` y conecta la misma transformación en `servidor-local.mjs` para probarlo idéntico en local.
 
 ---
 
-### ⬜ Fase 26 (Día 5): Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias — PENDIENTE
+### ⏳ Fase 26 (Día 5): Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias — SIGUIENTE
 - **Archivos a crear / actualizar:** `privacidad.html`, `sobre.html`, `index.html`, `styles.css`, `sitemap.xml`
 - **Alcance:**
   1. Crear `privacidad.html` en español claro explicando que no hay cuentas ni cookies publicitarias, qué se guarda localmente (`localStorage`), el uso del proxy de TMDB y la atribución legal a TMDB/JustWatch.

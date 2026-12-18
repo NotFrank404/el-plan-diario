@@ -10,6 +10,12 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  extraerParametrosPlan,
+  consultarDetalleTmdbParaOg,
+  construirMetadatosSeo,
+  inyectarMetadatosEnHtml
+} from "./netlify/edge-functions/og-dinamico.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUERTO = Number(process.env.PORT) || 8080;
@@ -183,11 +189,40 @@ const servidor = http.createServer(async (req, res) => {
     return res.end("No encontrado");
   }
 
-  fs.readFile(archivo, (err, data) => {
+  fs.readFile(archivo, async (err, data) => {
     if (err) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       return res.end("No encontrado");
     }
+
+    // Reutilizamos la misma lógica que la Edge Function en producción cuando hay ?de=...&a=...&peli=...
+    if (relativa === "index.html") {
+      const paramsSeo = extraerParametrosPlan(urlEntrante);
+      if (paramsSeo.tieneParametrosSeo) {
+        try {
+          const detalleTmdb = paramsSeo.peli
+            ? await consultarDetalleTmdbParaOg(
+                paramsSeo.peli,
+                paramsSeo.tipo === "tv" ? "tv" : "movie",
+                leerClaveTmdb()
+              )
+            : null;
+          const metadatos = construirMetadatosSeo(paramsSeo, detalleTmdb);
+          const htmlFinal = inyectarMetadatosEnHtml(data.toString("utf8"), metadatos);
+          res.writeHead(200, {
+            "Content-Type": TIPOS_MIME[ext],
+            "Cache-Control": "no-store"
+          });
+          if (req.method === "HEAD") {
+            return res.end();
+          }
+          return res.end(htmlFinal);
+        } catch {
+          // Si falla la transformación local, servimos el index.html original sin bloquear la página
+        }
+      }
+    }
+
     res.writeHead(200, {
       "Content-Type": TIPOS_MIME[ext],
       "Cache-Control": "no-store"

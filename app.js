@@ -1280,19 +1280,195 @@ function actualizarResumen() {
 }
 
 const TITULO_BASE_DOCUMENTO = "El Plan Diario — Cine y series según cómo late tu día";
+const DESCRIPCION_BASE_DOCUMENTO =
+  "Descubre qué película o serie ver hoy según cómo te sientes y cómo quieres sentirte al terminar. Tu puente emocional de cine y series con recomendaciones reales.";
+const IMAGEN_OG_BASE_DOCUMENTO = "https://el-plan-diario.netlify.app/og-image.png";
+const ALT_OG_BASE_DOCUMENTO =
+  "El Plan Diario: cartelera emocional para elegir películas y series según cómo te sientes hoy";
+
+// AQUÍ PUEDES EDITAR LOS TEXTOS SEO EN CLIENTE PARA LAS 8 RUTAS DEL SITEMAP
+// (mantener sincronizado con netlify/edge-functions/og-dinamico.ts)
+const SEO_PUENTES_DESTACADOS_CLIENTE = {
+  "agotado+reir": {
+    tituloBase: "Películas para reír si estás agotado",
+    descripcion:
+      "¿Llegas sin batería tras un día largo? Descubre comedias ligeras, ágiles y sin dramas pesados para desconectar entre risas hoy en El Plan Diario."
+  },
+  "melancolico+abrazo": {
+    tituloBase: "Cine reconfortante para días tristes",
+    descripcion:
+      "¿Estás sensible hoy? Encuentra películas y series tiernas, luminosas y acogedoras que sientan como sofá, manta y un abrazo en El Plan Diario."
+  },
+  "estresado+abrazo": {
+    tituloBase: "Películas suaves para desconectar del estrés",
+    descripcion:
+      "Baja revoluciones tras un día intenso con historias cálidas, amables y sin sobresaltos. Tu cartelera tranquila de cine y series en El Plan Diario."
+  },
+  "aburrido+aventura": {
+    tituloBase: "Cine de aventura para salir del aburrimiento",
+    descripcion:
+      "Sacude la rutina con películas y series vibrantes de aventura, fantasía y ciencia ficción llenas de ritmo para perder la noción del reloj."
+  },
+  "curioso+misterio": {
+    tituloBase: "Películas de misterio para mentes curiosas",
+    descripcion:
+      "¿Tienes la mente despierta? Explora enigmas elegantes, suspense inteligente y giros que atrapan de principio a fin sin recurrir al terror."
+  },
+  "melancolico+catarsis": {
+    tituloBase: "Dramas emotivos para desahogarte",
+    descripcion:
+      "Historias honestas, profundas y con alma para emocionarte de verdad, soltar tensión y terminar en paz. Recomendaciones reales en El Plan Diario."
+  },
+  "agotado+inspiracion": {
+    tituloBase: "Historias inspiradoras para recargar pilas",
+    descripcion:
+      "Recupera la ilusión sin agotarte con películas, música y relatos luminosos que te devuelven las ganas de crear y soñar en El Plan Diario."
+  },
+  "feliz+reir": {
+    tituloBase: "Comedias luminosas para alargar un buen día",
+    descripcion:
+      "¿Vienes de buen humor? Mantén la buena energía con comedias ingeniosas, personajes con chispa y planes divertidos en El Plan Diario."
+  }
+};
+
+function recortarTextoSeoCliente(texto, maxCaracteres = 140) {
+  const limpio = String(texto || "").replace(/\s+/g, " ").trim();
+  if (limpio.length <= maxCaracteres) return limpio;
+  const corte = limpio.slice(0, maxCaracteres - 1);
+  const ultimoEspacio = corte.lastIndexOf(" ");
+  const base = ultimoEspacio > 40 ? corte.slice(0, ultimoEspacio) : corte;
+  return `${base}…`;
+}
 
 /**
- * Actualiza el título de la pestaña del navegador según el puente emocional activo (SEO y accesibilidad SPA).
+ * Actualiza <title>, canonical, description y etiquetas Open Graph / Twitter en el DOM
+ * para que coincidan exactamente con la Netlify Edge Function al navegar por la SPA.
  */
-function actualizarTituloDocumento() {
+function actualizarMetadatosSeoDocumento() {
+  if (inicializandoDesdeUrl) return;
+
   const infoActual = estado.actual ? EMOCIONES_ACTUALES[estado.actual] : null;
   const infoDestino = estado.destino ? DESTINOS_EMOCIONALES[estado.destino] : null;
+  const puenteTexto = infoActual && infoDestino ? `${infoActual.nombre} ➔ ${infoDestino.nombre}` : "";
+  const etiquetaFormato =
+    estado.tipoContenido === "tv"
+      ? "Series"
+      : estado.tipoContenido === "all"
+        ? "Películas y series"
+        : "Películas";
 
-  if (infoActual && infoDestino) {
-    document.title = `${infoActual.nombre} ➔ ${infoDestino.nombre} | El Plan Diario`;
-  } else {
-    document.title = TITULO_BASE_DOCUMENTO;
+  const peliculaActiva = estado.peliculaModalActual;
+  const esFichaRealCargada = Boolean(
+    peliculaActiva &&
+      peliculaActiva.id &&
+      peliculaActiva.title &&
+      peliculaActiva.title !== "Cargando plan compartido..."
+  );
+
+  let titulo = TITULO_BASE_DOCUMENTO;
+  let descripcion = DESCRIPCION_BASE_DOCUMENTO;
+  let ogType = "website";
+  let ogImage = IMAGEN_OG_BASE_DOCUMENTO;
+  let ogImageType = "image/png";
+  let ogImageWidth = "1200";
+  let ogImageHeight = "630";
+  let ogImageAlt = ALT_OG_BASE_DOCUMENTO;
+
+  if (esFichaRealCargada) {
+    const normalizada = normalizarItemTMDB(peliculaActiva);
+    const anio = normalizada.release_date ? normalizada.release_date.slice(0, 4) : "";
+    const tituloConAnio = anio ? `${normalizada.title} (${anio})` : normalizada.title;
+    const etiquetaTipo = normalizada.media_type === "tv" ? "Serie" : "Película";
+
+    titulo = puenteTexto
+      ? `${tituloConAnio} · Plan ${puenteTexto} | El Plan Diario`
+      : `${tituloConAnio} — ${etiquetaTipo} y dónde verla | El Plan Diario`;
+
+    const partesDesc = [];
+    if (typeof normalizada.vote_average === "number" && normalizada.vote_average > 0) {
+      partesDesc.push(`★ ${normalizada.vote_average.toFixed(1)}/10`);
+    }
+    if (puenteTexto) {
+      partesDesc.push(`Plan ${puenteTexto}`);
+    }
+    partesDesc.push(
+      normalizada.overview && normalizada.overview.trim()
+        ? recortarTextoSeoCliente(normalizada.overview, 140)
+        : "Consulta el tráiler, reparto y en qué plataforma verla hoy en El Plan Diario."
+    );
+    descripcion = partesDesc.join(" · ");
+    ogType = normalizada.media_type === "tv" ? "video.tv_show" : "video.movie";
+
+    if (normalizada.backdrop_path) {
+      ogImage = `https://image.tmdb.org/t/p/w1280${normalizada.backdrop_path}`;
+      ogImageType = "image/jpeg";
+      ogImageWidth = "1280";
+      ogImageHeight = "720";
+      ogImageAlt = `Imagen de ${tituloConAnio} en El Plan Diario`;
+    } else if (normalizada.poster_path) {
+      ogImage = `https://image.tmdb.org/t/p/w780${normalizada.poster_path}`;
+      ogImageType = "image/jpeg";
+      ogImageWidth = "780";
+      ogImageHeight = "1170";
+      ogImageAlt = `Póster de ${tituloConAnio} en El Plan Diario`;
+    }
+  } else if (peliculaActiva && peliculaActiva.id) {
+    // Mientras carga el detalle desde TMDB en un enlace compartido, conservamos el <title> SSR si existe
+    return;
+  } else if (infoActual && infoDestino) {
+    const clavePuente = `${estado.actual}+${estado.destino}`;
+    const destacado = SEO_PUENTES_DESTACADOS_CLIENTE[clavePuente];
+    if (destacado && estado.tipoContenido === "movie") {
+      titulo = `${destacado.tituloBase} (${puenteTexto}) | El Plan Diario`;
+      descripcion = destacado.descripcion;
+    } else {
+      titulo = `${etiquetaFormato} para pasar de ${infoActual.nombre} a ${infoDestino.nombre} | El Plan Diario`;
+      descripcion = `${infoActual.inicioFrase} y buscas ${infoDestino.metaFrase}. Descubre ${etiquetaFormato.toLowerCase()} ideales para hoy en El Plan Diario.`;
+    }
+    ogImageAlt = `${titulo} — El Plan Diario`;
+  } else if (infoActual) {
+    titulo = `${etiquetaFormato} si estás ${infoActual.nombre.toLowerCase()} hoy | El Plan Diario`;
+    descripcion = `${infoActual.inicioFrase}. Elige cómo quieres sentirte al terminar y descubre tu cartelera personalizada en El Plan Diario.`;
+  } else if (infoDestino) {
+    titulo = `${etiquetaFormato} para sentir ${infoDestino.nombre.toLowerCase()} | El Plan Diario`;
+    descripcion = `¿Buscas ${infoDestino.metaFrase}? Explora recomendaciones reales en El Plan Diario.`;
+  } else if (estado.tipoContenido === "tv" || estado.tipoContenido === "all") {
+    titulo = `${etiquetaFormato} según cómo late tu día | El Plan Diario`;
+    descripcion = `Elige cómo te sientes hoy y cómo quieres sentirte al terminar para descubrir ${etiquetaFormato.toLowerCase()} ideales con tráiler y plataformas.`;
   }
+
+  const canonical = construirEnlaceDirectoPlan(esFichaRealCargada ? peliculaActiva : null, false);
+
+  document.title = titulo;
+
+  const setMetaContent = (id, valor) => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute("content", valor);
+  };
+  const linkCanonical = document.getElementById("link-canonical");
+  if (linkCanonical) linkCanonical.setAttribute("href", canonical);
+
+  setMetaContent("meta-description", descripcion);
+  setMetaContent("meta-og-title", titulo);
+  setMetaContent("meta-og-description", descripcion);
+  setMetaContent("meta-og-type", ogType);
+  setMetaContent("meta-og-url", canonical);
+  setMetaContent("meta-og-image", ogImage);
+  setMetaContent("meta-og-image-type", ogImageType);
+  setMetaContent("meta-og-image-width", ogImageWidth);
+  setMetaContent("meta-og-image-height", ogImageHeight);
+  setMetaContent("meta-og-image-alt", ogImageAlt);
+  setMetaContent("meta-twitter-title", titulo);
+  setMetaContent("meta-twitter-description", descripcion);
+  setMetaContent("meta-twitter-image", ogImage);
+  setMetaContent("meta-twitter-image-alt", ogImageAlt);
+}
+
+/**
+ * Actualiza el título y metadatos de la pestaña según el puente emocional activo.
+ */
+function actualizarTituloDocumento() {
+  actualizarMetadatosSeoDocumento();
 }
 
 /* --------------------------------------------------------------------------
@@ -3050,6 +3226,7 @@ async function abrirDetallesPelicula(itemBaseBruto, esDesdeParecida = false) {
 
     estado.peliculaModalActual = detalle;
     actualizarBotonFavoritoDialog(detalle);
+    actualizarMetadatosSeoDocumento();
     const titulo = detalle.title;
     const anio = detalle.release_date ? detalle.release_date.slice(0, 4) : "Año s/d";
     const nota =
@@ -4003,6 +4180,7 @@ function construirEnlaceDirectoPlan(pelicula = null, usarOrigenActual = false) {
  */
 function sincronizarUrlActual() {
   if (inicializandoDesdeUrl) return;
+  actualizarMetadatosSeoDocumento();
   if (!window.history || typeof window.history.replaceState !== "function") return;
   try {
     const nuevaUrl = construirEnlaceDirectoPlan(estado.peliculaModalActual, true);
@@ -4063,6 +4241,10 @@ async function aplicarEnlaceDirectoInicial() {
     }
   } finally {
     inicializandoDesdeUrl = false;
+  }
+
+  if (!peliId) {
+    actualizarMetadatosSeoDocumento();
   }
 
   const puedeConsultarTmdb = Boolean(obtenerLlaveTmdb() || usarProxyServidor());
