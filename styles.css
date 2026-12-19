@@ -404,7 +404,7 @@ li {
 }
 
 /* Clase accesible para ocultar inputs visualmente sin sacarlos del árbol de accesibilidad */
-.visually-hidden {
+.visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute;
   clip-path: inset(50%);
   overflow: hidden;
@@ -475,12 +475,6 @@ li {
   margin: 0;
   font-size: clamp(1.3rem, 2.5vw, 1.65rem);
   font-weight: 800;
-}
-
-.step-description {
-  margin: 0.35rem 0 0;
-  color: var(--text-soft);
-  font-size: 0.98rem;
 }
 
 /* Cuadrícula automática: se adapta sola a móvil, tablet y ordenador */
@@ -594,21 +588,10 @@ li {
   color: #ffffff;
 }
 
-.card-emoji {
-  font-size: 2rem;
-  line-height: 1;
-  margin-bottom: 0.25rem;
-}
-
 .card-title {
   font-size: 1.08rem;
   font-weight: 800;
   color: var(--text-main);
-}
-
-.card-desc {
-  font-size: 0.9rem;
-  color: var(--text-soft);
 }
 
 /* ==========================================================================
@@ -911,18 +894,6 @@ li {
   border-radius: 999px;
   font-size: 0.92rem;
   font-weight: 700;
-}
-
-.genre-pill-include {
-  background-color: #dcfce7;
-  color: #166534;
-  border: 1px solid #9ae6b4;
-}
-
-.genre-pill-exclude {
-  background-color: #ffe4e6;
-  color: #9f1239;
-  border: 1px solid #fda4af;
 }
 
 .recipe-vibe-list {
@@ -2047,23 +2018,6 @@ dialog::backdrop {
   gap: 0.75rem;
 }
 
-.magic-filters-title {
-  margin: 0;
-  font-size: 1.04rem;
-  font-weight: 800;
-  color: var(--text-main);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.magic-filters-optional {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--text-soft);
-}
-
 .magic-filters-desc {
   margin: 0.2rem 0 0;
   font-size: 0.88rem;
@@ -2199,33 +2153,6 @@ dialog::backdrop {
   background-color: #e11d48;
   border-color: #e11d48;
   color: #ffffff;
-}
-
-/* Sección dedicada: Mi Botiquín de Películas */
-.botiquin-section {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 241, 246, 0.9) 100%);
-  backdrop-filter: blur(8px);
-  border: 2px solid #f5bfd0;
-  border-radius: 28px;
-  padding: 2rem;
-  box-shadow: 0 18px 40px rgba(159, 18, 57, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
-}
-
-.botiquin-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.botiquin-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.85rem;
 }
 
 #botiquin-heading {
@@ -2427,8 +2354,7 @@ dialog::backdrop {
   .step-section,
   .bridge-summary,
   .recipe-card,
-  .movies-section,
-  .botiquin-section {
+  .movies-section {
     padding: 1.25rem;
     border-radius: 22px;
   }
@@ -2528,8 +2454,7 @@ dialog::backdrop {
 .step-section,
 .bridge-summary,
 .recipe-card,
-.movies-section,
-.botiquin-section {
+.movies-section {
   background-image: none;
   background-color: var(--surface-card);
   background-color: light-dark(rgba(255, 255, 255, 0.94), rgba(25, 22, 34, 0.96));
@@ -2549,8 +2474,7 @@ dialog::backdrop {
 :root[data-theme="dark"] .step-section,
 :root[data-theme="dark"] .bridge-summary,
 :root[data-theme="dark"] .recipe-card,
-:root[data-theme="dark"] .movies-section,
-:root[data-theme="dark"] .botiquin-section {
+:root[data-theme="dark"] .movies-section {
   background-color: rgba(25, 22, 34, 0.96);
   border-color: #353045;
 }
@@ -2700,7 +2624,6 @@ dialog::backdrop {
   box-shadow: 0 12px 26px light-dark(rgba(120, 74, 48, 0.08), rgba(0, 0, 0, 0.36));
 }
 
-.movie-poster-fallback,
 .movie-dialog-poster-fallback {
   background: light-dark(
     linear-gradient(145deg, #fff0e6, #f8e4d4),
@@ -2754,8 +2677,7 @@ dialog::backdrop {
   color: var(--text-soft);
 }
 
-.movie-score-badge,
-.movie-rating-pill {
+.movie-score-badge {
   background-color: light-dark(#fff3c4, #3d311d);
   border-color: light-dark(#f7d97e, #66512c);
   color: light-dark(#7c4a03, #f8d47c);
@@ -2788,13 +2710,6 @@ dialog::backdrop {
   background-color: #e11d48;
   border-color: #e11d48;
   color: #ffffff;
-}
-
-.movie-meta-pill,
-.watched-item,
-.botiquin-mood-tag {
-  background-color: light-dark(#fffaf4, #332925);
-  color: var(--text-main);
 }
 
 .provider-pill {
@@ -3002,8 +2917,7 @@ dialog::backdrop {
   .step-section,
   .bridge-summary,
   .recipe-card,
-  .movies-section,
-  .botiquin-section {
+  .movies-section {
     padding: 1.05rem;
     border-radius: 20px;
   }
@@ -3020,18 +2934,9 @@ dialog::backdrop {
     gap: 0.3rem;
   }
 
-  .card-emoji {
-    font-size: 1.65rem;
-  }
-
   .card-title {
     font-size: 0.95rem;
     line-height: 1.25;
-  }
-
-  .card-desc {
-    font-size: 0.82rem;
-    line-height: 1.35;
   }
 
   /* Botones de acción principales a ancho completo para usar con una mano */
@@ -3090,13 +2995,7 @@ dialog::backdrop {
     min-block-size: 44px;
   }
 
-  /* Cabecera de Mi Botiquín y cartelera en móvil */
-  .botiquin-title-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
+  /* Cartelera en móvil */
   .movies-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -3508,16 +3407,6 @@ dialog::backdrop {
   cursor: wait;
 }
 
-.surprise-dice {
-  display: inline-block;
-  font-size: 1.15rem;
-  transition: transform 0.3s ease;
-}
-
-.surprise-today-btn:hover:not(:disabled) .surprise-dice {
-  transform: rotate(22deg) scale(1.1);
-}
-
 .surprise-today-hint {
   margin: 0;
   font-size: 0.85rem;
@@ -3538,14 +3427,12 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .surprise-today-btn,
-  .surprise-dice {
+  .surprise-today-btn {
     transition: none;
   }
 
   .surprise-today-btn:hover:not(:disabled),
-  .surprise-today-btn:active:not(:disabled),
-  .surprise-today-btn:hover:not(:disabled) .surprise-dice {
+  .surprise-today-btn:active:not(:disabled) {
     transform: none;
   }
 }
@@ -3824,8 +3711,7 @@ dialog::backdrop {
 .step-section,
 .bridge-summary,
 .recipe-card,
-.movies-section,
-.botiquin-section {
+.movies-section {
   background-color: var(--surface-card);
   backdrop-filter: none;
   border: 1px solid var(--ink-border);
@@ -3837,8 +3723,7 @@ dialog::backdrop {
 :root[data-theme="dark"] .step-section,
 :root[data-theme="dark"] .bridge-summary,
 :root[data-theme="dark"] .recipe-card,
-:root[data-theme="dark"] .movies-section,
-:root[data-theme="dark"] .botiquin-section {
+:root[data-theme="dark"] .movies-section {
   background-color: var(--surface-card-dark);
   border-color: #3f3a33;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
@@ -4184,11 +4069,8 @@ dialog::backdrop {
 
 .movie-year-badge,
 .movie-score-badge,
-.movie-rating-pill,
 .media-type-badge,
-.tv-seasons-badge,
-.movie-meta-pill,
-.botiquin-mood-tag {
+.tv-seasons-badge {
   border-radius: 6px;
   font-family: var(--font-main);
   font-size: 0.8rem;
@@ -4196,8 +4078,7 @@ dialog::backdrop {
   letter-spacing: 0;
 }
 
-.movie-score-badge,
-.movie-rating-pill {
+.movie-score-badge {
   background-color: light-dark(#f8ecd0, #382e18);
   border: 1px solid light-dark(#c78b1f, #e5a344);
   color: light-dark(#5c3700, #f4cf7e);
@@ -4437,8 +4318,7 @@ dialog::backdrop {
   .step-section,
   .bridge-summary,
   .recipe-card,
-  .movies-section,
-  .botiquin-section {
+  .movies-section {
     border-radius: 12px;
     padding: 1.2rem;
   }
@@ -5422,5 +5302,61 @@ dialog::backdrop {
 
   .emotion-grid {
     grid-auto-rows: 1fr;
+  }
+}
+
+/* ========================================================================== */
+/* FASE 28: PULIDO FINAL, TIPOGRAFÍA ESTABLE Y ACCESIBILIDAD                  */
+/* ========================================================================== */
+
+/* Mantiene el tamaño visual estable mientras cargan las fuentes de Google */
+body {
+  font-size-adjust: from-font;
+}
+
+.hero-title {
+  font-size-adjust: cap-height from-font;
+}
+
+/* Enlace "Saltar al contenido" solo visible al recibir foco por teclado */
+.skip-link:focus,
+.skip-link:focus-visible {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+  z-index: 9999;
+  padding: 0.65rem 1.05rem;
+  border-radius: 10px;
+  border: 2px solid var(--ink-main);
+  background-color: var(--surface-card);
+  color: var(--ink-main);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  outline: 3px solid var(--mood-accent);
+  outline-offset: 2px;
+}
+
+/* Evita que #contenido-principal muestre contorno al recibir foco programático del skip link */
+#contenido-principal:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Refuerzo sutil en pantallas muy estrechas (360px) */
+@media (max-width: 380px) {
+  .page-shell {
+    padding-inline: 0.8rem;
+  }
+
+  .hero-top-bar {
+    gap: 0.35rem;
+  }
+
+  .filters-nav-pill,
+  .botiquin-nav-pill,
+  .theme-toggle-pill {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
   }
 }

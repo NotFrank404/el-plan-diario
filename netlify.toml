@@ -10,12 +10,12 @@
 [[edge_functions]]
   path = "/"
   function = "og-dinamico"
-  method = ["GET", "HEAD"]
+  method = ["GET"]
 
 [[edge_functions]]
   path = "/index.html"
   function = "og-dinamico"
-  method = ["GET", "HEAD"]
+  method = ["GET"]
 
 # Evitamos que archivos internos o el código de la función se sirvan como estáticos
 [[redirects]]

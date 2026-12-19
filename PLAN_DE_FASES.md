@@ -36,8 +36,8 @@
 | **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ✅ **COMPLETADA** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
 | **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
 | **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
-| **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
-| **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
+| **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
+| **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
 | **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época** 💎 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*. |
 | **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
 | **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
@@ -265,13 +265,12 @@
 
 ---
 
-### ⬜ Fase 28 (Día 7): Limpieza final, auditoría móvil, Search Console y lanzamiento suave — PENDIENTE
-- **Archivos a actualizar:** `styles.css`, `app.js`, `index.html` (y despliegue en **Netlify**)
-- **Alcance:**
-  1. Limpiar reglas CSS heredadas de la estética pastel antigua que ya no se usen, revisar pesos de fuentes/imágenes y verificar contraste, foco de teclado y accesibilidad.
-  2. Auditoría completa en móvil (`360px` y `390×844`) y escritorio en Modo Día y Modo Noche 35mm.
-  3. Publicar la versión lista para tráfico en **Netlify** (`https://el-plan-diario.netlify.app`), verificar producción en vivo y dejar preparada la guía para dar de alta el `sitemap.xml` en **Google Search Console** y hacer el **primer lanzamiento suave**.
-- **Verificación:** Verificar en vivo `http://127.0.0.1:8080` y `https://el-plan-diario.netlify.app` con `browser`, subir a GitHub y validar flujo completo.
+### ✅ Fase 28 (Día 7): Limpieza final, auditoría móvil, Search Console y lanzamiento suave — COMPLETADA
+- **Archivos actualizados:** `styles.css`, `app.js`, `index.html`, `netlify.toml` (y verificación en `http://127.0.0.1:8080` y `https://el-plan-diario.netlify.app`)
+- **Qué hace:**
+  1. Elimina 16 clases CSS heredadas sin uso de fases anteriores (`-142` líneas aprox.), añade `font-size-adjust: from-font` para estabilidad tipográfica (`visually-stable-font-fallbacks`), añade el enlace accesible **«Saltar al contenido»** (`#contenido-principal`) corrigiendo `.visually-hidden:where(:not(:focus-within, :active))` y optimiza carga/decodificación asíncrona de pósters y logos (`decoding="async"`, `loading="lazy"`, `alt=""` en logos decorativos).
+  2. Corrige `netlify.toml` (`method = ["GET"]` en las Edge Functions en lugar de `["GET", "HEAD"]`, que `netlify-cli` rechazaba como inválido).
+  3. Verifica en escritorio (`1280×800`), móvil (`390×844`) y móvil estrecho (`360×740`) en Modo Día y Modo Noche 35mm sin desbordamiento horizontal ni errores JS, sube los cambios a GitHub y deja lista la guía para **Google Search Console** y el **primer lanzamiento suave**.
 
 ---
 

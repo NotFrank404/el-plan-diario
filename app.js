@@ -1732,6 +1732,7 @@ function crearTarjetaBase(itemBruto, opciones = {}) {
     imagen.src = `${CONFIG_TMDB.urlBasePoster}${pelicula.poster_path}`;
     imagen.alt = "";
     imagen.loading = "lazy";
+    imagen.decoding = "async";
     imagen.width = 500;
     imagen.height = 750;
     botonPoster.appendChild(imagen);
@@ -2849,7 +2850,9 @@ function pintarProveedoresStreaming(proveedoresPais, tituloPelicula) {
         const logo = document.createElement("img");
         logo.className = "provider-logo";
         logo.src = `${CONFIG_TMDB.urlBaseLogo}${prov.logo_path}`;
-        logo.alt = prov.provider_name;
+        logo.alt = "";
+        logo.loading = "lazy";
+        logo.decoding = "async";
         logo.width = 26;
         logo.height = 26;
         enlace.appendChild(logo);
