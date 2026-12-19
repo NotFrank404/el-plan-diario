@@ -3174,6 +3174,7 @@ async function abrirDetallesPelicula(itemBaseBruto, esDesdeParecida = false) {
 
   const peliculaBase = normalizarItemTMDB(itemBaseBruto);
   const esSerie = peliculaBase.media_type === "tv";
+  registrarEvento("abrir-ficha", `${esSerie ? "serie" : "peli"}:${peliculaBase.id}`);
   const endpointBase = esSerie ? `/tv/${peliculaBase.id}` : `/movie/${peliculaBase.id}`;
   const claveUnica = obtenerClaveItem(peliculaBase);
 
@@ -3870,6 +3871,9 @@ botonesActual.forEach((boton) => {
     estado.actual = estado.actual === elegida ? null : elegida;
     actualizarBotones(botonesActual, "current", estado.actual);
     actualizarResumen();
+    if (estado.actual && estado.destino) {
+      registrarEvento("puente-elegido", `${estado.actual}->${estado.destino}`);
+    }
   });
 });
 
@@ -3879,6 +3883,9 @@ botonesDestino.forEach((boton) => {
     estado.destino = estado.destino === elegida ? null : elegida;
     actualizarBotones(botonesDestino, "target", estado.destino);
     actualizarResumen();
+    if (estado.actual && estado.destino) {
+      registrarEvento("puente-elegido", `${estado.actual}->${estado.destino}`);
+    }
   });
 });
 
@@ -4084,6 +4091,7 @@ async function compartirPlanActual() {
   const actual = estado.peliculaModalActual;
   if (!actual || !actual.id) return;
 
+  registrarEvento("compartir-plan", `${actual.media_type || "movie"}:${actual.id}`);
   const { titulo, texto } = construirTextoCompartirPlan(actual);
 
   // 1. Si el dispositivo soporta compartir nativo (móviles Android/iOS, Safari, etc.)
@@ -4799,6 +4807,7 @@ async function generarYCompartirEntradaCine() {
   const actual = estado.peliculaModalActual;
   if (!actual || !actual.id || generandoEntradaCine) return;
 
+  registrarEvento("descargar-entrada", `${actual.media_type || "movie"}:${actual.id}`);
   generandoEntradaCine = true;
   if (botonEntradaDialog) {
     botonEntradaDialog.setAttribute("data-generating", "");
@@ -5233,6 +5242,7 @@ async function activarPlanSorpresaHoy() {
   estado.actual = elegido.actual;
   estado.destino = elegido.destino;
   estado.notaMinimaPersonalizada = null;
+  registrarEvento("sorprendeme-hoy", `${elegido.actual}->${elegido.destino}`);
 
   actualizarBotones(botonesActual, "current", estado.actual);
   actualizarBotones(botonesDestino, "target", estado.destino);
@@ -5350,6 +5360,7 @@ botonesAtajoRapido.forEach((boton) => {
   boton.addEventListener("click", () => {
     const de = boton.dataset.shortcutDe;
     const a = boton.dataset.shortcutA;
+    registrarEvento("atajo-rapido", `${de}->${a}`);
     activarAccesoRapidoEmocion(de, a);
   });
 });
@@ -5682,7 +5693,63 @@ document.querySelectorAll(".footer-mood-link").forEach((enlace) => {
   });
 });
 
+/* ==========================================================================
+   FASE 27: ANALÍTICA SIN COOKIES Y RASTREO DE CAMPAÑAS (UTM)
+   ========================================================================== */
+const CLAVE_UTM_SESION = "el_plan_diario_utm";
+
+/**
+ * Lee utm_source, utm_medium y utm_campaign de la URL al entrar y los guarda
+ * solo durante la sesión actual en sessionStorage (sin cookies ni datos personales).
+ */
+function capturarParametrosUTM() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const source = (params.get("utm_source") || "").trim();
+    const medium = (params.get("utm_medium") || "").trim();
+    const campaign = (params.get("utm_campaign") || "").trim();
+
+    if (source || medium || campaign) {
+      const utm = { source, medium, campaign };
+      sessionStorage.setItem(CLAVE_UTM_SESION, JSON.stringify(utm));
+      return utm;
+    }
+
+    const guardado = sessionStorage.getItem(CLAVE_UTM_SESION);
+    return guardado ? JSON.parse(guardado) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Registra un evento anónimo si GoatCounter está activo y no ha sido bloqueado.
+ * Nunca lanza errores aunque el navegador bloquee scripts externos.
+ */
+function registrarEvento(nombreEvento, detalle = "") {
+  try {
+    if (!window.goatcounter || typeof window.goatcounter.count !== "function") {
+      return;
+    }
+    const utmGuardado = sessionStorage.getItem(CLAVE_UTM_SESION);
+    const utm = utmGuardado ? JSON.parse(utmGuardado) : null;
+    const sufijoUtm =
+      utm && (utm.source || utm.campaign)
+        ? ` [utm:${utm.source || "-"}/${utm.campaign || "-"}]`
+        : "";
+
+    window.goatcounter.count({
+      path: `evento/${nombreEvento}`,
+      title: `${nombreEvento}${detalle ? `: ${detalle}` : ""}${sufijoUtm}`,
+      event: true
+    });
+  } catch {
+    // Silencioso: la experiencia del usuario nunca debe romperse por la analítica
+  }
+}
+
 // Inicializamos la vista al cargar la página por primera vez
+capturarParametrosUTM();
 aplicarEsquemaColor(obtenerEsquemaGuardado());
 cargarPreferenciasStreaming();
 actualizarTextosPorFormato();

@@ -35,8 +35,8 @@
 | **Fase 24** *(Día 3)* | **Enganche en 5 segundos: atajos rápidos y «El Plan del Día»** ⚡ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade 4 atajos de 1 clic en portada y el bloque determinista «El Plan del Día» según la fecha actual con acceso directo a ficha y cartelera. |
 | **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ✅ **COMPLETADA** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
 | **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
-| **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
-| **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
+| **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
+| **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
 | **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
 | **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época** 💎 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*. |
 | **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
@@ -255,13 +255,13 @@
 
 ---
 
-### ⏳ Fase 27 (Día 6): Analítica sin cookies y rastreo de campañas (`UTM`) — SIGUIENTE
-- **Archivos a actualizar:** `index.html`, `app.js`, `privacidad.html`
-- **Alcance:**
-  1. Integrar una analítica ligera **sin cookies ni banners intrusivos** (p. ej. GoatCounter o Cloudflare Web Analytics, según la cuenta gratuita que elijas).
-  2. Registrar eventos anónimos clave en `app.js`: puente elegido, uso de *Sorpréndeme hoy*, uso de *Atajos rápidos*, apertura de ficha, clic en *Compartir plan* y descarga de *Entrada de cine*.
-  3. Capturar parámetros `utm_source`, `utm_medium` y `utm_campaign` al entrar para saber qué vídeo o anuncio convierte mejor, y reflejarlo de forma transparente en `privacidad.html`.
-- **Verificación:** Comprobar en local que los eventos y `UTM` no producen errores si el bloqueador de anuncios impide cargar el script externo; subir a GitHub.
+### ✅ Fase 27 (Día 6): Analítica sin cookies y rastreo de campañas (`UTM`) — COMPLETADA
+- **Archivos actualizados:** `index.html`, `app.js`, `privacidad.html`
+- **Qué hace:**
+  1. Deja preparado el snippet ligero **sin cookies ni banners** de GoatCounter en `index.html` (listo para descomentar con tu subdominio gratuito).
+  2. Añade `capturarParametrosUTM()` (guardando `utm_source`, `utm_medium` y `utm_campaign` solo en `sessionStorage` durante la sesión) y `registrarEvento()` a prueba de bloqueadores de anuncios en `app.js`.
+  3. Registra los 6 eventos clave anónimos: `puente-elegido`, `sorprendeme-hoy`, `atajo-rapido`, `abrir-ficha`, `compartir-plan` y `descargar-entrada`.
+  4. Actualiza `privacidad.html` explicando con transparencia la analítica sin cookies y los parámetros `UTM` temporales.
 
 ---
 
