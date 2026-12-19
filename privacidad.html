@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="meta-theme-color" content="#f4efe4" />
+  <meta
+    name="description"
+    content="Política de privacidad de El Plan Diario: sin cuentas, sin cookies publicitarias, qué datos se guardan en tu navegador y atribución a TMDB y JustWatch."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://el-plan-diario.netlify.app/privacidad.html" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Mantiene el Modo día o Modo Cine Nocturno elegido en la web principal -->
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("color-scheme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var activeScheme = savedScheme === "dark" || savedScheme === "light" ? savedScheme : (prefersDark ? "dark" : "light");
+      document.querySelector('meta[name="color-scheme"]').content = savedScheme || "light dark";
+      if (savedScheme === "dark" || savedScheme === "light") {
+        document.documentElement.dataset.theme = savedScheme;
+      }
+      var metaTheme = document.getElementById("meta-theme-color");
+      if (metaTheme) {
+        metaTheme.content = activeScheme === "dark" ? "#141210" : "#f4efe4";
+      }
+    } catch (e) {}
+  </script>
+  <!-- AQUÍ PUEDES CAMBIAR EL TÍTULO DE LA PESTAÑA DE PRIVACIDAD -->
+  <title>Política de privacidad — El Plan Diario</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="info-page-body">
+  <div class="info-page-shell">
+    <header class="info-page-header">
+      <a href="/" class="info-brand-link" aria-label="Volver a la portada de El Plan Diario">
+        <img src="icon.svg" alt="" width="34" height="34" class="info-brand-icon" aria-hidden="true" />
+        <span class="info-brand-name">El Plan Diario</span>
+      </a>
+      <a href="/" class="btn-secondary btn-small">← Volver a la cartelera</a>
+    </header>
+
+    <main id="main-content" class="info-card">
+      <span class="info-eyebrow">Transparencia · Sin letra pequeña</span>
+      <h1 class="info-title">Política de privacidad</h1>
+      <p class="info-lead">
+        En <strong>El Plan Diario</strong> no necesitas registrarte, no te pedimos correo ni tarjeta y no usamos cookies publicitarias ni rastreadores intrusivos.
+      </p>
+
+      <section class="info-section" aria-labelledby="priv-local">
+        <h2 id="priv-local">1. Qué se guarda en tu navegador</h2>
+        <p>
+          Para que la web recuerde tus preferencias, algunos datos se guardan únicamente en el almacenamiento local de tu dispositivo (<code>localStorage</code>). Nunca salen de tu navegador ni se envían a ningún servidor nuestro:
+        </p>
+        <ul class="info-list">
+          <li><strong>Tu tema visual:</strong> si prefieres Modo día o Modo Cine Nocturno (<code>color-scheme</code>).</li>
+          <li><strong>Tu país y plataformas de streaming:</strong> para mostrarte títulos disponibles donde ves cine y series.</li>
+          <li><strong>Tu Botiquín de Cine y Series:</strong> la lista de películas y series que guardas como favoritas.</li>
+          <li><strong>Títulos marcados como «Ya la vi»:</strong> para no repetir recomendaciones que ya conoces.</li>
+        </ul>
+        <p class="info-note">
+          Puedes borrar todo en cualquier momento vaciando tu Botiquín, restaurando vistos o borrando los datos del sitio desde la configuración de tu navegador.
+        </p>
+      </section>
+
+      <section class="info-section" aria-labelledby="priv-tmdb">
+        <h2 id="priv-tmdb">2. Cómo funciona el proxy de TMDB</h2>
+        <p>
+          Cuando buscas recomendaciones o abres una ficha, la web consulta nuestro proxy seguro en Netlify (<code>/api/tmdb</code>), que solicita los datos públicos a <strong>TMDB (The Movie Database)</strong> sin exponer claves privadas en tu navegador ni enviarte perfiles personales.
+        </p>
+      </section>
+
+      <section class="info-section" aria-labelledby="priv-contact">
+        <h2 id="priv-contact">3. Formulario de sugerencias</h2>
+        <p>
+          Si nos escribes desde la página <a href="sobre.html">Acerca de y buzón de sugerencias</a>, tu mensaje se gestiona de forma segura a través de <strong>Netlify Forms</strong> únicamente para leer tu propuesta o responderte si decidiste dejar un correo electrónico.
+        </p>
+      </section>
+
+      <section class="info-section" aria-labelledby="priv-attribution">
+        <h2 id="priv-attribution">4. Atribución legal de datos</h2>
+        <p>
+          Este producto utiliza la API de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>, pero no está avalado ni certificado por TMDB. La información de disponibilidad en plataformas de streaming proviene de <strong>JustWatch</strong> a través de TMDB.
+        </p>
+      </section>
+
+      <p class="info-updated">Última actualización: diciembre de 2026</p>
+    </main>
+
+    <footer class="info-page-footer">
+      <nav aria-label="Enlaces de información">
+        <a href="/">Cartelera</a>
+        <span aria-hidden="true">·</span>
+        <a href="sobre.html">Acerca de y sugerencias</a>
+        <span aria-hidden="true">·</span>
+        <a href="privacidad.html" aria-current="page">Privacidad</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

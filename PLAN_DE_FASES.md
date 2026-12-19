@@ -34,8 +34,8 @@
 | **Fase 23** *(Día 2)* | **Blindaje para tráfico real (caché CDN y seguridad)** 🛡️ | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Activa caché CDN en `netlify/functions/tmdb.mjs`, cabeceras de seguridad en `netlify.toml` y botón «Reintentar» en errores de red. |
 | **Fase 24** *(Día 3)* | **Enganche en 5 segundos: atajos rápidos y «El Plan del Día»** ⚡ | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade 4 atajos de 1 clic en portada y el bloque determinista «El Plan del Día» según la fecha actual con acceso directo a ficha y cartelera. |
 | **Fase 25** *(Día 4)* | **Vistas previas dinámicas al compartir y SEO real por emoción** 🔗 | ✅ **COMPLETADA** | **Gemini 4 Neon High** *(o Medium)* | Añade una Netlify Edge Function para inyectar `<title>`, `description`, `canonical` y Open Graph dinámicos en enlaces `?de=...&a=...&peli=...`. |
-| **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
-| **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
+| **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
+| **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
 | **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
 | **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
 | **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época** 💎 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*. |
@@ -246,17 +246,16 @@
 
 ---
 
-### ⏳ Fase 26 (Día 5): Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias — SIGUIENTE
-- **Archivos a crear / actualizar:** `privacidad.html`, `sobre.html`, `index.html`, `styles.css`, `sitemap.xml`
-- **Alcance:**
-  1. Crear `privacidad.html` en español claro explicando que no hay cuentas ni cookies publicitarias, qué se guarda localmente (`localStorage`), el uso del proxy de TMDB y la atribución legal a TMDB/JustWatch.
-  2. Crear `sobre.html` contando brevemente qué es *El Plan Diario* e incluyendo un formulario sencillo de **Contacto / Sugerencias** funcionando con **Netlify Forms** (con honeypot antispam, sin backend extra).
-  3. Enlazar ambas páginas de forma limpia desde el pie de página de `index.html` e incluirlas en `sitemap.xml`.
-- **Verificación:** Comprobar navegación, contraste en Modo Día/Noche, vista móvil (`390×844`) y envío/estructura del formulario en local; subir a GitHub.
+### ✅ Fase 26 (Día 5): Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias — COMPLETADA
+- **Archivos creados / actualizados:** `privacidad.html`, `sobre.html`, `index.html`, `styles.css`, `sitemap.xml`
+- **Qué hace:**
+  1. Crea `privacidad.html` en español claro explicando que no hay cuentas ni cookies publicitarias, qué se guarda localmente (`localStorage`), cómo funciona el proxy de TMDB (`/api/tmdb`), el formulario de sugerencias y la atribución legal a TMDB/JustWatch.
+  2. Crea `sobre.html` explicando qué es *El Plan Diario* e incluye un formulario de **Contacto / Sugerencias** compatible con **Netlify Forms** (`data-netlify="true"` y honeypot `bot-field`, sin backend extra).
+  3. Enlaza ambas páginas desde el pie de página de `index.html` (`nav.footer-legal-nav`), añade los estilos adaptativos (Día/Noche y móvil `390×844`) en `styles.css` e incluye ambas URLs en `sitemap.xml`.
 
 ---
 
-### ⬜ Fase 27 (Día 6): Analítica sin cookies y rastreo de campañas (`UTM`) — PENDIENTE
+### ⏳ Fase 27 (Día 6): Analítica sin cookies y rastreo de campañas (`UTM`) — SIGUIENTE
 - **Archivos a actualizar:** `index.html`, `app.js`, `privacidad.html`
 - **Alcance:**
   1. Integrar una analítica ligera **sin cookies ni banners intrusivos** (p. ej. GoatCounter o Cloudflare Web Analytics, según la cuenta gratuita que elijas).

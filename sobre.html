@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="meta-theme-color" content="#f4efe4" />
+  <meta
+    name="description"
+    content="Descubre qué es El Plan Diario, cómo funciona el Puente Emocional para elegir películas y series y envíanos tus sugerencias o ideas."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://el-plan-diario.netlify.app/sobre.html" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Mantiene el Modo día o Modo Cine Nocturno elegido en la web principal -->
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("color-scheme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var activeScheme = savedScheme === "dark" || savedScheme === "light" ? savedScheme : (prefersDark ? "dark" : "light");
+      document.querySelector('meta[name="color-scheme"]').content = savedScheme || "light dark";
+      if (savedScheme === "dark" || savedScheme === "light") {
+        document.documentElement.dataset.theme = savedScheme;
+      }
+      var metaTheme = document.getElementById("meta-theme-color");
+      if (metaTheme) {
+        metaTheme.content = activeScheme === "dark" ? "#141210" : "#f4efe4";
+      }
+    } catch (e) {}
+  </script>
+  <!-- AQUÍ PUEDES CAMBIAR EL TÍTULO DE LA PESTAÑA DE ACERCA DE -->
+  <title>Acerca de y sugerencias — El Plan Diario</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="info-page-body">
+  <div class="info-page-shell">
+    <header class="info-page-header">
+      <a href="/" class="info-brand-link" aria-label="Volver a la portada de El Plan Diario">
+        <img src="icon.svg" alt="" width="34" height="34" class="info-brand-icon" aria-hidden="true" />
+        <span class="info-brand-name">El Plan Diario</span>
+      </a>
+      <a href="/" class="btn-secondary btn-small">← Volver a la cartelera</a>
+    </header>
+
+    <main id="main-content" class="info-card">
+      <span class="info-eyebrow">Sobre el proyecto</span>
+      <h1 class="info-title">Qué es El Plan Diario</h1>
+      <p class="info-lead">
+        Una cartelera tranquila pensada para resolver una pregunta de todos los días: <em>«¿Qué veo hoy sin perder media hora buscando?»</em>.
+      </p>
+
+      <section class="info-section" aria-labelledby="sobre-como">
+        <h2 id="sobre-como">Un Puente Emocional en lugar de algoritmos fríos</h2>
+        <p>
+          En vez de bombardearte con cientos de portadas iguales, elegimos un camino más humano: nos dices <strong>cómo llegas hoy</strong> y <strong>cómo quieres sentirte al terminar</strong>. Con ese puente preparamos una receta de géneros, ritmo y tono, y te enseñamos películas y series reales con tráiler y plataformas disponibles en tu país.
+        </p>
+      </section>
+
+      <section class="info-section info-contact-section" aria-labelledby="buzon-titulo">
+        <h2 id="buzon-titulo">Buzón de sugerencias y contacto</h2>
+        <p>
+          ¿Has encontrado un fallo, echas en falta algún filtro o se te ocurre una idea para mejorar la web? Escríbenos aquí abajo.
+        </p>
+
+        <!-- Formulario estático compatible con Netlify Forms (incluye campo trampa antispam) -->
+        <form
+          name="sugerencias"
+          method="POST"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          class="contact-form"
+        >
+          <input type="hidden" name="form-name" value="sugerencias" />
+          <p class="visually-hidden">
+            <label>No rellenar este campo si eres una persona: <input name="bot-field" /></label>
+          </p>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="contact-name">Tu nombre <span class="form-optional">(opcional)</span></label>
+              <input
+                type="text"
+                id="contact-name"
+                name="nombre"
+                placeholder="Ej. Ana"
+                autocomplete="name"
+                maxlength="80"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="contact-email">Tu correo <span class="form-optional">(opcional, solo si quieres respuesta)</span></label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                placeholder="tu@correo.com"
+                autocomplete="email"
+                maxlength="120"
+              />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-topic">¿De qué se trata?</label>
+            <select id="contact-topic" name="tipo">
+              <option value="Sugerencia">Sugerencia o nueva idea</option>
+              <option value="Error">Informar de un error</option>
+              <option value="Otra consulta">Otra consulta</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-message">Tu mensaje <span class="form-required">*</span></label>
+            <textarea
+              id="contact-message"
+              name="mensaje"
+              rows="5"
+              required
+              minlength="5"
+              maxlength="1500"
+              placeholder="Cuéntanos tu idea, qué película echas de menos o qué mejorarías..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Enviar mensaje</button>
+          </div>
+          <p class="info-note">
+            Tu mensaje se envía de forma segura mediante Netlify Forms. Consulta nuestra <a href="privacidad.html">política de privacidad</a>.
+          </p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="info-page-footer">
+      <nav aria-label="Enlaces de información">
+        <a href="/">Cartelera</a>
+        <span aria-hidden="true">·</span>
+        <a href="sobre.html" aria-current="page">Acerca de y sugerencias</a>
+        <span aria-hidden="true">·</span>
+        <a href="privacidad.html">Privacidad</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
