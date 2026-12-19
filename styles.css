@@ -197,7 +197,7 @@ li {
     radial-gradient(circle at 12% 14%, var(--mood-bg-1) 0%, transparent 48%),
     radial-gradient(circle at 88% 82%, var(--mood-bg-2) 0%, transparent 50%),
     radial-gradient(circle at 85% 12%, var(--mood-bg-3) 0%, transparent 35%);
-  transition: background 0.6s ease;
+  transition: background 0s;
 }
 
 /* Contenedor principal centrado con respeto a las zonas seguras (notch y barra inferior) */
@@ -4951,7 +4951,7 @@ dialog::backdrop {
 .info-page-body {
   min-height: 100dvh;
   margin: 0;
-  background-color: var(--bg-cream);
+  background-color: var(--bg-base);
   color: var(--text-main);
   font-family: var(--font-main);
 }
@@ -5125,7 +5125,7 @@ dialog::backdrop {
   padding: 0.65rem 0.8rem;
   border-radius: 10px;
   border: 1px solid var(--ink-border);
-  background-color: var(--bg-cream);
+  background-color: var(--bg-base);
   color: var(--text-main);
   font-family: var(--font-main);
   font-size: 1rem;
@@ -5186,5 +5186,241 @@ dialog::backdrop {
   .form-actions > .btn-primary {
     width: 100%;
     justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   PULIDO VISUAL PRE-FASE 27 (ANTI-"LOOK DE IA", CONTRASTE Y MÓVIL)
+   Aquí puedes ajustar la limpieza de cajas, botones y cabecera.
+   ========================================================================== */
+
+/* 1. Botón principal deshabilitado con contraste claro en modo día y noche */
+.btn-primary:disabled {
+  opacity: 1;
+  background-color: var(--surface-elevated);
+  border-color: var(--ink-border);
+  color: var(--text-soft);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* 2. Quitamos el exceso de "caja dentro de caja" en Paso 1 y Paso 2 */
+.step-section {
+  background-color: transparent;
+  border: none;
+  border-top: 1px solid light-dark(#e3ddd2, #2f2b25);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1.35rem 0 0.25rem;
+}
+
+:root[data-theme="dark"] .step-section {
+  background-color: transparent;
+  border-color: #2f2b25;
+  box-shadow: none;
+}
+
+.step-header {
+  margin-bottom: 0.9rem;
+}
+
+/* 3. Tarjetas de emociones más compactas con punto de color discreto (sin raya lateral gruesa) */
+.emotion-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  border: 1px solid var(--ink-border);
+  border-left: 1px solid var(--ink-border);
+  border-radius: 12px;
+  min-block-size: 52px;
+  padding: 0.72rem 2.3rem 0.72rem 0.95rem;
+  box-shadow: 0 1px 2px var(--ink-shadow);
+}
+
+.emotion-card::before {
+  content: "";
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 999px;
+  background-color: var(--card-accent);
+  flex-shrink: 0;
+}
+
+.card-peach,
+.card-coral,
+.card-sky,
+.card-mint,
+.card-honey,
+.card-lavender {
+  border-left-color: var(--ink-border);
+}
+
+:root[data-theme="dark"] .emotion-card {
+  border-left-color: #4f483f;
+}
+
+.emotion-card:hover {
+  border-color: var(--card-accent);
+  border-left-color: var(--card-accent);
+  box-shadow: 0 4px 12px var(--ink-shadow);
+}
+
+.emotion-card[aria-pressed="true"] {
+  background-color: color-mix(in oklab, var(--card-accent) 12%, var(--surface-card));
+  border-color: var(--card-accent);
+  border-left-color: var(--card-accent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--card-accent) 22%, transparent);
+}
+
+/* 4. Mensaje del puente sin borde grueso repetitivo (prosa más natural) */
+.bridge-message,
+:root[data-theme="dark"] .bridge-message {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0.2rem 0;
+  font-size: 0.98rem;
+  color: var(--text-soft);
+}
+
+.bridge-message strong,
+:root[data-theme="dark"] .bridge-message strong {
+  color: var(--text-main);
+}
+
+/* 5. Portada más equilibrada y compacta en escritorio (evita el hueco vacío a la derecha) */
+.hero {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.15rem;
+}
+
+@media (min-width: 820px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "topbar topbar"
+      "title switcher"
+      "subtitle surprise"
+      "shortcuts shortcuts";
+    align-items: center;
+    column-gap: 2rem;
+    row-gap: 0.45rem;
+  }
+
+  .hero-top-bar {
+    grid-area: topbar;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-title {
+    grid-area: title;
+    font-size: clamp(2.1rem, 1.6rem + 2vw, 3.1rem);
+  }
+
+  .hero-subtitle {
+    grid-area: subtitle;
+    margin: 0;
+  }
+
+  .media-type-switcher {
+    grid-area: switcher;
+    margin: 0;
+    justify-self: end;
+  }
+
+  .hero-surprise-wrap {
+    grid-area: surprise;
+    margin: 0;
+    align-items: flex-end;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .hero-shortcuts {
+    grid-area: shortcuts;
+    margin-top: 0.85rem;
+  }
+}
+
+/* 6. "El Plan del Día" más limpio y con menos ruido visual */
+.daily-plan-card {
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--ink-border);
+  border-left: 4px solid var(--mood-accent);
+  gap: 0.65rem 1.15rem;
+}
+
+/* 7. Notificación toast elevada para no pisar el pie de página */
+.toast-region {
+  bottom: max(4.25rem, calc(3.25rem + env(safe-area-inset-bottom, 0px)));
+}
+
+/* 8. Móvil compacto: Películas | Series | Todo en 1 sola fila y atajos sin barra fea */
+@media (max-width: 600px) {
+  .hero-top-bar {
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .brand-badge {
+    width: auto;
+    margin-right: auto;
+    font-size: 0.78rem;
+    padding: 0.28rem 0.62rem;
+  }
+
+  .filters-nav-pill,
+  .botiquin-nav-pill,
+  .theme-toggle-pill {
+    min-block-size: 40px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .media-type-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    gap: 0.2rem;
+    padding: 0.22rem;
+    margin-top: 0.9rem;
+  }
+
+  .media-type-label {
+    width: 100%;
+    justify-content: center;
+    padding: 0.42rem 0.35rem;
+    font-size: 0.86rem;
+    min-block-size: 40px;
+  }
+
+  .hero-surprise-wrap {
+    margin-top: 0.75rem;
+    gap: 0.25rem;
+  }
+
+  .hero-shortcuts {
+    margin-top: 0.8rem;
+    padding-top: 0.7rem;
+  }
+
+  .hero-shortcuts-list {
+    scrollbar-width: none;
+    padding-right: 1.5rem;
+    padding-bottom: 0.15rem;
+    -webkit-mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+  }
+
+  .hero-shortcuts-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .emotion-grid {
+    grid-auto-rows: 1fr;
   }
 }
