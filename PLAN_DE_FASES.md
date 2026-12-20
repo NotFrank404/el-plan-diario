@@ -39,8 +39,8 @@
 | **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
 | **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
 | **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época + «El Plan del Día» destacado** 💎 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*, y destaca «El Plan del Día» con póster grande clicable. |
-| **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
-| **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
+| **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
+| **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
 | **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
 | **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
 | **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
@@ -292,12 +292,12 @@
 
 ---
 
-### ⬜ Fase 31 (Día 10): «Entrada de cine» optimizada para Stories, Reels y WhatsApp — PENDIENTE
-- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
-- **Alcance:**
-  1. Ampliar la herramienta **«🎟️ Guardar entrada»** para ofrecer dos formatos listos para compartir: **Vertical (`1080×1920`)** para Stories/Reels/TikTok y **Cuadrado (`1080×1080`)** para WhatsApp, X o feed.
-  2. Añadir en el pie de la entrada generada en `<canvas>` la marca limpia de *El Plan Diario* con el enlace corto legible (y un QR discreto opcional o código de sesión) para que quien vea la entrada sepa dónde entrar.
-- **Verificación:** Generar y revisar visualmente ambas entradas (Día y Noche) en local con `browser`, y subir a GitHub.
+### ✅ Fase 31 (Día 10): «Entrada de cine» optimizada para Stories, Reels y WhatsApp — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
+- **Qué hace:**
+  1. Convierte **«🎟️ Guardar entrada»** en un panel desplegable nativo (`popover="auto"` con `commandfor`/`command` y anclaje CSS progresivo) para elegir entre **Vertical (`1080×1920`, 9:16)** para Stories/Reels/TikTok y **Cuadrado (`1080×1080`, 1:1)** para WhatsApp, X o feed, además de la casilla opcional **«Incluir QR discreto en el pie»**.
+  2. Añade en el pie de ambas entradas en `<canvas>` la marca editorial limpia de *El Plan Diario*, el enlace corto legible (`el-plan-diario.netlify.app`), el número de sesión y un código **QR real 100 % escaneable** generado en JavaScript puro (o código de barras minimalista si se desactiva el QR), respetando Modo Día y Modo Cine Nocturno 35mm.
+  3. Corrige la carga del póster (`CONFIG_TMDB.urlBasePoster`) y el recorte limpio con puntos suspensivos (`…`), verificado visualmente en los 4 PNG (Vertical/Cuadrado × Día/Noche) y en móvil (`390×844`).
 
 ---
 

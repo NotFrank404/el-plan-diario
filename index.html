@@ -946,8 +946,14 @@
         <button type="button" id="dialog-share-btn" class="btn-secondary btn-small">
           Compartir plan
         </button>
-        <!-- Botón para generar y descargar/compartir la imagen vertical «Entrada de cine» (Fase 20) -->
-        <button type="button" id="dialog-ticket-btn" class="btn-secondary btn-small">
+        <!-- Botón para abrir el selector de formato de «Entrada de cine» (Fases 20 y 31) -->
+        <button
+          type="button"
+          id="dialog-ticket-btn"
+          class="btn-secondary btn-small"
+          commandfor="ticket-format-popover"
+          command="toggle-popover"
+        >
           🎟️ Guardar entrada
         </button>
         <button type="button" id="dialog-similar-btn" class="btn-primary btn-small">
@@ -962,6 +968,39 @@
           </button>
         </form>
       </footer>
+
+      <!-- Panel desplegable nativo (popover="auto") para elegir formato Vertical o Cuadrado (Fase 31) -->
+      <div id="ticket-format-popover" popover="auto" class="ticket-format-popover">
+        <p class="ticket-format-popover-title">Elige el formato de tu entrada</p>
+        <div class="ticket-format-options">
+          <button
+            type="button"
+            class="ticket-format-option"
+            data-ticket-format="vertical"
+          >
+            <span class="ticket-format-badge" aria-hidden="true">9:16</span>
+            <span class="ticket-format-copy">
+              <strong>Vertical · Stories y Reels</strong>
+              <small>1080×1920 px · Instagram, TikTok, Estados</small>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="ticket-format-option"
+            data-ticket-format="cuadrado"
+          >
+            <span class="ticket-format-badge" aria-hidden="true">1:1</span>
+            <span class="ticket-format-copy">
+              <strong>Cuadrado · WhatsApp y Feed</strong>
+              <small>1080×1080 px · WhatsApp, X, publicaciones</small>
+            </span>
+          </button>
+        </div>
+        <label class="ticket-qr-toggle" for="ticket-include-qr">
+          <input type="checkbox" id="ticket-include-qr" checked />
+          <span>Incluir QR discreto en el pie</span>
+        </label>
+      </div>
     </div>
   </dialog>
 

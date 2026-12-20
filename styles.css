@@ -5854,3 +5854,160 @@ input[type="checkbox"][switch].filter-switch-input:focus-visible {
     box-shadow: none;
   }
 }
+
+/* ==========================================================================
+   FASE 31: SELECTOR DE FORMATO PARA «ENTRADA DE CINE» (VERTICAL / CUADRADO)
+   ==========================================================================
+   Aquí puedes personalizar el panel desplegable que aparece al pulsar
+   «🎟️ Guardar entrada» para elegir entre Vertical (9:16) o Cuadrado (1:1).
+   ========================================================================== */
+
+@supports not selector(:popover-open) {
+  .ticket-format-popover[popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.ticket-format-popover {
+  inline-size: min(320px, calc(100vw - 2rem));
+  padding: 0.9rem;
+  border-radius: 16px;
+  border: 1.5px solid light-dark(#cfc2ae, #413930);
+  background: light-dark(#fbf7ef, #211d19);
+  color: var(--text-main);
+  box-shadow: light-dark(
+    0 18px 40px -12px rgba(27, 25, 23, 0.28),
+    0 20px 44px -10px rgba(0, 0, 0, 0.65)
+  );
+  font-family: var(--font-main);
+}
+
+.ticket-format-popover:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* Posicionamiento anclado al botón con salto automático si roza los bordes */
+@supports (position-area: block-start) {
+  .ticket-format-popover {
+    inset: auto;
+    margin: 0;
+    margin-block: 0.5rem;
+    position-area: block-start span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+.ticket-format-popover-title {
+  margin: 0;
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.ticket-format-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ticket-format-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-block-size: 54px;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1.5px solid light-dark(#ddd2c0, #3b342d);
+  background: light-dark(#ffffff, #2a241f);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.ticket-format-option:hover {
+  border-color: var(--mood-accent);
+  background: light-dark(#fdfaf4, #332c25);
+  transform: translateY(-1px);
+}
+
+.ticket-format-option:focus-visible {
+  outline: 3px solid var(--mood-accent);
+  outline-offset: 2px;
+}
+
+.ticket-format-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 8px;
+  background: light-dark(#f2e9db, #3a3128);
+  color: var(--mood-accent);
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ticket-format-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-inline-size: 0;
+}
+
+.ticket-format-copy strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.ticket-format-copy small {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+  line-height: 1.25;
+}
+
+.ticket-qr-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed light-dark(#d8ccb9, #3e372f);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+  min-block-size: 36px;
+}
+
+.ticket-qr-toggle input[type="checkbox"] {
+  accent-color: var(--mood-accent);
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  margin: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-format-option:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ticket-format-popover,
+  .ticket-format-option {
+    border: 2px solid CanvasText;
+  }
+}

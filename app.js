@@ -753,6 +753,9 @@ const botonYaVistaDialog = document.getElementById("dialog-watched-btn");
 const botonFavoritoDialog = document.getElementById("dialog-favorite-btn");
 const botonCompartirDialog = document.getElementById("dialog-share-btn");
 const botonEntradaDialog = document.getElementById("dialog-ticket-btn");
+const panelFormatoEntrada = document.getElementById("ticket-format-popover");
+const botonesFormatoEntrada = document.querySelectorAll(".ticket-format-option");
+const checkboxQrEntrada = document.getElementById("ticket-include-qr");
 
 /* Referencias de la Fase 5: Filtros rápidos, Mi Botiquín y Notificaciones Toast */
 const botonNavFiltros = document.getElementById("hero-filters-btn");
@@ -5394,9 +5397,28 @@ async function aplicarEnlaceDirectoInicial() {
 }
 
 /**
+ * Cierra el panel selector de formato de entrada si está abierto.
+ */
+function cerrarPanelFormatoEntrada(devolverFoco = false) {
+  if (!panelFormatoEntrada) return;
+  try {
+    if (panelFormatoEntrada.matches(":popover-open")) {
+      panelFormatoEntrada.hidePopover?.();
+      panelFormatoEntrada.classList.remove(":popover-open");
+    }
+  } catch {
+    panelFormatoEntrada.classList.remove(":popover-open");
+  }
+  if (devolverFoco && botonEntradaDialog) {
+    botonEntradaDialog.focus();
+  }
+}
+
+/**
  * Restablece el botón «🎟️ Guardar entrada» a su estado original.
  */
 function restablecerBotonEntrada() {
+  cerrarPanelFormatoEntrada(false);
   if (!botonEntradaDialog) return;
   clearTimeout(temporizadorEntrada);
   temporizadorEntrada = null;
@@ -5447,35 +5469,51 @@ function cargarImagenCorsParaCanvas(url) {
 }
 
 /**
- * Divide un texto largo en varias líneas para que encaje limpio dentro del ancho máximo.
+ * Divide un texto largo en varias líneas para que encaje limpio dentro del ancho máximo,
+ * añadiendo puntos suspensivos (…) cuando el texto supera el límite de líneas.
  */
 function dividirTextoEnLineas(ctx, texto, maxAncho, maxLineas = 3) {
-  const palabras = String(texto || "").trim().split(/\s+/);
+  const palabras = String(texto || "").trim().split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return [];
   const lineas = [];
   let lineaActual = "";
+  let huboRecorte = false;
 
-  for (const palabra of palabras) {
+  for (let i = 0; i < palabras.length; i += 1) {
+    const palabra = palabras[i];
     const prueba = lineaActual ? `${lineaActual} ${palabra}` : palabra;
     if (ctx.measureText(prueba).width <= maxAncho) {
       lineaActual = prueba;
     } else {
-      if (lineaActual) lineas.push(lineaActual);
+      if (lineaActual) {
+        lineas.push(lineaActual);
+      } else {
+        lineas.push(palabra);
+        lineaActual = "";
+        if (lineas.length === maxLineas) {
+          huboRecorte = i < palabras.length - 1;
+          break;
+        }
+        continue;
+      }
+      if (lineas.length === maxLineas) {
+        huboRecorte = true;
+        lineaActual = "";
+        break;
+      }
       lineaActual = palabra;
-      if (lineas.length === maxLineas - 1) break;
     }
   }
   if (lineaActual && lineas.length < maxLineas) {
     lineas.push(lineaActual);
   }
-  if (lineas.length === maxLineas) {
-    const ultima = lineas[maxLineas - 1];
-    if (ctx.measureText(ultima).width > maxAncho) {
-      let recortada = ultima;
-      while (recortada.length > 3 && ctx.measureText(`${recortada}…`).width > maxAncho) {
-        recortada = recortada.slice(0, -1);
-      }
-      lineas[maxLineas - 1] = `${recortada}…`;
+  if (lineas.length > 0 && (huboRecorte || ctx.measureText(lineas[lineas.length - 1]).width > maxAncho)) {
+    const idxUltima = lineas.length - 1;
+    let recortada = lineas[idxUltima].replace(/[.,;:¡¿(\-—\s]+$/, "");
+    while (recortada.length > 3 && ctx.measureText(`${recortada}…`).width > maxAncho) {
+      recortada = recortada.slice(0, -1).replace(/[.,;:¡¿(\-—\s]+$/, "");
     }
+    lineas[idxUltima] = `${recortada}…`;
   }
   return lineas;
 }
@@ -5529,14 +5567,14 @@ function dibujarTiras35mm(ctx, ancho, alto, anchoTira, paleta) {
     ctx.fill();
   }
 
-  // Pequeñas marcas de fotograma (35A, 36A, 37A...) en los huecos
-  const marcas = ["35A", "36A", "37A", "38A"];
+  // Pequeñas marcas de fotograma (35A, 36A, 37A...) repartidas a lo largo de la tira
+  const marcas = ["35A", "36A", "37A", "38A", "39A", "40A"];
   ctx.fillStyle = paleta.tiraMarca;
   ctx.font = '700 13px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textAlign = "center";
   marcas.forEach((marca, i) => {
-    const yMarca = 245 + i * 320;
-    if (yMarca < alto - 60) {
+    const yMarca = 245 + i * 310;
+    if (yMarca < alto - 70) {
       ctx.save();
       ctx.translate(anchoTira / 2, yMarca);
       ctx.rotate(-Math.PI / 2);
@@ -5610,11 +5648,343 @@ function dibujarCodigoBarras(ctx, xInicio, yInicio, anchoTotal, alto, semilla, c
 }
 
 /**
- * Genera un <canvas> vertical compacto (1080x1440, proporción 3:4) con estética
- * de entrada vintage de festival indie + tiras finas de 35mm, respetando
- * Modo Día (papel crema) o Modo Cine Nocturno 35mm (carbón y ámbar).
+ * Genera una matriz booleana de código QR estándar (ISO/IEC 18004, modo Byte,
+ * corrección de errores Nivel L, versiones 1 a 4 — hasta 78 bytes UTF-8) sin
+ * librerías externas, para que el QR de la entrada sea 100 % escaneable.
  */
-async function dibujarEntradaDeCineEnCanvas(pelicula) {
+function generarMatrizQR(texto) {
+  const bytes = Array.from(new TextEncoder().encode(String(texto || "")));
+  const versiones = [
+    { version: 1, tam: 21, datos: 19, ec: 7, alineacion: [] },
+    { version: 2, tam: 25, datos: 34, ec: 10, alineacion: [6, 18] },
+    { version: 3, tam: 29, datos: 55, ec: 15, alineacion: [6, 22] },
+    { version: 4, tam: 33, datos: 80, ec: 20, alineacion: [6, 26] }
+  ];
+
+  // Capacidad útil en modo Byte: datos - 2 bytes (4 bits modo + 8 bits longitud + 4 bits terminador)
+  const spec = versiones.find((v) => bytes.length <= v.datos - 2);
+  if (!spec) return null;
+
+  // 1. Codificar flujo de bits (Modo Byte 0100 + longitud 8 bits + bytes + terminador + padding)
+  const bits = [];
+  const anadirBits = (valor, largo) => {
+    for (let i = largo - 1; i >= 0; i -= 1) {
+      bits.push((valor >> i) & 1);
+    }
+  };
+
+  anadirBits(0b0100, 4);
+  anadirBits(bytes.length, 8);
+  bytes.forEach((b) => anadirBits(b, 8));
+
+  const maxBitsDatos = spec.datos * 8;
+  anadirBits(0, Math.min(4, maxBitsDatos - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+
+  const codewordsDatos = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let val = 0;
+    for (let j = 0; j < 8; j += 1) val = (val << 1) | bits[i + j];
+    codewordsDatos.push(val);
+  }
+  const relleno = [0xec, 0x11];
+  let idxRelleno = 0;
+  while (codewordsDatos.length < spec.datos) {
+    codewordsDatos.push(relleno[idxRelleno % 2]);
+    idxRelleno += 1;
+  }
+
+  // 2. Calcular bytes de corrección de errores Reed-Solomon en GF(256) (polinomio 0x11D)
+  const gfMul = (a, b) => {
+    let r = 0;
+    let x = a;
+    let y = b;
+    while (y > 0) {
+      if (y & 1) r ^= x;
+      x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+      y >>= 1;
+    }
+    return r;
+  };
+
+  let gen = [1];
+  let factor = 1;
+  for (let i = 0; i < spec.ec; i += 1) {
+    const siguiente = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j += 1) {
+      siguiente[j] ^= gen[j];
+      siguiente[j + 1] ^= gfMul(gen[j], factor);
+    }
+    gen = siguiente;
+    factor = gfMul(factor, 2);
+  }
+
+  const resto = new Array(spec.ec).fill(0);
+  codewordsDatos.forEach((cw) => {
+    const coef = cw ^ resto.shift();
+    resto.push(0);
+    for (let i = 0; i < spec.ec; i += 1) {
+      resto[i] ^= gfMul(gen[i + 1], coef);
+    }
+  });
+
+  const flujoFinal = [...codewordsDatos, ...resto];
+
+  // 3. Construir matriz con patrones fijos (buscadores, temporización, alineación y módulo oscuro)
+  const n = spec.tam;
+  const matriz = Array.from({ length: n }, () => new Array(n).fill(false));
+  const reservado = Array.from({ length: n }, () => new Array(n).fill(false));
+
+  const fijarModulo = (r, c, oscuro) => {
+    if (r < 0 || r >= n || c < 0 || c >= n) return;
+    matriz[r][c] = Boolean(oscuro);
+    reservado[r][c] = true;
+  };
+
+  const dibujarBuscador = (r0, c0) => {
+    for (let r = -1; r <= 7; r += 1) {
+      for (let c = -1; c <= 7; c += 1) {
+        const dentro = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+        const borde = r === 0 || r === 6 || c === 0 || c === 6;
+        const centro = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        fijarModulo(r0 + r, c0 + c, dentro && (borde || centro));
+      }
+    }
+  };
+
+  dibujarBuscador(0, 0);
+  dibujarBuscador(0, n - 7);
+  dibujarBuscador(n - 7, 0);
+
+  for (let i = 8; i < n - 8; i += 1) {
+    fijarModulo(6, i, i % 2 === 0);
+    fijarModulo(i, 6, i % 2 === 0);
+  }
+
+  if (spec.alineacion.length === 2) {
+    const pos = spec.alineacion[1];
+    for (let r = -2; r <= 2; r += 1) {
+      for (let c = -2; c <= 2; c += 1) {
+        const oscuro = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+        fijarModulo(pos + r, pos + c, oscuro);
+      }
+    }
+  }
+
+  // Reservar áreas de información de formato y módulo oscuro obligatorio
+  for (let i = 0; i <= 8; i += 1) {
+    if (i !== 6) {
+      reservado[8][i] = true;
+      reservado[i][8] = true;
+    }
+  }
+  for (let i = n - 8; i < n; i += 1) {
+    reservado[8][i] = true;
+    reservado[i][8] = true;
+  }
+  fijarModulo(4 * spec.version + 9, 8, true);
+
+  // 4. Colocar los bits de datos + EC en zig-zag con máscara 0 ((r + c) % 2 === 0)
+  let indiceBit = 0;
+  const totalBits = flujoFinal.length * 8;
+  let subiendo = true;
+
+  for (let col = n - 1; col >= 1; col -= 2) {
+    if (col === 6) col = 5;
+    for (let paso = 0; paso < n; paso += 1) {
+      const fila = subiendo ? n - 1 - paso : paso;
+      for (let dx = 0; dx < 2; dx += 1) {
+        const c = col - dx;
+        if (!reservado[fila][c]) {
+          let bit = 0;
+          if (indiceBit < totalBits) {
+            bit = (flujoFinal[indiceBit >> 3] >> (7 - (indiceBit & 7))) & 1;
+            indiceBit += 1;
+          }
+          const mascara = (fila + c) % 2 === 0 ? 1 : 0;
+          matriz[fila][c] = (bit ^ mascara) === 1;
+        }
+      }
+    }
+    subiendo = !subiendo;
+  }
+
+  // 5. Escribir información de formato para Nivel L (01) + Máscara 0 (000) -> 0x77C4
+  const formatoBits = 0x77c4;
+  for (let i = 0; i < 15; i += 1) {
+    const bit = ((formatoBits >> i) & 1) === 1;
+    // Copia horizontal/vertical superior izquierda
+    if (i < 6) matriz[i][8] = bit;
+    else if (i < 8) matriz[i + 1][8] = bit;
+    else matriz[n - 15 + i][8] = bit;
+
+    // Copia horizontal derecha y superior
+    if (i < 8) matriz[8][n - 1 - i] = bit;
+    else if (i < 9) matriz[8][15 - i] = bit;
+    else matriz[8][14 - i] = bit;
+  }
+
+  return matriz;
+}
+
+/**
+ * Devuelve la URL más corta y útil posible para el QR (enlace directo al plan
+ * si cabe en QR versión <= 4; si no, enlace directo a la ficha o portada).
+ */
+function obtenerUrlCortaParaQR(pelicula) {
+  const urlCompleta = construirEnlaceDirectoPlan(pelicula, false);
+  if (new TextEncoder().encode(urlCompleta).length <= 78) {
+    return urlCompleta;
+  }
+  const item = pelicula ? normalizarItemTMDB(pelicula) : null;
+  if (item && item.id) {
+    const tipo = item.media_type === "tv" ? "tv" : "movie";
+    const urlFicha = `${URL_PUBLICA_PLAN_DIARIO}/?tipo=${tipo}&peli=${item.id}`;
+    if (new TextEncoder().encode(urlFicha).length <= 78) {
+      return urlFicha;
+    }
+  }
+  return URL_PUBLICA_PLAN_DIARIO;
+}
+
+/**
+ * Dibuja un código QR nítido con margen de seguridad (quiet zone) y marco sutil.
+ */
+function dibujarQREnCanvas(ctx, texto, x, y, tamano, paleta) {
+  const matriz = generarMatrizQR(texto) || generarMatrizQR(URL_PUBLICA_PLAN_DIARIO);
+  if (!matriz) return;
+
+  // Fondo claro de alto contraste dentro de una tarjetita discreta para escaneo fiable
+  trazarRectRedondeado(ctx, x, y, tamano, tamano, 12);
+  ctx.fillStyle = "#fdfaf3";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = paleta.borde;
+  ctx.stroke();
+
+  const margen = Math.max(8, Math.round(tamano * 0.085));
+  const areaUtil = tamano - margen * 2;
+  const n = matriz.length;
+  const tamModulo = areaUtil / n;
+
+  ctx.fillStyle = "#1b1917";
+  for (let r = 0; r < n; r += 1) {
+    for (let c = 0; c < n; c += 1) {
+      if (matriz[r][c]) {
+        const px = x + margen + c * tamModulo;
+        const py = y + margen + r * tamModulo;
+        ctx.fillRect(px, py, Math.ceil(tamModulo), Math.ceil(tamModulo));
+      }
+    }
+  }
+}
+
+/**
+ * Dibuja el póster de la película/serie en el canvas (o un cartel tipográfico indie si falla CORS).
+ */
+function dibujarPosterEntrada(ctx, imgPoster, normalizada, esSerie, x, y, w, h, paleta) {
+  if (imgPoster) {
+    ctx.save();
+    trazarRectRedondeado(ctx, x, y, w, h, 16);
+    ctx.clip();
+    ctx.drawImage(imgPoster, x, y, w, h);
+    ctx.restore();
+
+    trazarRectRedondeado(ctx, x, y, w, h, 16);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = paleta.borde;
+    ctx.stroke();
+    return;
+  }
+
+  trazarRectRedondeado(ctx, x, y, w, h, 16);
+  ctx.fillStyle = paleta.papelSecundario;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = paleta.borde;
+  ctx.stroke();
+
+  trazarRectRedondeado(ctx, x + 16, y + 16, w - 32, h - 32, 10);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = paleta.acento;
+  ctx.stroke();
+
+  ctx.fillStyle = paleta.acento;
+  ctx.font = '700 18px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.textAlign = "center";
+  ctx.fillText(esSerie ? "SESIÓN DE SERIE" : "SESIÓN DE CINE", x + w / 2, y + h * 0.38);
+
+  ctx.fillStyle = paleta.tinta;
+  ctx.font = '700 32px "Fraunces", Georgia, serif';
+  const lineasCartel = dividirTextoEnLineas(ctx, normalizada.title, w - 56, 4);
+  lineasCartel.forEach((linea, i) => {
+    ctx.fillText(linea, x + w / 2, y + h * 0.49 + i * 40);
+  });
+}
+
+/**
+ * Dibuja el bloque de pie de marca limpia de El Plan Diario:
+ * marca editorial + enlace corto legible + código de sesión + QR discreto (o código de barras).
+ */
+function dibujarPieMarcaEntrada(ctx, { xContenido, wContenido, yInicio, altoPie, numeroEntrada, urlQR, incluirQR, paleta, peliculaId }) {
+  // Separador superior sutil
+  ctx.strokeStyle = paleta.borde;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(xContenido, yInicio);
+  ctx.lineTo(xContenido + wContenido, yInicio);
+  ctx.stroke();
+
+  const tamQR = Math.min(126, altoPie - 22);
+  const yContenido = yInicio + Math.round((altoPie - tamQR) / 2) + 4;
+
+  // Bloque izquierdo: Marca limpia + URL corta legible + código de sesión
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = paleta.tinta;
+  ctx.font = '700 30px "Fraunces", Georgia, serif';
+  ctx.fillText("El Plan Diario", xContenido, yContenido + 36);
+
+  ctx.fillStyle = paleta.acento;
+  ctx.font = '700 22px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillText("el-plan-diario.netlify.app", xContenido, yContenido + 74);
+
+  ctx.fillStyle = paleta.tintaSuave;
+  ctx.font = '500 19px "DM Sans", system-ui, sans-serif';
+  const textoPie = incluirQR
+    ? `Escanea el QR para abrir este plan · SESIÓN #${numeroEntrada}`
+    : `Tu cine según cómo te sientes hoy · SESIÓN #${numeroEntrada}`;
+  ctx.fillText(textoPie, xContenido, yContenido + 108);
+
+  // Bloque derecho: QR discreto escaneable o código de barras minimalista
+  if (incluirQR) {
+    const xQR = xContenido + wContenido - tamQR;
+    dibujarQREnCanvas(ctx, urlQR, xQR, yContenido, tamQR, paleta);
+  } else {
+    const barcodeW = 240;
+    const barcodeH = 54;
+    const barcodeX = xContenido + wContenido - barcodeW;
+    const barcodeY = yContenido + 24;
+    dibujarCodigoBarras(ctx, barcodeX, barcodeY, barcodeW, barcodeH, peliculaId, paleta.tinta);
+
+    ctx.fillStyle = paleta.tintaSuave;
+    ctx.font = '600 16px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.textAlign = "right";
+    ctx.fillText(`CÓDIGO #${numeroEntrada}`, xContenido + wContenido, barcodeY + barcodeH + 24);
+  }
+}
+
+/**
+ * Genera un <canvas> de «Entrada de cine» en formato:
+ * - "vertical" (1080×1920, proporción 9:16 para Stories, Reels y TikTok)
+ * - "cuadrado" (1080×1080, proporción 1:1 para WhatsApp, X y feed)
+ * respetando Modo Día (papel crema) o Modo Cine Nocturno 35mm (carbón y ámbar).
+ */
+async function dibujarEntradaDeCineEnCanvas(pelicula, opciones = {}) {
+  const formato = opciones.formato === "cuadrado" ? "cuadrado" : "vertical";
+  const incluirQR = opciones.incluirQR !== false;
+  const esCuadrado = formato === "cuadrado";
+
   const normalizada = normalizarItemTMDB(pelicula);
   const esSerie = normalizada.media_type === "tv";
   const esNocturno =
@@ -5653,11 +6023,11 @@ async function dibujarEntradaDeCineEnCanvas(pelicula) {
       };
 
   const ancho = 1080;
-  const alto = 1440;
-  const anchoTira = 56;
+  const alto = esCuadrado ? 1080 : 1920;
+  const anchoTira = esCuadrado ? 48 : 56;
   const xPapel = anchoTira;
   const wPapel = ancho - anchoTira * 2;
-  const padX = 54;
+  const padX = esCuadrado ? 46 : 54;
   const xContenido = xPapel + padX;
   const wContenido = wPapel - padX * 2;
 
@@ -5673,278 +6043,432 @@ async function dibujarEntradaDeCineEnCanvas(pelicula) {
   // 2. Tiras finas de película 35mm a izquierda y derecha
   dibujarTiras35mm(ctx, ancho, alto, anchoTira, paleta);
 
-  // Marco editorial sutil interior
+  // Marco editorial sutil interior (con margen seguro superior/inferior para Stories en vertical)
+  const margenMarcoY = esCuadrado ? 22 : 52;
+  const margenMarcoX = esCuadrado ? 20 : 24;
   ctx.strokeStyle = paleta.borde;
   ctx.lineWidth = 2;
-  ctx.strokeRect(xPapel + 24, 28, wPapel - 48, alto - 56);
+  ctx.strokeRect(xPapel + margenMarcoX, margenMarcoY, wPapel - margenMarcoX * 2, alto - margenMarcoY * 2);
 
-  // 3. Cabecera de taquilla (izquierda título, derecha número de entrada)
+  // Datos compartidos del título y sesión
   const numeroEntrada = String((Math.abs(Number(normalizada.id) || 42) % 900) + 100);
-  ctx.fillStyle = paleta.acento;
-  ctx.font = '700 24px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.textAlign = "left";
-  ctx.fillText("EL PLAN DIARIO · ENTRADA DE CINE", xContenido, 84);
-
-  ctx.fillStyle = paleta.tintaSuave;
-  ctx.textAlign = "right";
-  ctx.fillText(`N.º ${numeroEntrada}`, xContenido + wContenido, 84);
-
-  ctx.strokeStyle = paleta.borde;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(xContenido, 108);
-  ctx.lineTo(xContenido + wContenido, 108);
-  ctx.stroke();
-
-  // 4. Bloque principal compacto en 2 columnas: Póster (izq) + Título y sinopsis corta (der)
-  const posterW = 310;
-  const posterH = 460;
-  const posterX = xContenido;
-  const posterY = 148;
-
-  const urlPoster = normalizada.poster_path
-    ? `${CONFIG_TMDB.baseImagenes}w500${normalizada.poster_path}`
-    : "";
-  const imgPoster = await cargarImagenCorsParaCanvas(urlPoster);
-
-  if (imgPoster) {
-    ctx.save();
-    trazarRectRedondeado(ctx, posterX, posterY, posterW, posterH, 16);
-    ctx.clip();
-    ctx.drawImage(imgPoster, posterX, posterY, posterW, posterH);
-    ctx.restore();
-
-    // Doble marco editorial alrededor del póster
-    trazarRectRedondeado(ctx, posterX, posterY, posterW, posterH, 16);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = paleta.borde;
-    ctx.stroke();
-  } else {
-    // Respaldo limpio estilo cartel indie si CORS bloquea la imagen o no hay póster
-    trazarRectRedondeado(ctx, posterX, posterY, posterW, posterH, 16);
-    ctx.fillStyle = paleta.papelSecundario;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = paleta.borde;
-    ctx.stroke();
-
-    trazarRectRedondeado(ctx, posterX + 16, posterY + 16, posterW - 32, posterH - 32, 10);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = paleta.acento;
-    ctx.stroke();
-
-    ctx.fillStyle = paleta.acento;
-    ctx.font = '700 20px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.textAlign = "center";
-    ctx.fillText(esSerie ? "SESIÓN DE SERIE" : "SESIÓN DE CINE", posterX + posterW / 2, posterY + 175);
-
-    ctx.fillStyle = paleta.tinta;
-    ctx.font = '700 34px "Fraunces", Georgia, serif';
-    const lineasCartel = dividirTextoEnLineas(ctx, normalizada.title, posterW - 60, 4);
-    lineasCartel.forEach((linea, i) => {
-      ctx.fillText(linea, posterX + posterW / 2, posterY + 230 + i * 42);
-    });
-  }
-
-  // Sello circular vintage en la esquina inferior derecha del póster
-  dibujarSelloVintage(ctx, posterX + posterW - 14, posterY + posterH - 18, 56, paleta);
-
-  // Columna derecha: Etiqueta de sesión + Título grande + frase breve
-  const colDerX = posterX + posterW + 46;
-  const colDerW = xContenido + wContenido - colDerX;
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = paleta.acento;
-  ctx.font = '700 22px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.fillText(esSerie ? "FESTIVAL EN CASA · SERIE" : "FESTIVAL EN CASA · 35MM", colDerX, posterY + 34);
-
-  ctx.fillStyle = paleta.tinta;
-  ctx.font = '700 54px "Fraunces", Georgia, serif';
-  const lineasTitulo = dividirTextoEnLineas(ctx, normalizada.title, colDerW, 4);
-  lineasTitulo.forEach((linea, idx) => {
-    ctx.fillText(linea, colDerX, posterY + 104 + idx * 64);
-  });
-
-  // Línea decorativa bajo el título
-  const yPostTitulo = posterY + 104 + lineasTitulo.length * 64 + 8;
-  ctx.strokeStyle = paleta.acento;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(colDerX, yPostTitulo);
-  ctx.lineTo(colDerX + 86, yPostTitulo);
-  ctx.stroke();
-
-  // Breve resumen o eslogan acogedor en la columna derecha para aprovechar el espacio
-  const textoResumen =
-    normalizada.overview && normalizada.overview.trim().length > 0
-      ? normalizada.overview.trim()
-      : "Tu recomendación de cine elegida a medida según cómo te sientes hoy.";
-  ctx.fillStyle = paleta.tintaSuave;
-  ctx.font = '400 24px "DM Sans", system-ui, sans-serif';
-  const lineasResumen = dividirTextoEnLineas(ctx, textoResumen, colDerW, 4);
-  lineasResumen.forEach((linea, i) => {
-    ctx.fillText(linea, colDerX, yPostTitulo + 46 + i * 34);
-  });
-
-  // 5. Tabla de taquilla en 3 columnas (FORMATO | AÑO | NOTA)
-  const yTabla = 670;
-  const hTabla = 122;
-  const colW = wContenido / 3;
   const anio = normalizada.release_date ? normalizada.release_date.slice(0, 4) : "Sin año";
   const nota =
     typeof normalizada.vote_average === "number" && normalizada.vote_average > 0
       ? `★ ${normalizada.vote_average.toFixed(1)} / 10`
       : "★ Recomendada";
   const etiquetaTipo = esSerie ? "SERIE" : "PELÍCULA";
+  const textoResumen =
+    normalizada.overview && normalizada.overview.trim().length > 0
+      ? normalizada.overview.trim()
+      : "Tu recomendación de cine elegida a medida según cómo te sientes hoy.";
+  const plataformas = obtenerNombresPlataformasParaCompartir(pelicula);
+  const textoPlataformas =
+    plataformas.length > 0 ? plataformas.join(" · ") : "Consulta disponibilidad en la ficha";
+  const urlQR = obtenerUrlCortaParaQR(pelicula);
+
+  const urlPoster = normalizada.poster_path
+    ? `${CONFIG_TMDB.urlBasePoster}${normalizada.poster_path}`
+    : "";
+  const imgPoster = await cargarImagenCorsParaCanvas(urlPoster);
+
+  // 3. Cabecera de taquilla
+  const yCabecera = esCuadrado ? 68 : 114;
+  ctx.fillStyle = paleta.acento;
+  ctx.font = esCuadrado
+    ? '700 22px "IBM Plex Mono", ui-monospace, monospace'
+    : '700 24px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.textAlign = "left";
+  ctx.fillText("EL PLAN DIARIO · ENTRADA DE CINE", xContenido, yCabecera);
+
+  ctx.fillStyle = paleta.tintaSuave;
+  ctx.textAlign = "right";
+  ctx.fillText(`SESIÓN N.º ${numeroEntrada}`, xContenido + wContenido, yCabecera);
 
   ctx.strokeStyle = paleta.borde;
   ctx.lineWidth = 2;
-  ctx.strokeRect(xContenido, yTabla, wContenido, hTabla);
-
-  // Separadores verticales de la tabla
   ctx.beginPath();
-  ctx.moveTo(xContenido + colW, yTabla);
-  ctx.lineTo(xContenido + colW, yTabla + hTabla);
-  ctx.moveTo(xContenido + colW * 2, yTabla);
-  ctx.lineTo(xContenido + colW * 2, yTabla + hTabla);
+  ctx.moveTo(xContenido, yCabecera + 22);
+  ctx.lineTo(xContenido + wContenido, yCabecera + 22);
   ctx.stroke();
 
-  const columnas = [
-    { etiqueta: "FORMATO", valor: etiquetaTipo },
-    { etiqueta: "AÑO", valor: anio },
-    { etiqueta: "NOTA", valor: nota }
-  ];
+  if (esCuadrado) {
+    // ================= FORMATO CUADRADO (1080×1080 · 1:1) =================
+    const posterW = 246;
+    const posterH = 368;
+    const posterX = xContenido;
+    const posterY = 114;
 
-  ctx.textAlign = "center";
-  columnas.forEach((col, i) => {
-    const cx = xContenido + colW * i + colW / 2;
-    ctx.fillStyle = paleta.tintaSuave;
-    ctx.font = '600 20px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText(col.etiqueta, cx, yTabla + 44);
+    dibujarPosterEntrada(ctx, imgPoster, normalizada, esSerie, posterX, posterY, posterW, posterH, paleta);
+    dibujarSelloVintage(ctx, posterX + posterW - 12, posterY + posterH - 16, 44, paleta);
+
+    const colDerX = posterX + posterW + 38;
+    const colDerW = xContenido + wContenido - colDerX;
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = paleta.acento;
+    ctx.font = '700 19px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText(esSerie ? "FESTIVAL EN CASA · SERIE" : "FESTIVAL EN CASA · 35MM", colDerX, posterY + 26);
 
     ctx.fillStyle = paleta.tinta;
-    ctx.font = '700 30px "DM Sans", system-ui, sans-serif';
-    ctx.fillText(col.valor, cx, yTabla + 92);
-  });
+    ctx.font = '700 42px "Fraunces", Georgia, serif';
+    const lineasTitulo = dividirTextoEnLineas(ctx, normalizada.title, colDerW, 3);
+    lineasTitulo.forEach((linea, idx) => {
+      ctx.fillText(linea, colDerX, posterY + 76 + idx * 48);
+    });
 
-  // 6. Línea de corte perforada con muescas laterales
-  const yPerforacion = 856;
-  const radioMuesca = 26;
+    const yPostTitulo = posterY + 76 + (lineasTitulo.length - 1) * 48 + 20;
+    ctx.strokeStyle = paleta.acento;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(colDerX, yPostTitulo);
+    ctx.lineTo(colDerX + 72, yPostTitulo);
+    ctx.stroke();
 
-  ctx.save();
-  ctx.setLineDash([12, 10]);
-  ctx.strokeStyle = paleta.borde;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(xPapel + 36, yPerforacion);
-  ctx.lineTo(xPapel + wPapel - 36, yPerforacion);
-  ctx.stroke();
-  ctx.restore();
+    // Mini tabla de 3 columnas compacta bajo el título
+    const yMiniTabla = yPostTitulo + 22;
+    const hMiniTabla = 66;
+    const miniColW = colDerW / 3;
+    ctx.strokeStyle = paleta.borde;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(colDerX, yMiniTabla, colDerW, hMiniTabla);
+    ctx.beginPath();
+    ctx.moveTo(colDerX + miniColW, yMiniTabla);
+    ctx.lineTo(colDerX + miniColW, yMiniTabla + hMiniTabla);
+    ctx.moveTo(colDerX + miniColW * 2, yMiniTabla);
+    ctx.lineTo(colDerX + miniColW * 2, yMiniTabla + hMiniTabla);
+    ctx.stroke();
 
-  // Muescas semicirculares en el borde interior del papel
-  ctx.fillStyle = paleta.tiraFondo;
-  ctx.beginPath();
-  ctx.arc(xPapel, yPerforacion, radioMuesca, -Math.PI / 2, Math.PI / 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(xPapel + wPapel, yPerforacion, radioMuesca, Math.PI / 2, (Math.PI * 3) / 2);
-  ctx.fill();
+    const colsMini = [
+      { etiqueta: "FORMATO", valor: etiquetaTipo },
+      { etiqueta: "AÑO", valor: anio },
+      { etiqueta: "NOTA", valor: nota.replace(" / 10", "") }
+    ];
+    ctx.textAlign = "center";
+    colsMini.forEach((col, i) => {
+      const cx = colDerX + miniColW * i + miniColW / 2;
+      ctx.fillStyle = paleta.tintaSuave;
+      ctx.font = '600 14px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText(col.etiqueta, cx, yMiniTabla + 24);
+      ctx.fillStyle = paleta.tinta;
+      ctx.font = '700 20px "DM Sans", system-ui, sans-serif';
+      ctx.fillText(col.valor, cx, yMiniTabla + 52);
+    });
 
-  // 7. Talón inferior compacto: Puente Emocional, Dónde verla y Código de barras
-  let yTalon = yPerforacion + 66;
-  ctx.textAlign = "center";
+    // Breve sinopsis si cabe dentro de la altura del póster
+    const ySinopsis = yMiniTabla + hMiniTabla + 30;
+    const espacioSinopsis = posterY + posterH - ySinopsis;
+    if (espacioSinopsis >= 24) {
+      const maxLineasSinopsis = espacioSinopsis >= 58 ? 2 : 1;
+      ctx.textAlign = "left";
+      ctx.fillStyle = paleta.tintaSuave;
+      ctx.font = '400 20px "DM Sans", system-ui, sans-serif';
+      const lineasResumen = dividirTextoEnLineas(ctx, textoResumen, colDerW, maxLineasSinopsis);
+      lineasResumen.forEach((linea, i) => {
+        ctx.fillText(linea, colDerX, ySinopsis + i * 28);
+      });
+    }
 
-  if (estado.modoPareja && hayPlanActivo()) {
-    const recetaDoble = construirRecetaPareja(estado.pareja.p1, estado.pareja.p2);
-    ctx.fillStyle = paleta.tintaSuave;
-    ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText("PLAN PARA 2 · PUNTO MEDIO", ancho / 2, yTalon);
+    // Línea perforada con muescas laterales
+    const yPerforacion = 524;
+    const radioMuesca = 22;
+    ctx.save();
+    ctx.setLineDash([11, 9]);
+    ctx.strokeStyle = paleta.borde;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(xPapel + 32, yPerforacion);
+    ctx.lineTo(xPapel + wPapel - 32, yPerforacion);
+    ctx.stroke();
+    ctx.restore();
 
-    const textoPuente = recetaDoble.titulo;
-    ctx.font = '700 32px "DM Sans", system-ui, sans-serif';
-    const anchoTexto = ctx.measureText(textoPuente).width;
-    const pillW = Math.min(wContenido - 40, anchoTexto + 76);
-    const pillH = 68;
-    const pillX = (ancho - pillW) / 2;
-    const pillY = yTalon + 22;
-
-    trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
-    ctx.fillStyle = paleta.acento;
+    ctx.fillStyle = paleta.tiraFondo;
+    ctx.beginPath();
+    ctx.arc(xPapel, yPerforacion, radioMuesca, -Math.PI / 2, Math.PI / 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(xPapel + wPapel, yPerforacion, radioMuesca, Math.PI / 2, (Math.PI * 3) / 2);
     ctx.fill();
 
-    ctx.fillStyle = paleta.acentoTexto;
-    ctx.fillText(textoPuente, ancho / 2, pillY + 45);
-    yTalon = pillY + pillH + 58;
-  } else if (
-    estado.actual &&
-    estado.destino &&
-    EMOCIONES_ACTUALES[estado.actual] &&
-    DESTINOS_EMOCIONALES[estado.destino]
-  ) {
-    const origen = EMOCIONES_ACTUALES[estado.actual].nombre;
-    const destino = DESTINOS_EMOCIONALES[estado.destino].nombre;
+    // Talón: Puente Emocional + Dónde verla (centrado verticalmente entre la perforación y el pie)
+    const tienePuenteCuadrado =
+      (estado.modoPareja && hayPlanActivo()) ||
+      Boolean(
+        estado.actual &&
+          estado.destino &&
+          EMOCIONES_ACTUALES[estado.actual] &&
+          DESTINOS_EMOCIONALES[estado.destino]
+      );
+    let yTalon = tienePuenteCuadrado ? yPerforacion + 56 : yPerforacion + 128;
+    ctx.textAlign = "center";
+
+    if (estado.modoPareja && hayPlanActivo()) {
+      const recetaDoble = construirRecetaPareja(estado.pareja.p1, estado.pareja.p2);
+      ctx.fillStyle = paleta.tintaSuave;
+      ctx.font = '600 19px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText("PLAN PARA 2 · PUNTO MEDIO", ancho / 2, yTalon);
+
+      const textoPuente = recetaDoble.titulo;
+      ctx.font = '700 28px "DM Sans", system-ui, sans-serif';
+      const pillW = Math.min(wContenido - 40, ctx.measureText(textoPuente).width + 68);
+      const pillH = 56;
+      const pillX = (ancho - pillW) / 2;
+      const pillY = yTalon + 16;
+
+      trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
+      ctx.fillStyle = paleta.acento;
+      ctx.fill();
+      ctx.fillStyle = paleta.acentoTexto;
+      ctx.fillText(textoPuente, ancho / 2, pillY + 38);
+      yTalon = pillY + pillH + 46;
+    } else if (
+      estado.actual &&
+      estado.destino &&
+      EMOCIONES_ACTUALES[estado.actual] &&
+      DESTINOS_EMOCIONALES[estado.destino]
+    ) {
+      const origen = EMOCIONES_ACTUALES[estado.actual].nombre;
+      const destino = DESTINOS_EMOCIONALES[estado.destino].nombre;
+
+      ctx.fillStyle = paleta.tintaSuave;
+      ctx.font = '600 19px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText("PUENTE EMOCIONAL DE HOY", ancho / 2, yTalon);
+
+      const textoPuente = `${origen}  ➔  ${destino}`;
+      ctx.font = '700 30px "DM Sans", system-ui, sans-serif';
+      const pillW = Math.min(wContenido - 40, ctx.measureText(textoPuente).width + 68);
+      const pillH = 56;
+      const pillX = (ancho - pillW) / 2;
+      const pillY = yTalon + 16;
+
+      trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
+      ctx.fillStyle = paleta.acento;
+      ctx.fill();
+      ctx.fillStyle = paleta.acentoTexto;
+      ctx.fillText(textoPuente, ancho / 2, pillY + 38);
+      yTalon = pillY + pillH + 46;
+    } else {
+      yTalon += 14;
+    }
 
     ctx.fillStyle = paleta.tintaSuave;
-    ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
-    ctx.fillText("PUENTE EMOCIONAL DE HOY", ancho / 2, yTalon);
+    ctx.font = '600 19px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText("DÓNDE VERLA", ancho / 2, yTalon);
 
-    const textoPuente = `${origen}  ➔  ${destino}`;
-    ctx.font = '700 34px "DM Sans", system-ui, sans-serif';
-    const anchoTexto = ctx.measureText(textoPuente).width;
-    const pillW = Math.min(wContenido - 40, anchoTexto + 76);
-    const pillH = 68;
-    const pillX = (ancho - pillW) / 2;
-    const pillY = yTalon + 22;
+    ctx.fillStyle = paleta.tinta;
+    ctx.font = '600 26px "DM Sans", system-ui, sans-serif';
+    const lineasPlat = dividirTextoEnLineas(ctx, textoPlataformas, wContenido - 36, 2);
+    lineasPlat.forEach((linea, i) => {
+      ctx.fillText(linea, ancho / 2, yTalon + 36 + i * 34);
+    });
 
-    trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
-    ctx.fillStyle = paleta.acento;
-    ctx.fill();
-
-    ctx.fillStyle = paleta.acentoTexto;
-    ctx.fillText(textoPuente, ancho / 2, pillY + 45);
-    yTalon = pillY + pillH + 58;
+    // Pie de marca limpia + enlace + QR discreto
+    dibujarPieMarcaEntrada(ctx, {
+      xContenido,
+      wContenido,
+      yInicio: 866,
+      altoPie: 164,
+      numeroEntrada,
+      urlQR,
+      incluirQR,
+      paleta,
+      peliculaId: normalizada.id
+    });
   } else {
-    yTalon += 12;
+    // ================= FORMATO VERTICAL (1080×1920 · 9:16 STORIES/REELS) =================
+    const posterW = 420;
+    const posterH = 626;
+    const posterX = Math.round((ancho - posterW) / 2);
+    const posterY = 176;
+
+    dibujarPosterEntrada(ctx, imgPoster, normalizada, esSerie, posterX, posterY, posterW, posterH, paleta);
+    dibujarSelloVintage(ctx, posterX + posterW - 14, posterY + posterH - 18, 56, paleta);
+
+    // Bloque tipográfico centrado bajo el póster
+    ctx.textAlign = "center";
+    ctx.fillStyle = paleta.acento;
+    ctx.font = '700 22px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText(
+      esSerie ? "FESTIVAL EN CASA · SERIE" : "FESTIVAL EN CASA · 35MM",
+      ancho / 2,
+      posterY + posterH + 54
+    );
+
+    ctx.fillStyle = paleta.tinta;
+    ctx.font = '700 54px "Fraunces", Georgia, serif';
+    const lineasTitulo = dividirTextoEnLineas(ctx, normalizada.title, wContenido - 20, 2);
+    const yTituloBase = posterY + posterH + 116;
+    lineasTitulo.forEach((linea, idx) => {
+      ctx.fillText(linea, ancho / 2, yTituloBase + idx * 64);
+    });
+
+    const yPostTitulo = yTituloBase + (lineasTitulo.length - 1) * 64 + 26;
+    ctx.strokeStyle = paleta.acento;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(ancho / 2 - 48, yPostTitulo);
+    ctx.lineTo(ancho / 2 + 48, yPostTitulo);
+    ctx.stroke();
+
+    ctx.fillStyle = paleta.tintaSuave;
+    ctx.font = '400 25px "DM Sans", system-ui, sans-serif';
+    const lineasResumen = dividirTextoEnLineas(ctx, textoResumen, wContenido - 32, 3);
+    lineasResumen.forEach((linea, i) => {
+      ctx.fillText(linea, ancho / 2, yPostTitulo + 44 + i * 34);
+    });
+
+    // Tabla de taquilla en 3 columnas (FORMATO | AÑO | NOTA)
+    const yTabla = 1178;
+    const hTabla = 116;
+    const colW = wContenido / 3;
+
+    ctx.strokeStyle = paleta.borde;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(xContenido, yTabla, wContenido, hTabla);
+    ctx.beginPath();
+    ctx.moveTo(xContenido + colW, yTabla);
+    ctx.lineTo(xContenido + colW, yTabla + hTabla);
+    ctx.moveTo(xContenido + colW * 2, yTabla);
+    ctx.lineTo(xContenido + colW * 2, yTabla + hTabla);
+    ctx.stroke();
+
+    const columnas = [
+      { etiqueta: "FORMATO", valor: etiquetaTipo },
+      { etiqueta: "AÑO", valor: anio },
+      { etiqueta: "NOTA", valor: nota }
+    ];
+
+    ctx.textAlign = "center";
+    columnas.forEach((col, i) => {
+      const cx = xContenido + colW * i + colW / 2;
+      ctx.fillStyle = paleta.tintaSuave;
+      ctx.font = '600 20px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText(col.etiqueta, cx, yTabla + 42);
+
+      ctx.fillStyle = paleta.tinta;
+      ctx.font = '700 30px "DM Sans", system-ui, sans-serif';
+      ctx.fillText(col.valor, cx, yTabla + 88);
+    });
+
+    // Línea de corte perforada con muescas laterales
+    const yPerforacion = 1344;
+    const radioMuesca = 26;
+
+    ctx.save();
+    ctx.setLineDash([12, 10]);
+    ctx.strokeStyle = paleta.borde;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(xPapel + 36, yPerforacion);
+    ctx.lineTo(xPapel + wPapel - 36, yPerforacion);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = paleta.tiraFondo;
+    ctx.beginPath();
+    ctx.arc(xPapel, yPerforacion, radioMuesca, -Math.PI / 2, Math.PI / 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(xPapel + wPapel, yPerforacion, radioMuesca, Math.PI / 2, (Math.PI * 3) / 2);
+    ctx.fill();
+
+    // Talón inferior: Puente Emocional + Dónde verla
+    let yTalon = yPerforacion + 62;
+    ctx.textAlign = "center";
+
+    if (estado.modoPareja && hayPlanActivo()) {
+      const recetaDoble = construirRecetaPareja(estado.pareja.p1, estado.pareja.p2);
+      ctx.fillStyle = paleta.tintaSuave;
+      ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText("PLAN PARA 2 · PUNTO MEDIO", ancho / 2, yTalon);
+
+      const textoPuente = recetaDoble.titulo;
+      ctx.font = '700 32px "DM Sans", system-ui, sans-serif';
+      const pillW = Math.min(wContenido - 40, ctx.measureText(textoPuente).width + 76);
+      const pillH = 66;
+      const pillX = (ancho - pillW) / 2;
+      const pillY = yTalon + 20;
+
+      trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
+      ctx.fillStyle = paleta.acento;
+      ctx.fill();
+      ctx.fillStyle = paleta.acentoTexto;
+      ctx.fillText(textoPuente, ancho / 2, pillY + 44);
+      yTalon = pillY + pillH + 54;
+    } else if (
+      estado.actual &&
+      estado.destino &&
+      EMOCIONES_ACTUALES[estado.actual] &&
+      DESTINOS_EMOCIONALES[estado.destino]
+    ) {
+      const origen = EMOCIONES_ACTUALES[estado.actual].nombre;
+      const destino = DESTINOS_EMOCIONALES[estado.destino].nombre;
+
+      ctx.fillStyle = paleta.tintaSuave;
+      ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillText("PUENTE EMOCIONAL DE HOY", ancho / 2, yTalon);
+
+      const textoPuente = `${origen}  ➔  ${destino}`;
+      ctx.font = '700 34px "DM Sans", system-ui, sans-serif';
+      const pillW = Math.min(wContenido - 40, ctx.measureText(textoPuente).width + 76);
+      const pillH = 66;
+      const pillX = (ancho - pillW) / 2;
+      const pillY = yTalon + 20;
+
+      trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
+      ctx.fillStyle = paleta.acento;
+      ctx.fill();
+      ctx.fillStyle = paleta.acentoTexto;
+      ctx.fillText(textoPuente, ancho / 2, pillY + 44);
+      yTalon = pillY + pillH + 54;
+    } else {
+      yTalon += 18;
+    }
+
+    ctx.fillStyle = paleta.tintaSuave;
+    ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText("DÓNDE VERLA", ancho / 2, yTalon);
+
+    ctx.fillStyle = paleta.tinta;
+    ctx.font = '600 30px "DM Sans", system-ui, sans-serif';
+    const lineasPlat = dividirTextoEnLineas(ctx, textoPlataformas, wContenido - 40, 2);
+    lineasPlat.forEach((linea, i) => {
+      ctx.fillText(linea, ancho / 2, yTalon + 42 + i * 38);
+    });
+
+    // Pie de marca limpia + enlace + QR discreto (respetando zona segura inferior de Stories)
+    dibujarPieMarcaEntrada(ctx, {
+      xContenido,
+      wContenido,
+      yInicio: 1676,
+      altoPie: 168,
+      numeroEntrada,
+      urlQR,
+      incluirQR,
+      paleta,
+      peliculaId: normalizada.id
+    });
   }
-
-  // Plataformas disponibles
-  const plataformas = obtenerNombresPlataformasParaCompartir(pelicula);
-  ctx.fillStyle = paleta.tintaSuave;
-  ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.fillText("DÓNDE VERLA", ancho / 2, yTalon);
-
-  ctx.fillStyle = paleta.tinta;
-  ctx.font = '600 30px "DM Sans", system-ui, sans-serif';
-  const textoPlataformas =
-    plataformas.length > 0 ? plataformas.join(" · ") : "Consulta disponibilidad en la ficha";
-  const lineasPlat = dividirTextoEnLineas(ctx, textoPlataformas, wContenido - 40, 2);
-  lineasPlat.forEach((linea, i) => {
-    ctx.fillText(linea, ancho / 2, yTalon + 42 + i * 38);
-  });
-
-  // Código de barras minimalista y URL al pie
-  const barcodeW = 420;
-  const barcodeH = 56;
-  const barcodeX = (ancho - barcodeW) / 2;
-  const barcodeY = alto - 156;
-  dibujarCodigoBarras(ctx, barcodeX, barcodeY, barcodeW, barcodeH, normalizada.id, paleta.tinta);
-
-  ctx.fillStyle = paleta.tintaSuave;
-  ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.textAlign = "center";
-  ctx.fillText("el-plan-diario.netlify.app", ancho / 2, alto - 62);
 
   return canvas;
 }
 
 /**
- * Convierte el canvas en PNG y lo comparte (en móviles compatibles) o lo descarga.
+ * Convierte el canvas en PNG (Vertical 1080×1920 o Cuadrado 1080×1080)
+ * y lo comparte en móviles compatibles o lo descarga directamente.
  */
-async function generarYCompartirEntradaCine() {
+async function generarYCompartirEntradaCine(formato = "vertical") {
   const actual = estado.peliculaModalActual;
   if (!actual || !actual.id || generandoEntradaCine) return;
 
-  registrarEvento("descargar-entrada", `${actual.media_type || "movie"}:${actual.id}`);
+  const formatoElegido = formato === "cuadrado" ? "cuadrado" : "vertical";
+  const incluirQR = checkboxQrEntrada ? checkboxQrEntrada.checked : true;
+  const etiquetaFormato = formatoElegido === "cuadrado" ? "cuadrada" : "vertical";
+
+  // Cerramos el panel selector devolviendo el foco al botón disparador
+  cerrarPanelFormatoEntrada(true);
+
+  registrarEvento("descargar-entrada", `${formatoElegido}:${actual.media_type || "movie"}:${actual.id}`);
   generandoEntradaCine = true;
   if (botonEntradaDialog) {
     botonEntradaDialog.setAttribute("data-generating", "");
@@ -5952,7 +6476,10 @@ async function generarYCompartirEntradaCine() {
   }
 
   try {
-    const canvas = await dibujarEntradaDeCineEnCanvas(actual);
+    const canvas = await dibujarEntradaDeCineEnCanvas(actual, {
+      formato: formatoElegido,
+      incluirQR
+    });
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("NO_BLOB");
 
@@ -5964,7 +6491,7 @@ async function generarYCompartirEntradaCine() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 40);
-    const nombreArchivo = `entrada-el-plan-diario-${slug || "hoy"}.png`;
+    const nombreArchivo = `entrada-el-plan-diario-${formatoElegido}-${slug || "hoy"}.png`;
     const archivo = new File([blob], nombreArchivo, { type: "image/png" });
 
     // 1. Si el dispositivo soporta compartir imágenes (móviles Android/iOS)
@@ -5981,8 +6508,8 @@ async function generarYCompartirEntradaCine() {
         });
         mostrarFeedbackBotonEntrada(
           true,
-          "✅ ¡Entrada compartida!",
-          "Imagen de entrada de cine compartida."
+          `✅ ¡Entrada ${etiquetaFormato} compartida!`,
+          `Imagen de entrada de cine ${etiquetaFormato} compartida.`
         );
         return;
       } catch (error) {
@@ -6006,8 +6533,8 @@ async function generarYCompartirEntradaCine() {
 
     mostrarFeedbackBotonEntrada(
       true,
-      "✅ ¡Entrada guardada!",
-      "Imagen de entrada de cine descargada en tu dispositivo."
+      `✅ ¡Entrada ${etiquetaFormato} guardada!`,
+      `Imagen de entrada de cine ${etiquetaFormato} descargada en tu dispositivo.`
     );
   } catch {
     mostrarFeedbackBotonEntrada(
@@ -6020,9 +6547,13 @@ async function generarYCompartirEntradaCine() {
   }
 }
 
-if (botonEntradaDialog) {
-  botonEntradaDialog.addEventListener("click", generarYCompartirEntradaCine);
-}
+/* Conectamos los botones de formato (Vertical 9:16 y Cuadrado 1:1) dentro del popover (Fase 31) */
+botonesFormatoEntrada.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const formato = btn.dataset.ticketFormat || "vertical";
+    generarYCompartirEntradaCine(formato);
+  });
+});
 
 /* Escuchamos el selector rápido Películas | Series | Todo (Fase 7) */
 radiosTipoContenido.forEach((radio) => {
