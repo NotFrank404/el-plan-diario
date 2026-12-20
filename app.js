@@ -592,6 +592,13 @@ const estado = {
   tipoContenido: "movie", // "movie" | "tv" | "all" (Fase 7)
   actual: null,
   destino: null,
+  // Modo 2 personas / En pareja (Fase 29)
+  modoPareja: false,
+  personaActiva: 1, // 1 | 2
+  pareja: {
+    p1: { actual: null, destino: null },
+    p2: { actual: null, destino: null }
+  },
   recetaVisible: false,
   recetaActual: null,
   notaMinimaPersonalizada: null,
@@ -632,16 +639,31 @@ const botonesDestino = document.querySelectorAll("[data-target]");
 
 const tituloPuente = document.getElementById("bridge-heading");
 const capsulaActual = document.getElementById("capsule-current");
+const etiquetaCapsulaActual = document.getElementById("capsule-current-label");
 const valorCapsulaActual = document.getElementById("capsule-current-value");
+const flechaPuente = document.getElementById("bridge-arrow");
 const capsulaDestino = document.getElementById("capsule-target");
+const etiquetaCapsulaDestino = document.getElementById("capsule-target-label");
 const valorCapsulaDestino = document.getElementById("capsule-target-value");
 const mensajePuente = document.getElementById("bridge-message");
 
 const botonSiguienteFase = document.getElementById("next-phase-btn");
+const botonCompartirPlanDoble = document.getElementById("share-duo-plan-btn");
 const botonReiniciar = document.getElementById("reset-btn");
+
+/* Referencias del Modo 2 personas / En pareja (Fase 29) */
+const barraModoPareja = document.querySelector(".duo-mode-bar");
+const switchModoPareja = document.getElementById("duo-mode-toggle");
+const panelPersonasPareja = document.getElementById("duo-person-panel");
+const botonPersona1 = document.getElementById("duo-person-1-btn");
+const botonPersona2 = document.getElementById("duo-person-2-btn");
+const resumenPersona1 = document.getElementById("duo-person-1-summary");
+const resumenPersona2 = document.getElementById("duo-person-2-summary");
+const instruccionTurnoPareja = document.getElementById("duo-turn-instruction");
 
 /* Referencias de la Zona 5: Tarjeta de la Receta Emocional */
 const pasoActualSeccion = document.getElementById("step-current-heading");
+const pasoDestinoSeccion = document.getElementById("step-target-heading");
 const tarjetaReceta = document.getElementById("recipe-card");
 const badgeAjusteReceta = document.getElementById("recipe-adjustment-badge");
 const tituloReceta = document.getElementById("recipe-heading");
@@ -736,6 +758,13 @@ const respaldoLiveToast = document.getElementById("toast-live-fallback");
 if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
   import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {
     // Si falla la red, el aviso igualmente se comunica en la interfaz y región live
+  });
+}
+
+/* Cargamos el polyfill del atributo nativo switch SOLO si el navegador no lo soporta */
+if (!("switch" in HTMLInputElement.prototype)) {
+  import("https://unpkg.com/input-switch-polyfill@latest/input-switch-polyfill.js").catch(() => {
+    // Si falla la red, el checkbox nativo sigue siendo 100 % accesible y funcional
   });
 }
 
@@ -1000,6 +1029,505 @@ function construirReceta(actualId, destinoId) {
   };
 }
 
+/* ==========================================================================
+   FASE 29: MODO 2 PERSONAS / EN PAREJA — PUENTE PUNTO MEDIO
+   ==========================================================================
+   AQUÍ PUEDES PERSONALIZAR LOS TEXTOS Y GÉNEROS DE CADA COMBINACIÓN DOBLE.
+   Cada clave une los dos destinos emocionales ordenados alfabéticamente.
+   ========================================================================== */
+const DESTINO_SUGERIDO_POR_ACTUAL = {
+  agotado: "abrazo",
+  estresado: "abrazo",
+  melancolico: "abrazo",
+  aburrido: "aventura",
+  feliz: "reir",
+  curioso: "misterio"
+};
+
+const PUNTOS_MEDIOS_DESTINOS = {
+  "abrazo+reir": {
+    tituloReceta: "Comedia tierna para los dos",
+    generosIdeales: [35, 10751, 10749],
+    generosIdealesTv: [35, 10751],
+    generosBonus: [16, 10402],
+    generosBonusTv: [10751, 35],
+    generosEvitar: [27, 10752, 53, 80],
+    generosEvitarTv: [10768, 80, 9648, 99],
+    ritmo: "Ágil pero acogedor",
+    tono: "Divertido, cálido y con final luminoso",
+    explicacionPareja:
+      "Equilibra humor amable y calidez de sofá y manta para que uno desconecte entre risas y el otro se sienta arropado."
+  },
+  "abrazo+aventura": {
+    tituloReceta: "Aventura acogedora con magia",
+    generosIdeales: [12, 14, 16, 10751],
+    generosIdealesTv: [10759, 10765, 10751],
+    generosBonus: [35, 10402],
+    generosBonusTv: [35, 16],
+    generosEvitar: [27, 10752, 80, 53],
+    generosEvitarTv: [10768, 80, 99],
+    ritmo: "Entretenido y sin sobresaltos duros",
+    tono: "Mágico, amable y lleno de descubrimientos",
+    explicacionPareja:
+      "Combina mundos fantásticos y buen ritmo sin violencia cruda, ideal para disfrutar de la aventura sin perder el abrigo."
+  },
+  "abrazo+misterio": {
+    tituloReceta: "Misterio elegante y acogedor",
+    generosIdeales: [9648, 35, 12],
+    generosIdealesTv: [9648, 35],
+    generosBonus: [10751, 14],
+    generosBonusTv: [10751, 18],
+    generosEvitar: [27, 10752, 53],
+    generosEvitarTv: [10768, 99],
+    ritmo: "Intrigante pero ligero",
+    tono: "Ingenioso, cercano y sin sustos",
+    explicacionPareja:
+      "Propone enigmas con encanto y cero crudeza para jugar a detectives juntos sin romper la calma del sofá."
+  },
+  "abrazo+catarsis": {
+    tituloReceta: "Drama luminoso que reconforta",
+    generosIdeales: [18, 10749, 10751],
+    generosIdealesTv: [18, 10751],
+    generosBonus: [10402, 35],
+    generosBonusTv: [35],
+    generosEvitar: [27, 10752, 28, 53, 80],
+    generosEvitarTv: [10768, 10759, 80],
+    ritmo: "Pausado y envolvente",
+    tono: "Emotivo, humano y esperanzador",
+    explicacionPareja:
+      "Une emoción honesta con ternura real: toca la fibra para desahogarse pero os deja a los dos con buena sensación."
+  },
+  "abrazo+inspiracion": {
+    tituloReceta: "Historias cálidas que iluminan",
+    generosIdeales: [10751, 10402, 16],
+    generosIdealesTv: [10751, 35, 99],
+    generosBonus: [35, 18],
+    generosBonusTv: [18],
+    generosEvitar: [27, 10752, 53, 80, 28],
+    generosEvitarTv: [10768, 80, 10759],
+    ritmo: "Suave y estimulante",
+    tono: "Tierno, bello y lleno de ilusión",
+    explicacionPareja:
+      "Mezcla calma acogedora con una chispa de motivación para recargar pilas juntos y terminar con una sonrisa."
+  },
+  "aventura+reir": {
+    tituloReceta: "Aventura divertida con chispa",
+    generosIdeales: [12, 35, 14],
+    generosIdealesTv: [10759, 35],
+    generosBonus: [28, 16],
+    generosBonusTv: [10765, 10751],
+    generosEvitar: [27, 10752, 99, 18],
+    generosEvitarTv: [10768, 99, 18],
+    ritmo: "Dinámico y muy entretenido",
+    tono: "Vibrante, ingenioso y desenfadado",
+    explicacionPareja:
+      "Junta acción ligera y diálogos con humor para mantener la adrenalina arriba sin dejar de reír juntos."
+  },
+  "misterio+reir": {
+    tituloReceta: "Comedia de misterio con giros",
+    generosIdeales: [9648, 35, 80],
+    generosIdealesTv: [9648, 35],
+    generosBonus: [12, 53],
+    generosBonusTv: [80],
+    generosEvitar: [27, 10752, 99],
+    generosEvitarTv: [10768, 99],
+    ritmo: "Ágil y con gancho",
+    tono: "Astuto, divertido y lleno de pistas",
+    explicacionPareja:
+      "Combina pistas inteligentes con humor fino para comentar teorías entre risas de principio a fin."
+  },
+  "catarsis+reir": {
+    tituloReceta: "Dramedia honesta y luminosa",
+    generosIdeales: [35, 18, 10749],
+    generosIdealesTv: [35, 18],
+    generosBonus: [10751, 10402],
+    generosBonusTv: [10751],
+    generosEvitar: [27, 10752, 28, 53],
+    generosEvitarTv: [10768, 10759, 99],
+    ritmo: "Equilibrado y cercano",
+    tono: "Sensible pero con chispa y alivio cómico",
+    explicacionPareja:
+      "Encuentra el punto exacto entre emoción sincera y toques de comedia para conmover sin resultar pesada."
+  },
+  "inspiracion+reir": {
+    tituloReceta: "Comedia vitalista y optimista",
+    generosIdeales: [35, 10402, 10751],
+    generosIdealesTv: [35, 10751],
+    generosBonus: [18, 16],
+    generosBonusTv: [99],
+    generosEvitar: [27, 10752, 53, 80],
+    generosEvitarTv: [10768, 80, 10759],
+    ritmo: "Fluido y alegre",
+    tono: "Divertido, luminoso y motivador",
+    explicacionPareja:
+      "Suma risas fáciles con historias llenas de ilusión para pasar un rato genial y salir con energía renovada."
+  },
+  "aventura+misterio": {
+    tituloReceta: "Aventura con enigma y ritmo",
+    generosIdeales: [12, 9648, 878],
+    generosIdealesTv: [10759, 9648, 10765],
+    generosBonus: [28, 53, 14],
+    generosBonusTv: [80],
+    generosEvitar: [27, 10752, 99],
+    generosEvitarTv: [10768, 99],
+    ritmo: "Intenso y absorbente",
+    tono: "Épico, intrigante y lleno de secretos",
+    explicacionPareja:
+      "Mezcla viajes trepidantes con misterios por descifrar para manteneros a los dos pegados a la pantalla."
+  },
+  "aventura+catarsis": {
+    tituloReceta: "Épica emotiva con corazón",
+    generosIdeales: [12, 18, 878],
+    generosIdealesTv: [10759, 18, 10765],
+    generosBonus: [14, 36],
+    generosBonusTv: [10751],
+    generosEvitar: [27, 99],
+    generosEvitarTv: [99],
+    ritmo: "Inmersivo y profundo",
+    tono: "Aventurero pero con personajes que emocionan",
+    explicacionPareja:
+      "Ofrece un gran viaje lleno de ritmo con una historia humana potente en el centro para satisfacer a los dos."
+  },
+  "aventura+inspiracion": {
+    tituloReceta: "Viaje épico e inspirador",
+    generosIdeales: [12, 14, 10402],
+    generosIdealesTv: [10759, 10765, 99],
+    generosBonus: [16, 36, 18],
+    generosBonusTv: [10751],
+    generosEvitar: [27, 10752, 80],
+    generosEvitarTv: [10768, 80],
+    ritmo: "Vibrante y estimulante",
+    tono: "Asombroso, esperanzador y visualmente rico",
+    explicacionPareja:
+      "Une aventura y superación para disfrutar de un viaje emocionante que además deja ganas de soñar."
+  },
+  "catarsis+misterio": {
+    tituloReceta: "Intriga psicológica con alma",
+    generosIdeales: [9648, 18, 53],
+    generosIdealesTv: [9648, 18],
+    generosBonus: [80, 878],
+    generosBonusTv: [80, 10765],
+    generosEvitar: [27, 35, 16, 10751],
+    generosEvitarTv: [35, 16, 10751, 99],
+    ritmo: "Atrapante y reflexivo",
+    tono: "Profundo, intrigante y muy humano",
+    explicacionPareja:
+      "Combina un enigma bien construido con emoción de verdad para pensar, sentir y comentarla al acabar."
+  },
+  "inspiracion+misterio": {
+    tituloReceta: "Ingenio, historia y misterio",
+    generosIdeales: [9648, 36, 99],
+    generosIdealesTv: [9648, 99, 18],
+    generosBonus: [18, 878],
+    generosBonusTv: [10765],
+    generosEvitar: [27, 10752],
+    generosEvitarTv: [10768],
+    ritmo: "Curioso y estimulante",
+    tono: "Inteligente, revelador y fascinante",
+    explicacionPareja:
+      "Apuesta por mentes brillantes y secretos apasionantes que atrapan la curiosidad y terminan inspirando."
+  },
+  "catarsis+inspiracion": {
+    tituloReceta: "Historia humana que eleva el ánimo",
+    generosIdeales: [18, 10402, 36],
+    generosIdealesTv: [18, 99, 10751],
+    generosBonus: [10751, 10749],
+    generosBonusTv: [35],
+    generosEvitar: [27, 10752, 28, 53],
+    generosEvitarTv: [10768, 10759],
+    ritmo: "Sentido y creciente",
+    tono: "Sincero, conmovedor y lleno de esperanza",
+    explicacionPareja:
+      "Permite emocionarse con una historia de verdad y terminar con el corazón arriba y llenos de ilusión."
+  }
+};
+
+function tieneSeleccionPersona(persona) {
+  return Boolean(persona && (persona.actual || persona.destino));
+}
+
+function obtenerDestinoEfectivoPersona(persona) {
+  if (!persona) return null;
+  if (persona.destino && DESTINOS_EMOCIONALES[persona.destino]) return persona.destino;
+  if (persona.actual && DESTINO_SUGERIDO_POR_ACTUAL[persona.actual]) {
+    return DESTINO_SUGERIDO_POR_ACTUAL[persona.actual];
+  }
+  return null;
+}
+
+function formatearResumenPersona(persona) {
+  if (!persona) return "Sin elegir";
+  const infoA = persona.actual ? EMOCIONES_ACTUALES[persona.actual] : null;
+  const infoD = persona.destino ? DESTINOS_EMOCIONALES[persona.destino] : null;
+  if (infoA && infoD) return `${infoA.nombre} ➔ ${infoD.nombre}`;
+  if (infoA) return infoA.nombre;
+  if (infoD) return infoD.nombre;
+  return "Sin elegir";
+}
+
+function hayPlanActivo() {
+  if (estado.modoPareja) {
+    return (
+      tieneSeleccionPersona(estado.pareja.p1) &&
+      tieneSeleccionPersona(estado.pareja.p2)
+    );
+  }
+  return Boolean(estado.actual && estado.destino);
+}
+
+/**
+ * Calcula un Puente Punto Medio equilibrado para 2 personas sin conflictos de géneros.
+ */
+function construirRecetaPareja(p1, p2) {
+  const d1 = obtenerDestinoEfectivoPersona(p1) || "reir";
+  const d2 = obtenerDestinoEfectivoPersona(p2) || "abrazo";
+  const base1 = RECETAS_BASE_POR_DESTINO[d1];
+  const base2 = RECETAS_BASE_POR_DESTINO[d2];
+  const baseTv1 = RECETAS_BASE_TV_POR_DESTINO[d1];
+  const baseTv2 = RECETAS_BASE_TV_POR_DESTINO[d2];
+  const ajuste1 = p1.actual ? AJUSTES_POR_ESTADO_ACTUAL[p1.actual] : null;
+  const ajuste2 = p2.actual ? AJUSTES_POR_ESTADO_ACTUAL[p2.actual] : null;
+
+  const clavePar = [d1, d2].sort().join("+");
+  const puntoMedio = d1 === d2 ? null : PUNTOS_MEDIOS_DESTINOS[clavePar] || null;
+
+  const filtroTiempo = FILTROS_MAGICOS.tiempo[estado.filtros.tiempo] || FILTROS_MAGICOS.tiempo.cualquiera;
+  const filtroEnergia = FILTROS_MAGICOS.energia[estado.filtros.energia] || FILTROS_MAGICOS.energia.cualquiera;
+  const filtroCompania = FILTROS_MAGICOS.compania[estado.filtros.compania] || FILTROS_MAGICOS.compania.cualquiera;
+
+  // 1A. Géneros ideales y a evitar para CINE (sin contradicciones entre ambos)
+  const idealesBaseCine = puntoMedio ? puntoMedio.generosIdeales : base1.generosIdeales;
+  let idealesIds = [...new Set([...idealesBaseCine, ...(filtroCompania.incluirExtra || [])])];
+
+  if (Array.isArray(filtroCompania.evitarForzado) && filtroCompania.evitarForzado.length > 0) {
+    idealesIds = idealesIds.filter((id) => !filtroCompania.evitarForzado.includes(id));
+  }
+
+  // Solo aplicamos protecciones suaves de estados cansados/estresados sin bloquear los ideales del punto medio
+  const evitarEstadosCine = [
+    ...(ajuste1 ? ajuste1.evitarExtra : []),
+    ...(ajuste2 ? ajuste2.evitarExtra : [])
+  ].filter((id) => id === 27 || id === 10752 || (p1.actual !== "curioso" && p2.actual !== "curioso" && id === 53));
+
+  const evitarBruto = [
+    ...(puntoMedio ? puntoMedio.generosEvitar : base1.generosEvitar),
+    ...evitarEstadosCine,
+    ...(filtroEnergia.evitarExtra || []),
+    ...(filtroCompania.evitarExtra || []),
+    ...(filtroCompania.evitarForzado || [])
+  ];
+  const evitarIds = [...new Set(evitarBruto)].filter((id) => !idealesIds.includes(id));
+
+  // 1B. Géneros ideales y a evitar para SERIES (TV)
+  const esModoFamilia = estado.filtros.compania === "familia";
+  const idealesBaseTv = puntoMedio ? puntoMedio.generosIdealesTv : baseTv1.generosIdeales;
+  let idealesTvIds = [
+    ...new Set([...idealesBaseTv, ...(esModoFamilia ? [10751, 16] : [])])
+  ];
+  if (esModoFamilia) {
+    idealesTvIds = idealesTvIds.filter((id) => ![80, 10768, 9648].includes(id));
+  }
+
+  const evitarExtraEnergiaTv = estado.filtros.energia === "ligera" ? [18, 99, 10768] : [];
+  const evitarExtraCompaniaTv =
+    estado.filtros.compania === "pareja"
+      ? [10768]
+      : estado.filtros.compania === "amigos"
+        ? [99]
+        : esModoFamilia
+          ? [80, 10768, 9648]
+          : [];
+
+  let evitarBaseTv = [...(puntoMedio ? puntoMedio.generosEvitarTv : baseTv1.generosEvitar)];
+  if (esModoFamilia) {
+    evitarBaseTv = evitarBaseTv.filter((id) => id !== 16 && id !== 10751);
+  }
+
+  const evitarTvSinRuido = [
+    ...new Set([...evitarBaseTv, ...evitarExtraEnergiaTv, ...evitarExtraCompaniaTv])
+  ].filter((id) => !idealesTvIds.includes(id));
+
+  const ruidoOcultoTv = GENEROS_RUIDO_TV_SIEMPRE_OCULTOS.filter(
+    (id) => !idealesTvIds.includes(id) && (!esModoFamilia || id !== 10762)
+  );
+  const evitarTvIds = [...new Set([...evitarTvSinRuido, ...ruidoOcultoTv])];
+
+  const mapearGenero = (id) => ({
+    id,
+    nombre: GENEROS_TMDB[id]?.nombre || `Género ${id}`,
+    emoji: GENEROS_TMDB[id]?.emoji || "🎬"
+  });
+  const mapearGeneroTv = (id) => ({
+    id,
+    nombre: GENEROS_TMDB_TV[id]?.nombre || `Género ${id}`,
+    emoji: GENEROS_TMDB_TV[id]?.emoji || "📺"
+  });
+
+  const esSoloTv = estado.tipoContenido === "tv";
+  const generosIdealesMostrar = esSoloTv
+    ? idealesTvIds.map(mapearGeneroTv)
+    : idealesIds.map(mapearGenero);
+  const generosEvitarMostrar = esSoloTv
+    ? evitarTvSinRuido.map(mapearGeneroTv)
+    : evitarIds.map(mapearGenero);
+
+  // Nota mínima equilibrada entre ambos destinos
+  const notaBaseMedia = (base1.notaMinima + base2.notaMinima) / 2;
+  const extraEstado = Math.max(ajuste1?.ajusteNota || 0, ajuste2?.ajusteNota || 0) * 0.5;
+  const extraNotaEnergia = filtroEnergia.ajusteNota || 0;
+  const notaSugerida = Math.min(
+    8.5,
+    Number((notaBaseMedia + extraEstado + extraNotaEnergia).toFixed(1))
+  );
+  const notaActiva = estado.notaMinimaPersonalizada ?? notaSugerida;
+
+  let runtimeGte = filtroTiempo.runtimeGte || null;
+  let runtimeLte = filtroTiempo.runtimeLte || null;
+  if (!runtimeGte && !runtimeLte && filtroEnergia.runtimeLteSugerido) {
+    runtimeLte = filtroEnergia.runtimeLteSugerido;
+  }
+
+  let runtimeGteTv = filtroTiempo.runtimeGteTv || null;
+  let runtimeLteTv = filtroTiempo.runtimeLteTv || null;
+  if (!runtimeGteTv && !runtimeLteTv && filtroEnergia.runtimeLteSugerido) {
+    runtimeLteTv = 45;
+  }
+
+  const etiquetaTiempo = esSoloTv
+    ? filtroTiempo.etiquetaTv || filtroTiempo.etiqueta
+    : filtroTiempo.etiqueta;
+  const nombresPlataformas = estado.filtros.plataformas
+    .map((id) => PLATAFORMAS_STREAMING[id])
+    .filter(Boolean);
+  const etiquetaPlataformas =
+    nombresPlataformas.length > 0
+      ? `📺 ${nombresPlataformas.slice(0, 3).join(", ")}${nombresPlataformas.length > 3 ? ` +${nombresPlataformas.length - 3}` : ""}`
+      : "";
+  const notaPlataformas =
+    nombresPlataformas.length > 0
+      ? `Filtramos para mostrar títulos disponibles en ${nombresPlataformas.join(", ")} (${CONFIG_TMDB.nombrePaisStreaming}).`
+      : "";
+
+  const etiquetasFiltros = [
+    etiquetaTiempo,
+    filtroEnergia.etiqueta,
+    filtroCompania.etiqueta,
+    etiquetaPlataformas
+  ].filter(Boolean);
+
+  const notasFiltros = [
+    filtroTiempo.notaTexto,
+    filtroEnergia.notaTexto,
+    filtroCompania.notaTexto,
+    notaPlataformas
+  ].filter(Boolean);
+
+  const explicacionPareja = puntoMedio
+    ? puntoMedio.explicacionPareja
+    : `Los dos coincidís en buscar ${DESTINOS_EMOCIONALES[d1].metaFrase}, así que vamos a tiro hecho cuidando vuestro estado de hoy.`;
+
+  const explicacionCompleta = [explicacionPareja, ...notasFiltros].join(" ");
+
+  const watchRegion = estado.filtros.pais || CONFIG_TMDB.paisStreaming;
+  const withWatchProviders =
+    estado.filtros.plataformas.length > 0 ? estado.filtros.plataformas.join("|") : "";
+  const withWatchMonetization = withWatchProviders ? "flatrate|free|ads" : "";
+
+  let votosMinimosCine = Math.round((base1.votosMinimos + base2.votosMinimos) / 2);
+  let votosMinimosTv = Math.round(
+    ((baseTv1.votosMinimosTv || 350) + (baseTv2.votosMinimosTv || 350)) / 2
+  );
+  if (estado.filtros.plataformas.length > 0) {
+    votosMinimosCine = Math.max(100, Math.round(votosMinimosCine * 0.4));
+    votosMinimosTv = Math.max(80, Math.round(votosMinimosTv * 0.4));
+  }
+
+  // Intercalamos imprescindibles de ambos destinos para enriquecer la cartelera doble
+  const impMovie1 = IMPRESCINDIBLES_POR_DESTINO.movie[d1] || [];
+  const impMovie2 = IMPRESCINDIBLES_POR_DESTINO.movie[d2] || [];
+  const imprescindiblesMovie = [...new Set(impMovie1.flatMap((id, i) => (impMovie2[i] ? [id, impMovie2[i]] : [id])))];
+
+  const impTv1 = IMPRESCINDIBLES_POR_DESTINO.tv[d1] || [];
+  const impTv2 = IMPRESCINDIBLES_POR_DESTINO.tv[d2] || [];
+  const imprescindiblesTv = [...new Set(impTv1.flatMap((id, i) => (impTv2[i] ? [id, impTv2[i]] : [id])))];
+
+  const tituloRecetaTexto = puntoMedio ? puntoMedio.tituloReceta : base1.tituloReceta;
+  const resumenP1 = formatearResumenPersona(p1);
+  const resumenP2 = formatearResumenPersona(p2);
+
+  return {
+    esModoPareja: true,
+    titulo: tituloRecetaTexto,
+    subtitulo: `Persona 1 (${resumenP1}) + Persona 2 (${resumenP2})`,
+    etiquetaAjuste: "Punto medio para 2",
+    generosIdeales: generosIdealesMostrar,
+    generosEvitar: generosEvitarMostrar,
+    ritmo: puntoMedio ? puntoMedio.ritmo : base1.ritmo,
+    tono: puntoMedio ? puntoMedio.tono : base1.tono,
+    notaMinima: notaActiva,
+    notaSugerida,
+    explicacion: explicacionCompleta,
+    explicacionPareja,
+    etiquetasFiltros,
+    perfilPuntuacion: {
+      movie: {
+        ideales: idealesIds,
+        bonus: (puntoMedio?.generosBonus || base1.generosBonus || []).filter((id) => !evitarIds.includes(id)),
+        penalizar: [],
+        imprescindiblesIds: imprescindiblesMovie,
+        actualId: p1.actual || p2.actual || "feliz",
+        destinoId: d1
+      },
+      tv: {
+        ideales: idealesTvIds,
+        bonus: (puntoMedio?.generosBonusTv || baseTv1.generosBonus || []).filter((id) => !evitarTvIds.includes(id)),
+        penalizar: [],
+        imprescindiblesIds: imprescindiblesTv,
+        actualId: p1.actual || p2.actual || "feliz",
+        destinoId: d1
+      }
+    },
+    parametrosTMDB: {
+      language: "es-ES",
+      sort_by: "popularity.desc",
+      with_genres: idealesIds.join("|"),
+      without_genres: evitarIds.join(","),
+      without_keywords: KEYWORDS_EVITAR_POR_DESTINO[d1] || "",
+      vote_average_gte: notaActiva,
+      vote_count_gte: votosMinimosCine,
+      with_runtime_gte: runtimeGte,
+      with_runtime_lte: runtimeLte,
+      watch_region: watchRegion,
+      with_watch_providers: withWatchProviders,
+      with_watch_monetization_types: withWatchMonetization
+    },
+    parametrosTMDBTv: {
+      language: "es-ES",
+      sort_by: "popularity.desc",
+      with_genres: idealesTvIds.join("|"),
+      without_genres: evitarTvIds.join(","),
+      without_keywords: KEYWORDS_EVITAR_POR_DESTINO[d1] || "",
+      vote_average_gte: notaActiva,
+      vote_count_gte: votosMinimosTv,
+      with_runtime_gte: runtimeGteTv,
+      with_runtime_lte: runtimeLteTv,
+      watch_region: watchRegion,
+      with_watch_providers: withWatchProviders,
+      with_watch_monetization_types: withWatchMonetization
+    }
+  };
+}
+
+/**
+ * Construye la receta correcta según esté activo el modo individual o el modo 2 personas.
+ */
+function construirRecetaActiva() {
+  if (estado.modoPareja) {
+    return construirRecetaPareja(estado.pareja.p1, estado.pareja.p2);
+  }
+  return construirReceta(estado.actual, estado.destino);
+}
+
 /* Comprueba si el navegador soporta transicionar display: none de forma nativa */
 let soportaTransicionDisplay;
 function canTransitionDisplay() {
@@ -1130,12 +1658,39 @@ function comportamientoScroll() {
 }
 
 /**
- * Cambia los colores del fondo y de los acentos según las emociones elegidas.
+ * Cambia los colores del fondo y de los acentos según las emociones elegidas
+ * (en modo 2 personas combina el color de Persona 1 con el de Persona 2).
  */
 function actualizarTemaVisual() {
   const raiz = document.documentElement;
-  const infoActual = estado.actual ? EMOCIONES_ACTUALES[estado.actual] : null;
-  const infoDestino = estado.destino ? DESTINOS_EMOCIONALES[estado.destino] : null;
+  let infoActual = estado.actual ? EMOCIONES_ACTUALES[estado.actual] : null;
+  let infoDestino = estado.destino ? DESTINOS_EMOCIONALES[estado.destino] : null;
+
+  if (estado.modoPareja) {
+    const p1 = estado.pareja.p1;
+    const p2 = estado.pareja.p2;
+    const d1 = obtenerDestinoEfectivoPersona(p1);
+    const d2 = obtenerDestinoEfectivoPersona(p2);
+    infoActual = p1.actual
+      ? EMOCIONES_ACTUALES[p1.actual]
+      : d1
+        ? {
+            colorFondo1: DESTINOS_EMOCIONALES[d1].colorFondo2,
+            colorFondo2: DESTINOS_EMOCIONALES[d1].colorFondo2,
+            colorAcento: DESTINOS_EMOCIONALES[d1].colorAcento,
+            colorSuave: DESTINOS_EMOCIONALES[d1].colorSuave,
+            colorFondo1Noche: DESTINOS_EMOCIONALES[d1].colorFondo2Noche,
+            colorFondo2Noche: DESTINOS_EMOCIONALES[d1].colorFondo2Noche,
+            colorAcentoNoche: DESTINOS_EMOCIONALES[d1].colorAcentoNoche,
+            colorSuaveNoche: DESTINOS_EMOCIONALES[d1].colorSuaveNoche
+          }
+        : null;
+    infoDestino = d2
+      ? DESTINOS_EMOCIONALES[d2]
+      : d1
+        ? DESTINOS_EMOCIONALES[d1]
+        : null;
+  }
 
   const fondo1 = infoActual ? infoActual.colorFondo1 : "#ffe2cc";
   const fondo2 = infoDestino
@@ -1207,13 +1762,194 @@ function actualizarBotones(listaBotones, atributo, valorElegido) {
 }
 
 /**
- * Dibuja el resumen del Puente Emocional en la Zona 4.
+ * Sincroniza la barra de Modo 2 personas, las pestañas Persona 1/2 y las insignias en tarjetas.
+ */
+function actualizarInterfazModoPareja() {
+  if (barraModoPareja) {
+    barraModoPareja.classList.toggle("is-active", estado.modoPareja);
+  }
+  if (switchModoPareja && switchModoPareja.checked !== estado.modoPareja) {
+    switchModoPareja.checked = estado.modoPareja;
+  }
+  if (panelPersonasPareja) {
+    panelPersonasPareja.hidden = !estado.modoPareja;
+  }
+
+  if (estado.modoPareja) {
+    const p1 = estado.pareja.p1;
+    const p2 = estado.pareja.p2;
+    const personaActualObj = estado.personaActiva === 1 ? p1 : p2;
+
+    if (botonPersona1) {
+      botonPersona1.setAttribute("aria-pressed", estado.personaActiva === 1 ? "true" : "false");
+    }
+    if (botonPersona2) {
+      botonPersona2.setAttribute("aria-pressed", estado.personaActiva === 2 ? "true" : "false");
+    }
+
+    if (resumenPersona1) {
+      const txt1 = formatearResumenPersona(p1);
+      resumenPersona1.textContent = txt1;
+      resumenPersona1.classList.toggle("is-empty", !tieneSeleccionPersona(p1));
+    }
+    if (resumenPersona2) {
+      const txt2 = formatearResumenPersona(p2);
+      resumenPersona2.textContent = txt2;
+      resumenPersona2.classList.toggle("is-empty", !tieneSeleccionPersona(p2));
+    }
+
+    if (instruccionTurnoPareja) {
+      instruccionTurnoPareja.innerHTML =
+        `Turno de <strong>Persona ${estado.personaActiva}</strong>: marca cómo estás (Paso 1), qué te apetece (Paso 2), o ambos.`;
+    }
+
+    if (pasoActualSeccion) {
+      pasoActualSeccion.textContent = `¿Cómo está Persona ${estado.personaActiva}?`;
+    }
+    if (pasoDestinoSeccion) {
+      pasoDestinoSeccion.textContent = `¿Cómo quiere sentirse Persona ${estado.personaActiva}?`;
+    }
+    if (botonSiguienteFase) {
+      botonSiguienteFase.textContent = "Ver receta para los dos";
+    }
+
+    // Marcamos aria-pressed para la persona activa y data-duo-badge para que ambos vean sus elecciones
+    botonesActual.forEach((boton) => {
+      const val = boton.dataset.current;
+      const elegidoP1 = p1.actual === val;
+      const elegidoP2 = p2.actual === val;
+      boton.setAttribute("aria-pressed", personaActualObj.actual === val ? "true" : "false");
+      if (elegidoP1 && elegidoP2) {
+        boton.dataset.duoBadge = "1+2";
+      } else if (elegidoP1) {
+        boton.dataset.duoBadge = "P1";
+      } else if (elegidoP2) {
+        boton.dataset.duoBadge = "P2";
+      } else {
+        delete boton.dataset.duoBadge;
+      }
+    });
+
+    botonesDestino.forEach((boton) => {
+      const val = boton.dataset.target;
+      const elegidoP1 = p1.destino === val;
+      const elegidoP2 = p2.destino === val;
+      boton.setAttribute("aria-pressed", personaActualObj.destino === val ? "true" : "false");
+      if (elegidoP1 && elegidoP2) {
+        boton.dataset.duoBadge = "1+2";
+      } else if (elegidoP1) {
+        boton.dataset.duoBadge = "P1";
+      } else if (elegidoP2) {
+        boton.dataset.duoBadge = "P2";
+      } else {
+        delete boton.dataset.duoBadge;
+      }
+    });
+  } else {
+    if (pasoActualSeccion) {
+      pasoActualSeccion.textContent = "¿Cómo estás hoy?";
+    }
+    if (pasoDestinoSeccion) {
+      pasoDestinoSeccion.textContent = "¿Cómo quieres sentirte?";
+    }
+    if (botonSiguienteFase) {
+      botonSiguienteFase.textContent = "Ver mi receta";
+    }
+
+    botonesActual.forEach((boton) => {
+      delete boton.dataset.duoBadge;
+    });
+    botonesDestino.forEach((boton) => {
+      delete boton.dataset.duoBadge;
+    });
+    actualizarBotones(botonesActual, "current", estado.actual);
+    actualizarBotones(botonesDestino, "target", estado.destino);
+  }
+}
+
+/**
+ * Dibuja el resumen del Puente Emocional en la Zona 4 (modo individual o modo 2 personas).
  */
 function actualizarResumen() {
+  avisoFase3.hidden = true;
+  actualizarInterfazModoPareja();
+
+  if (estado.modoPareja) {
+    const p1 = estado.pareja.p1;
+    const p2 = estado.pareja.p2;
+    const p1Ok = tieneSeleccionPersona(p1);
+    const p2Ok = tieneSeleccionPersona(p2);
+
+    if (etiquetaCapsulaActual) etiquetaCapsulaActual.textContent = "Persona 1";
+    if (flechaPuente) flechaPuente.textContent = "+";
+    if (etiquetaCapsulaDestino) etiquetaCapsulaDestino.textContent = "Persona 2";
+
+    valorCapsulaActual.textContent = formatearResumenPersona(p1);
+    capsulaActual.classList.toggle("is-empty", !p1Ok);
+
+    valorCapsulaDestino.textContent = formatearResumenPersona(p2);
+    capsulaDestino.classList.toggle("is-empty", !p2Ok);
+
+    const hayAlgunaSeleccion = Boolean(p1Ok || p2Ok);
+    botonReiniciar.hidden = !hayAlgunaSeleccion;
+
+    if (p1Ok && p2Ok) {
+      const recetaPreview = construirRecetaPareja(p1, p2);
+      tituloPuente.textContent = `Punto medio: ${recetaPreview.titulo}`;
+      mensajePuente.textContent = recetaPreview.explicacionPareja;
+      botonSiguienteFase.disabled = false;
+      if (botonCompartirPlanDoble) {
+        botonCompartirPlanDoble.hidden = false;
+      }
+
+      if (estado.recetaVisible) {
+        estado.recetaActual = recetaPreview;
+        pintarReceta(estado.recetaActual);
+        seccionPeliculas.hidden = true;
+      }
+    } else {
+      if (botonCompartirPlanDoble) {
+        botonCompartirPlanDoble.hidden = true;
+      }
+      if (estado.recetaVisible) {
+        hideElement(tarjetaReceta);
+        estado.recetaVisible = false;
+        estado.recetaActual = null;
+        botonSiguienteFase.setAttribute("aria-expanded", "false");
+      }
+      seccionPeliculas.hidden = true;
+      botonSiguienteFase.disabled = true;
+
+      if (p1Ok && !p2Ok) {
+        tituloPuente.textContent = "Persona 1 lista · falta Persona 2";
+        mensajePuente.innerHTML =
+          'Pulsa en <strong>Persona 2</strong> arriba y elige cómo está o qué le apetece ver.';
+      } else if (!p1Ok && p2Ok) {
+        tituloPuente.textContent = "Falta Persona 1 · Persona 2 lista";
+        mensajePuente.innerHTML =
+          'Pulsa en <strong>Persona 1</strong> arriba y elige cómo está o qué le apetece ver.';
+      } else {
+        tituloPuente.textContent = "Plan para 2 personas";
+        mensajePuente.innerHTML =
+          'Cada persona elige su emoción en el <strong>Paso 1</strong> o <strong>Paso 2</strong> y calculamos el punto medio.';
+      }
+    }
+
+    actualizarTemaVisual();
+    actualizarTituloDocumento();
+    sincronizarAtajosRapidos();
+    sincronizarUrlActual();
+    return;
+  }
+
+  // Modo individual (comportamiento clásico intacto)
+  if (etiquetaCapsulaActual) etiquetaCapsulaActual.textContent = "Ahora";
+  if (flechaPuente) flechaPuente.textContent = "➔";
+  if (etiquetaCapsulaDestino) etiquetaCapsulaDestino.textContent = "Destino";
+  if (botonCompartirPlanDoble) botonCompartirPlanDoble.hidden = true;
+
   const infoActual = estado.actual ? EMOCIONES_ACTUALES[estado.actual] : null;
   const infoDestino = estado.destino ? DESTINOS_EMOCIONALES[estado.destino] : null;
-
-  avisoFase3.hidden = true;
 
   // Actualizamos cápsula 1 (Cómo llegas hoy)
   if (infoActual) {
@@ -1349,7 +2085,15 @@ function actualizarMetadatosSeoDocumento() {
 
   const infoActual = estado.actual ? EMOCIONES_ACTUALES[estado.actual] : null;
   const infoDestino = estado.destino ? DESTINOS_EMOCIONALES[estado.destino] : null;
-  const puenteTexto = infoActual && infoDestino ? `${infoActual.nombre} ➔ ${infoDestino.nombre}` : "";
+  const esPlanParejaCompleto = estado.modoPareja && hayPlanActivo();
+  const recetaParejaSeo = esPlanParejaCompleto
+    ? construirRecetaPareja(estado.pareja.p1, estado.pareja.p2)
+    : null;
+  const puenteTexto = esPlanParejaCompleto
+    ? `Plan para 2: ${recetaParejaSeo.titulo}`
+    : infoActual && infoDestino
+      ? `${infoActual.nombre} ➔ ${infoDestino.nombre}`
+      : "";
   const etiquetaFormato =
     estado.tipoContenido === "tv"
       ? "Series"
@@ -1415,6 +2159,10 @@ function actualizarMetadatosSeoDocumento() {
   } else if (peliculaActiva && peliculaActiva.id) {
     // Mientras carga el detalle desde TMDB en un enlace compartido, conservamos el <title> SSR si existe
     return;
+  } else if (esPlanParejaCompleto) {
+    titulo = `${etiquetaFormato} para 2: ${recetaParejaSeo.titulo} | El Plan Diario`;
+    descripcion = `${recetaParejaSeo.subtitulo}. ${recetaParejaSeo.explicacionPareja}`;
+    ogImageAlt = `${titulo} — El Plan Diario`;
   } else if (infoActual && infoDestino) {
     const clavePuente = `${estado.actual}+${estado.destino}`;
     const destacado = SEO_PUENTES_DESTACADOS_CLIENTE[clavePuente];
@@ -3678,9 +4426,11 @@ function alternarFavoritaEnBotiquin(itemBruto, origenEsModal = false) {
   }
 
   const etiquetaPuente =
-    estado.actual && estado.destino
-      ? `${EMOCIONES_ACTUALES[estado.actual].emoji} ${EMOCIONES_ACTUALES[estado.actual].nombre} ➔ ${DESTINOS_EMOCIONALES[estado.destino].emoji} ${DESTINOS_EMOCIONALES[estado.destino].nombre}`
-      : "";
+    estado.modoPareja && hayPlanActivo()
+      ? `👥 Punto medio: ${construirRecetaPareja(estado.pareja.p1, estado.pareja.p2).titulo}`
+      : estado.actual && estado.destino
+        ? `${EMOCIONES_ACTUALES[estado.actual].emoji} ${EMOCIONES_ACTUALES[estado.actual].nombre} ➔ ${DESTINOS_EMOCIONALES[estado.destino].emoji} ${DESTINOS_EMOCIONALES[estado.destino].nombre}`
+        : "";
 
   lista.unshift({
     id: pelicula.id,
@@ -3837,8 +4587,8 @@ function actualizarIndicadorFiltros() {
  */
 function aplicarCambioFiltroMagico() {
   actualizarIndicadorFiltros();
-  if (estado.actual && estado.destino && estado.recetaVisible) {
-    estado.recetaActual = construirReceta(estado.actual, estado.destino);
+  if (hayPlanActivo() && estado.recetaVisible) {
+    estado.recetaActual = construirRecetaActiva();
     pintarReceta(estado.recetaActual);
   }
 }
@@ -3867,9 +4617,69 @@ function limpiarFiltrosMagicos() {
 /* --------------------------------------------------------------------------
    7. ESCUCHAMOS LOS CLICS DEL USUARIO
    -------------------------------------------------------------------------- */
+if (switchModoPareja) {
+  switchModoPareja.addEventListener("change", () => {
+    estado.modoPareja = switchModoPareja.checked;
+    estado.notaMinimaPersonalizada = null;
+
+    if (estado.modoPareja) {
+      // Si ya habías elegido algo en modo individual, lo pasamos a Persona 1 y cedemos el turno a Persona 2
+      if (
+        !tieneSeleccionPersona(estado.pareja.p1) &&
+        (estado.actual || estado.destino)
+      ) {
+        estado.pareja.p1.actual = estado.actual;
+        estado.pareja.p1.destino = estado.destino;
+        estado.personaActiva = 2;
+      } else {
+        estado.personaActiva = tieneSeleccionPersona(estado.pareja.p1) && !tieneSeleccionPersona(estado.pareja.p2) ? 2 : 1;
+      }
+      registrarEvento("modo-pareja-activado", "on");
+      mostrarToast("👥 Modo 2 personas activado. Elegid cada uno vuestra emoción.");
+    } else {
+      // Al volver al modo individual, conservamos las emociones de Persona 1 si existían
+      if (!estado.actual && !estado.destino && tieneSeleccionPersona(estado.pareja.p1)) {
+        estado.actual = estado.pareja.p1.actual;
+        estado.destino = estado.pareja.p1.destino;
+      }
+      mostrarToast("🎬 Vuelta al modo individual.");
+    }
+
+    actualizarResumen();
+  });
+}
+
+if (botonPersona1) {
+  botonPersona1.addEventListener("click", () => {
+    estado.personaActiva = 1;
+    actualizarInterfazModoPareja();
+  });
+}
+
+if (botonPersona2) {
+  botonPersona2.addEventListener("click", () => {
+    estado.personaActiva = 2;
+    actualizarInterfazModoPareja();
+  });
+}
+
 botonesActual.forEach((boton) => {
   boton.addEventListener("click", () => {
     const elegida = boton.dataset.current;
+    if (estado.modoPareja) {
+      const clavePersona = estado.personaActiva === 1 ? "p1" : "p2";
+      const obj = estado.pareja[clavePersona];
+      obj.actual = obj.actual === elegida ? null : elegida;
+      actualizarResumen();
+      if (hayPlanActivo()) {
+        registrarEvento(
+          "puente-pareja-elegido",
+          `${estado.pareja.p1.actual || "-"}/${estado.pareja.p1.destino || "-"}+${estado.pareja.p2.actual || "-"}/${estado.pareja.p2.destino || "-"}`
+        );
+      }
+      return;
+    }
+
     // Si vuelves a pulsar la misma tarjeta, se desmarca; si no, se selecciona
     estado.actual = estado.actual === elegida ? null : elegida;
     actualizarBotones(botonesActual, "current", estado.actual);
@@ -3883,6 +4693,30 @@ botonesActual.forEach((boton) => {
 botonesDestino.forEach((boton) => {
   boton.addEventListener("click", () => {
     const elegida = boton.dataset.target;
+    if (estado.modoPareja) {
+      const clavePersona = estado.personaActiva === 1 ? "p1" : "p2";
+      const obj = estado.pareja[clavePersona];
+      obj.destino = obj.destino === elegida ? null : elegida;
+
+      // Si Persona 1 acaba de elegir destino y Persona 2 aún no tiene nada, facilitamos el turno a Persona 2
+      if (
+        estado.personaActiva === 1 &&
+        obj.destino &&
+        !tieneSeleccionPersona(estado.pareja.p2)
+      ) {
+        estado.personaActiva = 2;
+      }
+
+      actualizarResumen();
+      if (hayPlanActivo()) {
+        registrarEvento(
+          "puente-pareja-elegido",
+          `${estado.pareja.p1.actual || "-"}/${estado.pareja.p1.destino || "-"}+${estado.pareja.p2.actual || "-"}/${estado.pareja.p2.destino || "-"}`
+        );
+      }
+      return;
+    }
+
     estado.destino = estado.destino === elegida ? null : elegida;
     actualizarBotones(botonesDestino, "target", estado.destino);
     actualizarResumen();
@@ -3893,9 +4727,9 @@ botonesDestino.forEach((boton) => {
 });
 
 botonSiguienteFase.addEventListener("click", () => {
-  if (!estado.actual || !estado.destino) return;
+  if (!hayPlanActivo()) return;
 
-  estado.recetaActual = construirReceta(estado.actual, estado.destino);
+  estado.recetaActual = construirRecetaActiva();
   pintarReceta(estado.recetaActual);
   estado.recetaVisible = true;
   botonSiguienteFase.setAttribute("aria-expanded", "true");
@@ -4011,7 +4845,11 @@ function construirTextoCompartirPlan(pelicula) {
     lineas.push(`📺 Disponible en: ${plataformas.join(", ")}`);
   }
 
-  if (estado.actual && estado.destino && EMOCIONES_ACTUALES[estado.actual] && DESTINOS_EMOCIONALES[estado.destino]) {
+  if (estado.modoPareja && hayPlanActivo()) {
+    const recetaDoble = construirRecetaPareja(estado.pareja.p1, estado.pareja.p2);
+    lineas.push(`👥 Plan para 2: ${recetaDoble.titulo}`);
+    lineas.push(`   ${recetaDoble.subtitulo}`);
+  } else if (estado.actual && estado.destino && EMOCIONES_ACTUALES[estado.actual] && DESTINOS_EMOCIONALES[estado.destino]) {
     const origen = EMOCIONES_ACTUALES[estado.actual].nombre;
     const destino = DESTINOS_EMOCIONALES[estado.destino].nombre;
     lineas.push(`💛 Plan: ${origen} ➔ ${destino}`);
@@ -4144,6 +4982,76 @@ if (botonCompartirDialog) {
   botonCompartirDialog.addEventListener("click", compartirPlanActual);
 }
 
+/* Compartir plan doble directamente desde el resumen del Puente Emocional (Fase 29) */
+let temporizadorCompartirDoble = null;
+
+async function compartirPlanDoble() {
+  if (!estado.modoPareja || !hayPlanActivo()) return;
+
+  const recetaDoble = construirRecetaPareja(estado.pareja.p1, estado.pareja.p2);
+  const enlaceDirecto = construirEnlaceDirectoPlan(null, false);
+  const texto = [
+    `👥 Plan para 2 en El Plan Diario: ${recetaDoble.titulo}`,
+    `• Persona 1: ${formatearResumenPersona(estado.pareja.p1)}`,
+    `• Persona 2: ${formatearResumenPersona(estado.pareja.p2)}`,
+    "",
+    `✨ ${recetaDoble.explicacionPareja}`,
+    `🎬 Ábrelo aquí: ${enlaceDirecto}`
+  ].join("\n");
+
+  registrarEvento("compartir-plan-pareja", recetaDoble.titulo);
+
+  const confirmarBotonDoble = (etiqueta, aviso) => {
+    if (!botonCompartirPlanDoble) return;
+    clearTimeout(temporizadorCompartirDoble);
+    botonCompartirPlanDoble.setAttribute("data-copied", "");
+    botonCompartirPlanDoble.textContent = etiqueta;
+    anunciarAccesible(aviso);
+    temporizadorCompartirDoble = setTimeout(() => {
+      botonCompartirPlanDoble.removeAttribute("data-copied");
+      botonCompartirPlanDoble.textContent = "Compartir plan doble";
+    }, 2500);
+  };
+
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({
+        title: `Plan para 2: ${recetaDoble.titulo} — El Plan Diario`,
+        text: texto
+      });
+      confirmarBotonDoble("✓ ¡Plan doble compartido!", "Plan para 2 personas compartido.");
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
+  }
+
+  let copiado = false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(texto);
+      copiado = true;
+    } else {
+      copiado = copiarConRespaldoLegacy(texto);
+    }
+  } catch {
+    copiado = copiarConRespaldoLegacy(texto);
+  }
+
+  if (copiado) {
+    confirmarBotonDoble(
+      "✓ ¡Enlace doble copiado!",
+      "Enlace del plan para 2 personas copiado al portapapeles."
+    );
+  } else {
+    mostrarToast("⚠️ No se pudo copiar el enlace del plan doble.");
+  }
+}
+
+if (botonCompartirPlanDoble) {
+  botonCompartirPlanDoble.addEventListener("click", compartirPlanDoble);
+}
+
 /* ==========================================================================
    FASE 20: ENLACES DIRECTOS (DEEP LINKING) E IMAGEN «ENTRADA DE CINE»
    ==========================================================================
@@ -4166,11 +5074,27 @@ function construirEnlaceDirectoPlan(pelicula = null, usarOrigenActual = false) {
     : `${URL_PUBLICA_PLAN_DIARIO}/`;
 
   const params = new URLSearchParams();
-  if (estado.actual && EMOCIONES_ACTUALES[estado.actual]) {
-    params.set("de", estado.actual);
-  }
-  if (estado.destino && DESTINOS_EMOCIONALES[estado.destino]) {
-    params.set("a", estado.destino);
+  if (estado.modoPareja) {
+    params.set("modo", "pareja");
+    if (estado.pareja.p1.actual && EMOCIONES_ACTUALES[estado.pareja.p1.actual]) {
+      params.set("p1de", estado.pareja.p1.actual);
+    }
+    if (estado.pareja.p1.destino && DESTINOS_EMOCIONALES[estado.pareja.p1.destino]) {
+      params.set("p1a", estado.pareja.p1.destino);
+    }
+    if (estado.pareja.p2.actual && EMOCIONES_ACTUALES[estado.pareja.p2.actual]) {
+      params.set("p2de", estado.pareja.p2.actual);
+    }
+    if (estado.pareja.p2.destino && DESTINOS_EMOCIONALES[estado.pareja.p2.destino]) {
+      params.set("p2a", estado.pareja.p2.destino);
+    }
+  } else {
+    if (estado.actual && EMOCIONES_ACTUALES[estado.actual]) {
+      params.set("de", estado.actual);
+    }
+    if (estado.destino && DESTINOS_EMOCIONALES[estado.destino]) {
+      params.set("a", estado.destino);
+    }
   }
 
   const item = pelicula ? normalizarItemTMDB(pelicula) : null;
@@ -4202,24 +5126,42 @@ function sincronizarUrlActual() {
 }
 
 /**
- * Lee los parámetros ?de=...&a=...&tipo=...&peli=... al abrir un enlace compartido.
+ * Lee los parámetros ?de=...&a=... (o ?modo=pareja&p1de=...&p1a=...&p2de=...&p2a=...) al abrir un enlace compartido.
  */
 async function aplicarEnlaceDirectoInicial() {
   const params = new URLSearchParams(window.location.search);
+  const modo = params.get("modo");
   const de = params.get("de");
   const a = params.get("a");
+  const p1de = params.get("p1de");
+  const p1a = params.get("p1a");
+  const p2de = params.get("p2de");
+  const p2a = params.get("p2a");
   const tipo = params.get("tipo");
   const peliParam = params.get("peli");
+
+  const esModoParejaUrl = modo === "pareja";
+  const p1DeValido = p1de && EMOCIONES_ACTUALES[p1de] ? p1de : null;
+  const p1AValido = p1a && DESTINOS_EMOCIONALES[p1a] ? p1a : null;
+  const p2DeValido = p2de && EMOCIONES_ACTUALES[p2de] ? p2de : null;
+  const p2AValido = p2a && DESTINOS_EMOCIONALES[p2a] ? p2a : null;
 
   const tieneDeValido = Boolean(de && EMOCIONES_ACTUALES[de]);
   const tieneAValido = Boolean(a && DESTINOS_EMOCIONALES[a]);
   const tieneTipoValido = tipo === "movie" || tipo === "tv" || tipo === "all";
   const peliId = peliParam && /^\d+$/.test(peliParam) ? Number(peliParam) : null;
 
-  if (!tieneDeValido && !tieneAValido && !tieneTipoValido && !peliId) {
+  if (
+    !esModoParejaUrl &&
+    !tieneDeValido &&
+    !tieneAValido &&
+    !tieneTipoValido &&
+    !peliId
+  ) {
     return;
   }
 
+  let puenteCompleto = false;
   inicializandoDesdeUrl = true;
   try {
     if (tieneTipoValido) {
@@ -4230,21 +5172,33 @@ async function aplicarEnlaceDirectoInicial() {
       actualizarTextosPorFormato();
     }
 
-    if (tieneDeValido) {
-      estado.actual = de;
-      actualizarBotones(botonesActual, "current", estado.actual);
-    }
+    if (esModoParejaUrl) {
+      estado.modoPareja = true;
+      estado.pareja.p1 = { actual: p1DeValido, destino: p1AValido };
+      estado.pareja.p2 = { actual: p2DeValido, destino: p2AValido };
+      estado.personaActiva =
+        tieneSeleccionPersona(estado.pareja.p1) && !tieneSeleccionPersona(estado.pareja.p2)
+          ? 2
+          : 1;
+      puenteCompleto = hayPlanActivo();
+    } else {
+      if (tieneDeValido) {
+        estado.actual = de;
+        actualizarBotones(botonesActual, "current", estado.actual);
+      }
 
-    if (tieneAValido) {
-      estado.destino = a;
-      actualizarBotones(botonesDestino, "target", estado.destino);
+      if (tieneAValido) {
+        estado.destino = a;
+        actualizarBotones(botonesDestino, "target", estado.destino);
+      }
+      puenteCompleto = Boolean(tieneDeValido && tieneAValido);
     }
 
     actualizarResumen();
 
-    // Si llegan las dos emociones, desplegamos la receta automáticamente
-    if (tieneDeValido && tieneAValido) {
-      estado.recetaActual = construirReceta(estado.actual, estado.destino);
+    // Si llega un plan completo (individual o 2 personas), desplegamos la receta automáticamente
+    if (puenteCompleto) {
+      estado.recetaActual = construirRecetaActiva();
       pintarReceta(estado.recetaActual);
       estado.recetaVisible = true;
       botonSiguienteFase.setAttribute("aria-expanded", "true");
@@ -4261,7 +5215,7 @@ async function aplicarEnlaceDirectoInicial() {
   const puedeConsultarTmdb = Boolean(obtenerLlaveTmdb() || usarProxyServidor());
 
   // Cargamos la cartelera en segundo plano si hay puente completo y conexión TMDB
-  if (tieneDeValido && tieneAValido && puedeConsultarTmdb) {
+  if (puenteCompleto && puedeConsultarTmdb) {
     buscarPeliculasEnTMDB(1);
   }
 
@@ -4741,7 +5695,28 @@ async function dibujarEntradaDeCineEnCanvas(pelicula) {
   let yTalon = yPerforacion + 66;
   ctx.textAlign = "center";
 
-  if (
+  if (estado.modoPareja && hayPlanActivo()) {
+    const recetaDoble = construirRecetaPareja(estado.pareja.p1, estado.pareja.p2);
+    ctx.fillStyle = paleta.tintaSuave;
+    ctx.font = '600 22px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText("PLAN PARA 2 · PUNTO MEDIO", ancho / 2, yTalon);
+
+    const textoPuente = recetaDoble.titulo;
+    ctx.font = '700 32px "DM Sans", system-ui, sans-serif';
+    const anchoTexto = ctx.measureText(textoPuente).width;
+    const pillW = Math.min(wContenido - 40, anchoTexto + 76);
+    const pillH = 68;
+    const pillX = (ancho - pillW) / 2;
+    const pillY = yTalon + 22;
+
+    trazarRectRedondeado(ctx, pillX, pillY, pillW, pillH, 999);
+    ctx.fillStyle = paleta.acento;
+    ctx.fill();
+
+    ctx.fillStyle = paleta.acentoTexto;
+    ctx.fillText(textoPuente, ancho / 2, pillY + 45);
+    yTalon = pillY + pillH + 58;
+  } else if (
     estado.actual &&
     estado.destino &&
     EMOCIONES_ACTUALES[estado.actual] &&
@@ -4896,8 +5871,8 @@ radiosTipoContenido.forEach((radio) => {
     estado.tipoContenido = radio.value;
     actualizarTextosPorFormato();
     sincronizarUrlActual();
-    if (estado.actual && estado.destino && estado.recetaVisible) {
-      estado.recetaActual = construirReceta(estado.actual, estado.destino);
+    if (hayPlanActivo() && estado.recetaVisible) {
+      estado.recetaActual = construirRecetaActiva();
       pintarReceta(estado.recetaActual);
     }
     const etiquetaToast =
@@ -5113,6 +6088,9 @@ botonCambiarEmociones.addEventListener("click", () => {
 botonReiniciar.addEventListener("click", () => {
   estado.actual = null;
   estado.destino = null;
+  estado.pareja.p1 = { actual: null, destino: null };
+  estado.pareja.p2 = { actual: null, destino: null };
+  estado.personaActiva = 1;
   estado.notaMinimaPersonalizada = null;
   limpiarFiltrosMagicos();
   actualizarBotones(botonesActual, "current", null);
@@ -5242,6 +6220,7 @@ async function activarPlanSorpresaHoy() {
   const pool = opcionesDisponibles.length > 0 ? opcionesDisponibles : PUENTES_SORPRESA_ACOGEDORES;
   const elegido = pool[Math.floor(Math.random() * pool.length)];
 
+  estado.modoPareja = false;
   estado.actual = elegido.actual;
   estado.destino = elegido.destino;
   estado.notaMinimaPersonalizada = null;
@@ -5312,6 +6291,7 @@ if (botonSorprendemeHoy) {
 async function activarAccesoRapidoEmocion(de, a) {
   if (!EMOCIONES_ACTUALES[de] || !DESTINOS_EMOCIONALES[a]) return;
 
+  estado.modoPareja = false;
   estado.actual = de;
   estado.destino = a;
   estado.notaMinimaPersonalizada = null;
@@ -5353,6 +6333,7 @@ const botonesAtajoRapido = document.querySelectorAll(".quick-shortcut-btn");
 function sincronizarAtajosRapidos() {
   botonesAtajoRapido.forEach((boton) => {
     const activo =
+      !estado.modoPareja &&
       boton.dataset.shortcutDe === estado.actual &&
       boton.dataset.shortcutA === estado.destino;
     boton.setAttribute("aria-pressed", activo ? "true" : "false");

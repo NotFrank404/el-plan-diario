@@ -327,6 +327,59 @@
           </footer>
         </article>
       </section>
+
+      <!-- ========================================================== -->
+      <!-- MODO 2 PERSONAS / EN PAREJA (FASE 29)                      -->
+      <!-- AQUÍ PUEDES CAMBIAR LOS TEXTOS DEL SELECTOR PARA 2 PERSONAS -->
+      <!-- ========================================================== -->
+      <section class="duo-mode-bar" aria-label="Modo Plan para 2 personas">
+        <div class="duo-mode-top">
+          <div class="duo-mode-toggle-wrap">
+            <input
+              type="checkbox"
+              id="duo-mode-toggle"
+              class="duo-mode-switch"
+              switch
+              aria-describedby="duo-mode-hint"
+            />
+            <label for="duo-mode-toggle" class="duo-mode-label">
+              Plan para 2 personas / En pareja
+            </label>
+          </div>
+          <p id="duo-mode-hint" class="duo-mode-hint">
+            Elegid cada uno cómo estáis o qué os apetece y calculamos el punto medio.
+          </p>
+        </div>
+
+        <!-- Selector de turno Persona 1 / Persona 2 (visible cuando el modo está activo) -->
+        <div id="duo-person-panel" class="duo-person-panel" hidden>
+          <div class="duo-person-tabs" role="group" aria-label="¿Quién elige ahora?">
+            <button
+              type="button"
+              id="duo-person-1-btn"
+              class="duo-person-btn"
+              data-duo-person="1"
+              aria-pressed="true"
+            >
+              <span class="duo-person-tag">Persona 1</span>
+              <span id="duo-person-1-summary" class="duo-person-summary">Sin elegir</span>
+            </button>
+            <button
+              type="button"
+              id="duo-person-2-btn"
+              class="duo-person-btn"
+              data-duo-person="2"
+              aria-pressed="false"
+            >
+              <span class="duo-person-tag">Persona 2</span>
+              <span id="duo-person-2-summary" class="duo-person-summary">Sin elegir</span>
+            </button>
+          </div>
+          <p id="duo-turn-instruction" class="duo-turn-instruction" aria-live="polite">
+            Turno de <strong>Persona 1</strong>: marca cómo estás (Paso 1), qué te apetece (Paso 2), o ambos.
+          </p>
+        </div>
+      </section>
       <!-- ========================================== -->
       <!-- ZONA 2: PASO 1 - ¿CÓMO ESTÁS HOY?          -->
       <!-- ========================================== -->
@@ -470,17 +523,17 @@
           <h2 id="bridge-heading">Elige dos emociones</h2>
         </div>
 
-        <!-- Cápsulas visuales que muestran la conexión: [Ahora] -> [Destino] -->
+        <!-- Cápsulas visuales que muestran la conexión: [Ahora] -> [Destino] (o Persona 1 + Persona 2) -->
         <div class="bridge-capsules">
           <div id="capsule-current" class="bridge-capsule is-empty">
-            <span class="capsule-label">Ahora</span>
+            <span id="capsule-current-label" class="capsule-label">Ahora</span>
             <span id="capsule-current-value" class="capsule-value">Sin elegir</span>
           </div>
 
-          <span class="bridge-arrow" aria-hidden="true">➔</span>
+          <span id="bridge-arrow" class="bridge-arrow" aria-hidden="true">➔</span>
 
           <div id="capsule-target" class="bridge-capsule is-empty">
-            <span class="capsule-label">Destino</span>
+            <span id="capsule-target-label" class="capsule-label">Destino</span>
             <span id="capsule-target-value" class="capsule-value">Sin elegir</span>
           </div>
         </div>
@@ -501,6 +554,9 @@
             disabled
           >
             Ver mi receta
+          </button>
+          <button type="button" id="share-duo-plan-btn" class="btn-secondary" hidden>
+            Compartir plan doble
           </button>
           <button type="button" id="reset-btn" class="btn-secondary" hidden>
             Reiniciar

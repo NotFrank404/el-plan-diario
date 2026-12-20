@@ -37,8 +37,8 @@
 | **Fase 26** *(Día 5)* | **Confianza y legalidad: Privacidad, Acerca de y Buzón de sugerencias** 📄 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Crea `privacidad.html`, `sobre.html` y formulario de contacto/sugerencias con Netlify Forms, enlazados en el pie de página. |
 | **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
 | **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
-| **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
-| **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época** 💎 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*. |
+| **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
+| **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época** 💎 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*. |
 | **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
 | **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
 | **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
@@ -274,13 +274,12 @@
 
 ---
 
-### ⬜ Fase 29 (Día 8): Función viral: «Modo 2 personas / En pareja» — PENDIENTE
-- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
-- **Alcance:**
-  1. Añadir un selector discreto en la zona del Puente Emocional para activar **«Plan para 2 personas»** (Persona 1 y Persona 2 eligen su estado actual o destino deseado).
-  2. Calcular en `app.js` un **Puente Punto Medio** combinando o equilibrando géneros ideales y evitando conflictos entre ambos estados, explicando en 1 frase por qué es buena idea para los dos.
-  3. Permitir compartir ese plan doble con enlace directo.
-- **Verificación:** Probar combinaciones distintas de 2 personas en Modo Día/Noche y móvil (`390×844`), y subir a GitHub.
+### ✅ Fase 29 (Día 8): Función viral: «Modo 2 personas / En pareja» — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
+- **Qué hace:**
+  1. Añade el selector discreto **«Plan para 2 personas / En pareja»** (`<input type="checkbox" switch>` con polyfill condicional `input-switch-polyfill`) y el panel de turno **Persona 1 / Persona 2** justo sobre el Paso 1, mostrando insignias `P1`, `P2` y `1+2` en las tarjetas de emociones.
+  2. Calcula en `app.js` (`construirRecetaPareja` + `PUNTOS_MEDIOS_DESTINOS`) un **Puente Punto Medio** equilibrado para las 15 combinaciones de destinos (más coincidencia directa), evitando conflictos entre géneros ideales y evitados, y explicando en 1 frase por qué es buena idea para los dos.
+  3. Sincroniza y permite compartir el plan doble con enlace directo (`?modo=pareja&p1de=...&p1a=...&p2de=...&p2a=...`) mediante el botón **«Compartir plan doble»**, la ficha de detalles y la imagen *Entrada de cine*, verificado en Modo Día, Modo Cine Nocturno y móvil (`390×844`).
 
 ---
 
