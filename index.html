@@ -297,34 +297,55 @@
 
     <main id="contenido-principal" class="planner" tabindex="-1">
       <!-- ========================================================== -->
-      <!-- BLOQUE COMPACTO «EL PLAN DEL DÍA» (FASE 24)                -->
+      <!-- BLOQUE DESTACADO «EL PLAN DEL DÍA» (FASE 24 + MEJORA F30)  -->
       <!-- Cambia automáticamente una vez al día para todas las visitas -->
       <!-- ========================================================== -->
       <section class="daily-plan-section" aria-labelledby="daily-plan-heading">
         <article id="daily-plan-card" class="daily-plan-card">
-          <header class="daily-plan-header">
-            <div class="daily-plan-topline">
-              <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DEL PLAN DIARIO -->
-              <span class="daily-plan-eyebrow">El Plan del Día</span>
-              <span id="daily-plan-date" class="daily-plan-date">Hoy</span>
-              <span id="daily-plan-bridge" class="daily-plan-bridge"></span>
-            </div>
-            <div class="daily-plan-title-row">
-              <h2 id="daily-plan-heading" class="daily-plan-title">Cargando recomendación de hoy...</h2>
-              <span id="daily-plan-meta" class="daily-plan-meta"></span>
-            </div>
-          </header>
+          <!-- Póster protagonista clicable (se rellena automáticamente desde TMDB) -->
+          <button
+            type="button"
+            id="daily-plan-poster-btn"
+            class="daily-plan-poster-btn"
+            aria-label="Abrir ficha de El Plan del Día"
+            hidden
+          >
+            <img
+              id="daily-plan-poster-img"
+              class="daily-plan-poster"
+              alt=""
+              width="342"
+              height="513"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </button>
 
-          <p id="daily-plan-pitch" class="daily-plan-pitch"></p>
+          <div class="daily-plan-content">
+            <header class="daily-plan-header">
+              <div class="daily-plan-topline">
+                <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DEL PLAN DIARIO -->
+                <span class="daily-plan-eyebrow">★ El Plan del Día</span>
+                <span id="daily-plan-date" class="daily-plan-date">Hoy</span>
+                <span id="daily-plan-bridge" class="daily-plan-bridge"></span>
+              </div>
+              <div class="daily-plan-title-row">
+                <h2 id="daily-plan-heading" class="daily-plan-title">Cargando recomendación de hoy...</h2>
+                <span id="daily-plan-meta" class="daily-plan-meta"></span>
+              </div>
+            </header>
 
-          <footer class="daily-plan-actions">
-            <button type="button" id="daily-plan-open-btn" class="btn-primary btn-small">
-              Ver ficha de hoy
-            </button>
-            <button type="button" id="daily-plan-explore-btn" class="btn-secondary btn-small">
-              Ver más de este plan
-            </button>
-          </footer>
+            <p id="daily-plan-pitch" class="daily-plan-pitch"></p>
+
+            <footer class="daily-plan-actions">
+              <button type="button" id="daily-plan-open-btn" class="btn-primary">
+                Ver ficha de hoy
+              </button>
+              <button type="button" id="daily-plan-explore-btn" class="btn-secondary">
+                Ver más de este plan
+              </button>
+            </footer>
+          </div>
         </article>
       </section>
 
@@ -1059,7 +1080,50 @@
               </div>
             </fieldset>
 
-            <!-- Filtro 4: País para plataformas de streaming (Fase 19) -->
+            <!-- Filtro 4: Época / Década (Fase 30) -->
+            <fieldset class="filter-fieldset">
+              <legend class="filter-legend">Época</legend>
+              <div class="filter-chips-row">
+                <div class="filter-chip-item">
+                  <input type="radio" id="era-any" name="filter-era" value="cualquiera" class="visually-hidden" checked />
+                  <label for="era-any" class="filter-chip-label">Cualquiera</label>
+                </div>
+                <div class="filter-chip-item">
+                  <input type="radio" id="era-recent" name="filter-era" value="recientes" class="visually-hidden" />
+                  <label for="era-recent" class="filter-chip-label">Recientes (2018+)</label>
+                </div>
+                <div class="filter-chip-item">
+                  <input type="radio" id="era-2000s" name="filter-era" value="2000s" class="visually-hidden" />
+                  <label for="era-2000s" class="filter-chip-label">2000–2017</label>
+                </div>
+                <div class="filter-chip-item">
+                  <input type="radio" id="era-classics" name="filter-era" value="clasicos" class="visually-hidden" />
+                  <label for="era-classics" class="filter-chip-label">Clásicos (antes del 2000)</label>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Filtro 5: Solo joyas ocultas (Fase 30) -->
+            <fieldset class="filter-fieldset filter-fieldset-gems">
+              <legend class="filter-legend">Descubrimiento</legend>
+              <div class="filter-switch-row">
+                <input
+                  type="checkbox"
+                  id="filter-hidden-gems"
+                  class="filter-switch-input"
+                  switch
+                  aria-describedby="filter-hidden-gems-hint"
+                />
+                <label for="filter-hidden-gems" class="filter-switch-label">
+                  Solo joyas ocultas
+                </label>
+              </div>
+              <p id="filter-hidden-gems-hint" class="filter-inline-hint">
+                Prioriza títulos con nota alta pero menos masivos para salir de los éxitos de siempre.
+              </p>
+            </fieldset>
+
+            <!-- Filtro 6: País para plataformas de streaming (Fase 19) -->
             <fieldset class="filter-fieldset filter-fieldset-streaming">
               <legend class="filter-legend">País para streaming</legend>
               <div class="filter-country-row">

@@ -38,8 +38,8 @@
 | **Fase 27** *(Día 6)* | **Analítica sin cookies y rastreo de campañas (`UTM`)** 📊 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Integra analítica gratuita sin cookies (GoatCounter / Cloudflare Web Analytics) y eventos clave + lectura de `utm_source`/`utm_campaign`. |
 | **Fase 28** *(Día 7)* | **Limpieza final, auditoría móvil, Search Console y lanzamiento suave** 🚀 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Limpia restos CSS antiguos, optimiza carga móvil (`360px–390px`), publica en Netlify, registra Google Search Console y abre puertas a las primeras visitas. |
 | **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
-| **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época** 💎 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*. |
-| **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
+| **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época + «El Plan del Día» destacado** 💎 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*, y destaca «El Plan del Día» con póster grande clicable. |
+| **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
 | **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
 | **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
 | **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
@@ -283,12 +283,12 @@
 
 ---
 
-### ⬜ Fase 30 (Día 9): Recomendaciones más finas: «Joyas ocultas» y filtro por época — PENDIENTE
-- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
-- **Alcance:**
-  1. Añadir dentro del modal **«Filtros opcionales»** un selector de **Época** (*Cualquiera*, *Recientes (2018+)*, *2000–2017*, *Clásicos (antes del 2000)*) conectado a `primary_release_date` / `first_air_date` en TMDB.
-  2. Añadir un interruptor **«Solo joyas ocultas»** que prioriza títulos muy bien valorados con menos popularidad masiva (`vote_count` acotado y `vote_average` alto) para sorprender a cinéfilos o evitar repetir los éxitos de siempre.
-- **Verificación:** Probar ambos filtros combinados con plataformas, Modo Películas/Series y contador de filtros activos en local; subir a GitHub.
+### ✅ Fase 30 (Día 9): Recomendaciones más finas: «Joyas ocultas» y filtro por época + «El Plan del Día» destacado — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`, `netlify/functions/tmdb.mjs`
+- **Qué hace:**
+  1. Añade dentro del modal **«Filtros opcionales»** un selector de **Época** (*Cualquiera*, *Recientes (2018+)*, *2000–2017*, *Clásicos (antes del 2000)*) conectado a `primary_release_date` (películas) y `first_air_date` (series) en TMDB, tanto en modo individual como en modo pareja.
+  2. Añade el interruptor nativo **«Solo joyas ocultas»** (`<input type="checkbox" switch>`) que prioriza títulos con nota alta y volumen de votos acotado (`vote_count.lte` y `vote_average.desc`), actualizando la caché `Netlify-Vary` en `netlify/functions/tmdb.mjs` y el contador/limpieza de filtros activos.
+  3. Rediseña y destaca **«El Plan del Día»** en portada con marco editorial acentuado, título más grande y póster clicable en alta nitidez (`w342`/`w500`, `188×281px` en escritorio y centrado en móvil) que abre directamente la ficha de la película del día.
 
 ---
 

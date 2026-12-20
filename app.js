@@ -585,6 +585,28 @@ const FILTROS_MAGICOS = {
       evitarForzado: [27, 80, 10752, 53],
       notaTexto: "Priorizamos cine familiar y animación apto para ver en compañía de todos."
     }
+  },
+  // Fase 30: Filtro de época / década (conectado a primary_release_date / first_air_date en TMDB)
+  epoca: {
+    cualquiera: { etiqueta: "", fechaGte: null, fechaLte: null },
+    recientes: {
+      etiqueta: "🗓️ Recientes (2018+)",
+      fechaGte: "2018-01-01",
+      fechaLte: null,
+      notaTexto: "Nos centramos en estrenos recientes a partir de 2018."
+    },
+    "2000s": {
+      etiqueta: "🗓️ 2000–2017",
+      fechaGte: "2000-01-01",
+      fechaLte: "2017-12-31",
+      notaTexto: "Viajamos a títulos estrenados entre 2000 y 2017."
+    },
+    clasicos: {
+      etiqueta: "🎞️ Clásicos (antes del 2000)",
+      fechaGte: null,
+      fechaLte: "1999-12-31",
+      notaTexto: "Buscamos clásicos estrenados antes del año 2000."
+    }
   }
 };
 
@@ -606,6 +628,8 @@ const estado = {
     tiempo: "cualquiera",
     energia: "cualquiera",
     compania: "cualquiera",
+    epoca: "cualquiera",
+    joyasOcultas: false,
     pais: "ES",
     plataformas: []
   },
@@ -739,6 +763,8 @@ const contadorNavBotiquin = document.getElementById("hero-botiquin-count");
 const radiosFiltroTiempo = document.querySelectorAll('input[name="filter-time"]');
 const radiosFiltroEnergia = document.querySelectorAll('input[name="filter-energy"]');
 const radiosFiltroCompania = document.querySelectorAll('input[name="filter-company"]');
+const radiosFiltroEpoca = document.querySelectorAll('input[name="filter-era"]');
+const switchJoyasOcultas = document.getElementById("filter-hidden-gems");
 const selectPaisStreaming = document.getElementById("filter-country-select");
 const checkboxesPlataformas = document.querySelectorAll('input[name="filter-platform"]');
 const badgeFiltrosActivos = document.getElementById("active-filters-badge");
@@ -888,6 +914,13 @@ function construirReceta(actualId, destinoId) {
   }
 
   // 5. Resumen legible de los Toques Mágicos activos
+  const filtroEpoca = FILTROS_MAGICOS.epoca[estado.filtros.epoca] || FILTROS_MAGICOS.epoca.cualquiera;
+  const esJoyasOcultas = Boolean(estado.filtros.joyasOcultas);
+  const etiquetaJoyas = esJoyasOcultas ? "💎 Solo joyas ocultas" : "";
+  const notaJoyas = esJoyasOcultas
+    ? "Activamos el modo joyas ocultas: títulos con nota alta y menos masivos para descubrir algo distinto."
+    : "";
+
   const etiquetaTiempo = esSoloTv
     ? filtroTiempo.etiquetaTv || filtroTiempo.etiqueta
     : filtroTiempo.etiqueta;
@@ -907,6 +940,8 @@ function construirReceta(actualId, destinoId) {
     etiquetaTiempo,
     filtroEnergia.etiqueta,
     filtroCompania.etiqueta,
+    filtroEpoca.etiqueta,
+    etiquetaJoyas,
     etiquetaPlataformas
   ].filter(Boolean);
 
@@ -914,6 +949,8 @@ function construirReceta(actualId, destinoId) {
     filtroTiempo.notaTexto,
     filtroEnergia.notaTexto,
     filtroCompania.notaTexto,
+    filtroEpoca.notaTexto,
+    notaJoyas,
     notaPlataformas
   ].filter(Boolean);
 
@@ -931,8 +968,8 @@ function construirReceta(actualId, destinoId) {
     estado.filtros.plataformas.length > 0 ? estado.filtros.plataformas.join("|") : "";
   const withWatchMonetization = withWatchProviders ? "flatrate|free|ads" : "";
 
-  const sortByCine = ajuste.sortBy || "popularity.desc";
-  const sortByTv =
+  let sortByCine = ajuste.sortBy || "popularity.desc";
+  let sortByTv =
     baseTv.ordenPreferidoTv && actualId !== "aburrido"
       ? baseTv.ordenPreferidoTv
       : ajuste.sortBy || "popularity.desc";
@@ -940,7 +977,22 @@ function construirReceta(actualId, destinoId) {
   // Si filtra por plataformas pequeñas, relajamos votos mínimos; si ordena por nota, exigimos más votos para evitar notas infladas
   let votosMinimosCine = base.votosMinimos;
   let votosMinimosTv = baseVotosTv;
-  if (estado.filtros.plataformas.length > 0) {
+  let votosMaximosCine = null;
+  let votosMaximosTv = null;
+  let notaFinalCine = notaActiva;
+  let notaFinalTv = notaActiva;
+
+  if (esJoyasOcultas) {
+    // Modo «Solo joyas ocultas» (Fase 30): nota alta con votos acotados para evitar los éxitos masivos
+    sortByCine = "vote_average.desc";
+    sortByTv = "vote_average.desc";
+    notaFinalCine = Math.max(notaActiva, 7.4);
+    notaFinalTv = Math.max(notaActiva, 7.5);
+    votosMinimosCine = estado.filtros.plataformas.length > 0 ? 35 : 60;
+    votosMaximosCine = estado.filtros.plataformas.length > 0 ? 2500 : 1800;
+    votosMinimosTv = estado.filtros.plataformas.length > 0 ? 20 : 30;
+    votosMaximosTv = estado.filtros.plataformas.length > 0 ? 1300 : 900;
+  } else if (estado.filtros.plataformas.length > 0) {
     votosMinimosCine = Math.max(100, Math.round(votosMinimosCine * 0.4));
     votosMinimosTv = Math.max(80, Math.round(votosMinimosTv * 0.4));
   } else {
@@ -953,6 +1005,12 @@ function construirReceta(actualId, destinoId) {
           ? Math.max(votosMinimosTv, 350)
           : Math.max(votosMinimosTv, 550);
     }
+  }
+
+  // Los clásicos anteriores al 2000 suelen tener menos votos totales en TMDB
+  if (!esJoyasOcultas && estado.filtros.epoca === "clasicos") {
+    votosMinimosCine = Math.min(votosMinimosCine, 250);
+    votosMinimosTv = Math.min(votosMinimosTv, 90);
   }
 
   const keywordsEvitar = KEYWORDS_EVITAR_POR_DESTINO[destinoId] || "";
@@ -1004,8 +1062,11 @@ function construirReceta(actualId, destinoId) {
       with_genres: idealesIds.join("|"),
       without_genres: evitarIds.join(","),
       without_keywords: keywordsEvitar,
-      vote_average_gte: notaActiva,
+      vote_average_gte: notaFinalCine,
       vote_count_gte: votosMinimosCine,
+      vote_count_lte: votosMaximosCine,
+      primary_release_date_gte: filtroEpoca.fechaGte,
+      primary_release_date_lte: filtroEpoca.fechaLte,
       with_runtime_gte: runtimeGte,
       with_runtime_lte: runtimeLte,
       watch_region: watchRegion,
@@ -1018,8 +1079,11 @@ function construirReceta(actualId, destinoId) {
       with_genres: idealesTvIds.join("|"),
       without_genres: evitarTvIds.join(","),
       without_keywords: keywordsEvitar,
-      vote_average_gte: notaActiva,
+      vote_average_gte: notaFinalTv,
       vote_count_gte: votosMinimosTv,
+      vote_count_lte: votosMaximosTv,
+      first_air_date_gte: filtroEpoca.fechaGte,
+      first_air_date_lte: filtroEpoca.fechaLte,
       with_runtime_gte: runtimeGteTv,
       with_runtime_lte: runtimeLteTv,
       watch_region: watchRegion,
@@ -1408,10 +1472,19 @@ function construirRecetaPareja(p1, p2) {
       ? `Filtramos para mostrar títulos disponibles en ${nombresPlataformas.join(", ")} (${CONFIG_TMDB.nombrePaisStreaming}).`
       : "";
 
+  const filtroEpoca = FILTROS_MAGICOS.epoca[estado.filtros.epoca] || FILTROS_MAGICOS.epoca.cualquiera;
+  const esJoyasOcultas = Boolean(estado.filtros.joyasOcultas);
+  const etiquetaJoyas = esJoyasOcultas ? "💎 Solo joyas ocultas" : "";
+  const notaJoyas = esJoyasOcultas
+    ? "Activamos el modo joyas ocultas: títulos con nota alta y menos masivos para descubrir algo distinto."
+    : "";
+
   const etiquetasFiltros = [
     etiquetaTiempo,
     filtroEnergia.etiqueta,
     filtroCompania.etiqueta,
+    filtroEpoca.etiqueta,
+    etiquetaJoyas,
     etiquetaPlataformas
   ].filter(Boolean);
 
@@ -1419,6 +1492,8 @@ function construirRecetaPareja(p1, p2) {
     filtroTiempo.notaTexto,
     filtroEnergia.notaTexto,
     filtroCompania.notaTexto,
+    filtroEpoca.notaTexto,
+    notaJoyas,
     notaPlataformas
   ].filter(Boolean);
 
@@ -1433,13 +1508,34 @@ function construirRecetaPareja(p1, p2) {
     estado.filtros.plataformas.length > 0 ? estado.filtros.plataformas.join("|") : "";
   const withWatchMonetization = withWatchProviders ? "flatrate|free|ads" : "";
 
+  let sortByParejaCine = "popularity.desc";
+  let sortByParejaTv = "popularity.desc";
   let votosMinimosCine = Math.round((base1.votosMinimos + base2.votosMinimos) / 2);
   let votosMinimosTv = Math.round(
     ((baseTv1.votosMinimosTv || 350) + (baseTv2.votosMinimosTv || 350)) / 2
   );
-  if (estado.filtros.plataformas.length > 0) {
+  let votosMaximosCine = null;
+  let votosMaximosTv = null;
+  let notaFinalCine = notaActiva;
+  let notaFinalTv = notaActiva;
+
+  if (esJoyasOcultas) {
+    sortByParejaCine = "vote_average.desc";
+    sortByParejaTv = "vote_average.desc";
+    notaFinalCine = Math.max(notaActiva, 7.4);
+    notaFinalTv = Math.max(notaActiva, 7.5);
+    votosMinimosCine = estado.filtros.plataformas.length > 0 ? 35 : 60;
+    votosMaximosCine = estado.filtros.plataformas.length > 0 ? 2500 : 1800;
+    votosMinimosTv = estado.filtros.plataformas.length > 0 ? 20 : 30;
+    votosMaximosTv = estado.filtros.plataformas.length > 0 ? 1300 : 900;
+  } else if (estado.filtros.plataformas.length > 0) {
     votosMinimosCine = Math.max(100, Math.round(votosMinimosCine * 0.4));
     votosMinimosTv = Math.max(80, Math.round(votosMinimosTv * 0.4));
+  }
+
+  if (!esJoyasOcultas && estado.filtros.epoca === "clasicos") {
+    votosMinimosCine = Math.min(votosMinimosCine, 250);
+    votosMinimosTv = Math.min(votosMinimosTv, 90);
   }
 
   // Intercalamos imprescindibles de ambos destinos para enriquecer la cartelera doble
@@ -1489,12 +1585,15 @@ function construirRecetaPareja(p1, p2) {
     },
     parametrosTMDB: {
       language: "es-ES",
-      sort_by: "popularity.desc",
+      sort_by: sortByParejaCine,
       with_genres: idealesIds.join("|"),
       without_genres: evitarIds.join(","),
       without_keywords: KEYWORDS_EVITAR_POR_DESTINO[d1] || "",
-      vote_average_gte: notaActiva,
+      vote_average_gte: notaFinalCine,
       vote_count_gte: votosMinimosCine,
+      vote_count_lte: votosMaximosCine,
+      primary_release_date_gte: filtroEpoca.fechaGte,
+      primary_release_date_lte: filtroEpoca.fechaLte,
       with_runtime_gte: runtimeGte,
       with_runtime_lte: runtimeLte,
       watch_region: watchRegion,
@@ -1503,12 +1602,15 @@ function construirRecetaPareja(p1, p2) {
     },
     parametrosTMDBTv: {
       language: "es-ES",
-      sort_by: "popularity.desc",
+      sort_by: sortByParejaTv,
       with_genres: idealesTvIds.join("|"),
       without_genres: evitarTvIds.join(","),
       without_keywords: KEYWORDS_EVITAR_POR_DESTINO[d1] || "",
-      vote_average_gte: notaActiva,
+      vote_average_gte: notaFinalTv,
       vote_count_gte: votosMinimosTv,
+      vote_count_lte: votosMaximosTv,
+      first_air_date_gte: filtroEpoca.fechaGte,
+      first_air_date_lte: filtroEpoca.fechaLte,
       with_runtime_gte: runtimeGteTv,
       with_runtime_lte: runtimeLteTv,
       watch_region: watchRegion,
@@ -2224,13 +2326,11 @@ function actualizarTituloDocumento() {
    -------------------------------------------------------------------------- */
 
 /**
- * Indica si estamos en un entorno con servidor Netlify (/api/tmdb) o en el servidor estático local (:8080).
+ * Indica si estamos en un entorno con servidor (/api/tmdb en Netlify o servidor-local.mjs)
+ * frente a abrir el archivo suelto (file://).
  */
 function usarProxyServidor() {
-  const host = window.location.hostname;
-  const esLocalEstatico =
-    (host === "127.0.0.1" || host === "localhost") && window.location.port === "8080";
-  return !esLocalEstatico && (window.location.protocol === "https:" || window.location.protocol === "http:");
+  return window.location.protocol === "https:" || window.location.protocol === "http:";
 }
 
 /**
@@ -3055,6 +3155,24 @@ async function consultarDiscoverPorTipo(
     parametrosBase.with_watch_monetization_types =
       params.with_watch_monetization_types || "flatrate|free|ads";
   }
+  if (params.vote_count_lte) {
+    parametrosBase["vote_count.lte"] = String(params.vote_count_lte);
+  }
+  if (tipo === "movie") {
+    if (params.primary_release_date_gte) {
+      parametrosBase["primary_release_date.gte"] = params.primary_release_date_gte;
+    }
+    if (params.primary_release_date_lte) {
+      parametrosBase["primary_release_date.lte"] = params.primary_release_date_lte;
+    }
+  } else {
+    if (params.first_air_date_gte) {
+      parametrosBase["first_air_date.gte"] = params.first_air_date_gte;
+    }
+    if (params.first_air_date_lte) {
+      parametrosBase["first_air_date.lte"] = params.first_air_date_lte;
+    }
+  }
 
   let paginaCursor = Math.max(1, Number(paginaInicial) || 1);
   let totalPaginas = Math.max(1, Number(totalPaginasPrevio) || 1);
@@ -3089,14 +3207,25 @@ async function consultarDiscoverPorTipo(
   };
 
   if (paginaCursor === 1) {
-    // En Lote 1 combinamos dos perspectivas en TMDB: el orden emocional elegido + los más votados
-    await pedirPaginaDiscover(parametrosBase.sort_by, 1);
-    if (totalPaginas >= 1) {
-      const segundoOrden =
-        parametrosBase.sort_by === "vote_count.desc" ? "popularity.desc" : "vote_count.desc";
-      await pedirPaginaDiscover(segundoOrden, 1);
+    if (params.vote_count_lte) {
+      // En modo «Solo joyas ocultas» pedimos páginas 1 y 2 ordenadas por nota sin sesgar a los más votados
+      await pedirPaginaDiscover(parametrosBase.sort_by, 1);
+      if (totalPaginas >= 2 && pool.length < tamanoPoolObjetivo) {
+        await pedirPaginaDiscover(parametrosBase.sort_by, 2);
+        paginaCursor = 3;
+      } else {
+        paginaCursor = 2;
+      }
+    } else {
+      // En Lote 1 combinamos dos perspectivas en TMDB: el orden emocional elegido + los más votados
+      await pedirPaginaDiscover(parametrosBase.sort_by, 1);
+      if (totalPaginas >= 1) {
+        const segundoOrden =
+          parametrosBase.sort_by === "vote_count.desc" ? "popularity.desc" : "vote_count.desc";
+        await pedirPaginaDiscover(segundoOrden, 1);
+      }
+      paginaCursor = 2;
     }
-    paginaCursor = 2;
   } else {
     while (
       peticionesHechas < 2 &&
@@ -3136,6 +3265,24 @@ async function consultarDiscoverPorTipo(
       parametrosRespaldo.with_watch_monetization_types =
         params.with_watch_monetization_types || "flatrate|free|ads";
     }
+    if (params.vote_count_lte) {
+      parametrosRespaldo["vote_count.lte"] = String(Math.round(params.vote_count_lte * 1.4));
+    }
+    if (tipo === "movie") {
+      if (params.primary_release_date_gte) {
+        parametrosRespaldo["primary_release_date.gte"] = params.primary_release_date_gte;
+      }
+      if (params.primary_release_date_lte) {
+        parametrosRespaldo["primary_release_date.lte"] = params.primary_release_date_lte;
+      }
+    } else {
+      if (params.first_air_date_gte) {
+        parametrosRespaldo["first_air_date.gte"] = params.first_air_date_gte;
+      }
+      if (params.first_air_date_lte) {
+        parametrosRespaldo["first_air_date.lte"] = params.first_air_date_lte;
+      }
+    }
 
     const { url: urlRespaldo, opcionesFetch: opcionesRespaldo } = prepararPeticionTMDB(
       ruta,
@@ -3167,6 +3314,11 @@ async function consultarDiscoverPorTipo(
     !params.with_watch_providers &&
     !params.with_runtime_gte &&
     !params.with_runtime_lte &&
+    !params.vote_count_lte &&
+    !params.primary_release_date_gte &&
+    !params.primary_release_date_lte &&
+    !params.first_air_date_gte &&
+    !params.first_air_date_lte &&
     estado.filtros.compania !== "familia";
 
   if (esLoteInicialLimpio && sinFiltrosRestrictivos && listaImprescindibles.length > 0) {
@@ -4563,6 +4715,8 @@ function actualizarIndicadorFiltros() {
     estado.filtros.tiempo !== "cualquiera",
     estado.filtros.energia !== "cualquiera",
     estado.filtros.compania !== "cualquiera",
+    estado.filtros.epoca !== "cualquiera",
+    estado.filtros.joyasOcultas,
     estado.filtros.plataformas.length > 0
   ].filter(Boolean).length;
 
@@ -4601,11 +4755,16 @@ function limpiarFiltrosMagicos() {
   estado.filtros.tiempo = "cualquiera";
   estado.filtros.energia = "cualquiera";
   estado.filtros.compania = "cualquiera";
+  estado.filtros.epoca = "cualquiera";
+  estado.filtros.joyasOcultas = false;
   estado.filtros.plataformas = [];
 
   document.getElementById("time-any").checked = true;
   document.getElementById("energy-any").checked = true;
   document.getElementById("company-any").checked = true;
+  const radioEpocaAny = document.getElementById("era-any");
+  if (radioEpocaAny) radioEpocaAny.checked = true;
+  if (switchJoyasOcultas) switchJoyasOcultas.checked = false;
   checkboxesPlataformas.forEach((checkbox) => {
     checkbox.checked = false;
   });
@@ -5907,6 +6066,21 @@ radiosFiltroCompania.forEach((radio) => {
   });
 });
 
+/* Escuchamos el selector de época y el interruptor de joyas ocultas (Fase 30) */
+radiosFiltroEpoca.forEach((radio) => {
+  radio.addEventListener("change", () => {
+    estado.filtros.epoca = radio.value;
+    aplicarCambioFiltroMagico();
+  });
+});
+
+if (switchJoyasOcultas) {
+  switchJoyasOcultas.addEventListener("change", () => {
+    estado.filtros.joyasOcultas = switchJoyasOcultas.checked;
+    aplicarCambioFiltroMagico();
+  });
+}
+
 /* Escuchamos el selector de país y los chips de plataformas (Fase 19) */
 if (selectPaisStreaming) {
   selectPaisStreaming.addEventListener("change", () => {
@@ -6495,6 +6669,8 @@ const CATALOGO_PLAN_DEL_DIA = [
 ];
 
 const tarjetaPlanDelDia = document.getElementById("daily-plan-card");
+const botonPosterPlanDelDia = document.getElementById("daily-plan-poster-btn");
+const imgPosterPlanDelDia = document.getElementById("daily-plan-poster-img");
 const fechaPlanDelDiaEl = document.getElementById("daily-plan-date");
 const puentePlanDelDiaEl = document.getElementById("daily-plan-bridge");
 const tituloPlanDelDiaEl = document.getElementById("daily-plan-heading");
@@ -6580,20 +6756,14 @@ function pintarDatosPlanDelDia(plan, fecha, detalleTMDB = null) {
     frasePlanDelDiaEl.textContent = plan.frase;
   }
 
-  // Si TMDB devuelve póster, lo añadimos como hijo directo para activar el diseño adaptable
-  if (tarjetaPlanDelDia && detalleTMDB?.poster_path) {
-    let imgPoster = tarjetaPlanDelDia.querySelector(":scope > .daily-plan-poster");
-    if (!imgPoster) {
-      imgPoster = document.createElement("img");
-      imgPoster.className = "daily-plan-poster";
-      imgPoster.width = 185;
-      imgPoster.height = 278;
-      imgPoster.loading = "lazy";
-      imgPoster.decoding = "async";
-      tarjetaPlanDelDia.prepend(imgPoster);
-    }
-    imgPoster.src = `https://image.tmdb.org/t/p/w185${detalleTMDB.poster_path}`;
-    imgPoster.alt = `Póster de ${titulo}`;
+  // Si TMDB devuelve póster, mostramos el póster grande en alta nitidez (w342 / w500) y clicable
+  if (botonPosterPlanDelDia && imgPosterPlanDelDia && detalleTMDB?.poster_path) {
+    imgPosterPlanDelDia.src = `https://image.tmdb.org/t/p/w342${detalleTMDB.poster_path}`;
+    imgPosterPlanDelDia.srcset = `https://image.tmdb.org/t/p/w342${detalleTMDB.poster_path} 342w, https://image.tmdb.org/t/p/w500${detalleTMDB.poster_path} 500w`;
+    imgPosterPlanDelDia.sizes = "(max-width: 600px) 206px, 188px";
+    imgPosterPlanDelDia.alt = `Póster de ${titulo}`;
+    botonPosterPlanDelDia.setAttribute("aria-label", `Abrir ficha de ${titulo}`);
+    botonPosterPlanDelDia.hidden = false;
   }
 }
 
@@ -6615,17 +6785,23 @@ async function inicializarPlanDelDia() {
 
   pintarDatosPlanDelDia(plan, fecha);
 
+  const abrirFichaPlanDelDia = () => {
+    if (obtenerLlaveTmdb() || usarProxyServidor()) {
+      abrirDetallesPelicula(itemPlanDelDiaActual);
+    } else {
+      activarAccesoRapidoEmocion(plan.actual, plan.destino);
+      mostrarToast(
+        `🔑 Introduce tu API Key de TMDB para abrir la ficha completa de «${itemPlanDelDiaActual.title}».`
+      );
+    }
+  };
+
   if (botonAbrirPlanDelDia) {
-    botonAbrirPlanDelDia.addEventListener("click", () => {
-      if (obtenerLlaveTmdb() || usarProxyServidor()) {
-        abrirDetallesPelicula(itemPlanDelDiaActual);
-      } else {
-        activarAccesoRapidoEmocion(plan.actual, plan.destino);
-        mostrarToast(
-          `🔑 Introduce tu API Key de TMDB para abrir la ficha completa de «${itemPlanDelDiaActual.title}».`
-        );
-      }
-    });
+    botonAbrirPlanDelDia.addEventListener("click", abrirFichaPlanDelDia);
+  }
+
+  if (botonPosterPlanDelDia) {
+    botonPosterPlanDelDia.addEventListener("click", abrirFichaPlanDelDia);
   }
 
   if (botonExplorarPlanDelDia) {
