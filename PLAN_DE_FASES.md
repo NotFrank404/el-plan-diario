@@ -43,7 +43,7 @@
 | **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
 | **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
 | **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
-| **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
+| **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
 
 ---
 
@@ -327,10 +327,9 @@
 
 ---
 
-### ⬜ Fase 35 (Día 14): Kit de lanzamiento y primer test publicitario medible — PENDIENTE
-- **Archivos a crear / actualizar:** `KIT_LANZAMIENTO.md` (y verificación final en producción)
-- **Alcance:**
-  1. Crear `KIT_LANZAMIENTO.md` con **3 guiones cortos de 20–30 segundos** listos para grabar en TikTok, Reels y YouTube Shorts (incluyendo el gancho de *«¿No os ponéis de acuerdo en pareja?»* y la *Entrada de cine*).
-  2. Redactar textos listos para publicar en comunidades de cine/series (Reddit, X/Twitter, grupos de Telegram/WhatsApp) sin sonar a spam.
-  3. Incluir una tabla de **enlaces `UTM` ya construidos** y una guía paso a paso para lanzar tu primer test pequeño de publicidad (qué objetivo elegir, qué presupuesto mínimo probar y qué métricas mirar a los 3 días).
-- **Verificación:** Revisar todos los enlaces `UTM` funcionando en producción (`browser`), confirmar que la web está 100 % estable y subir a GitHub.
+### ✅ Fase 35 (Día 14): Kit de lanzamiento y primer test publicitario medible — COMPLETADA
+- **Archivos creados / actualizados:** `KIT_LANZAMIENTO.md`, `PLAN_DE_FASES.md`
+- **Qué hace:**
+  1. Crea `KIT_LANZAMIENTO.md` con un **Paso 0** para activar GoatCounter en 1 línea antes de promocionar, **3 guiones cortos de 20–30 segundos** listos para grabar en TikTok, Reels y YouTube Shorts (*Modo 2 personas / En pareja*, *Entrada de cine con QR* y *Atajos rápidos / Sorpréndeme hoy*), y textos naturales para comunidades (Reddit, X/Twitter, WhatsApp y Telegram).
+  2. Incluye una tabla con **13 enlaces `UTM` ya construidos** (combinando portada, `?modo=pareja` y puentes emocionales) y una guía paso a paso para lanzar el primer test publicitario pequeño (9–15 € en 3 días) con semáforo de métricas (CTR, CPC, `puente-elegido`, `abrir-ficha` y viralidad).
+  3. Verificados en vivo los enlaces `UTM` en local (`http://127.0.0.1:8080`) y producción (`https://el-plan-diario.netlify.app`) confirmando HTTP 200, cero errores JS, activación automática de Modo 2 personas, carga real de 12 películas de TMDB y `canonical` limpio sin `utm_*`.
