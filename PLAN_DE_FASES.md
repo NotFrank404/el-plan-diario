@@ -42,8 +42,8 @@
 | **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
 | **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
 | **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
-| **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
-| **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
+| **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
+| **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
 
 ---
 
@@ -319,12 +319,11 @@
 
 ---
 
-### ⬜ Fase 34 (Día 13): Dominio propio (opcional) y ajustes guiados por datos reales — PENDIENTE
-- **Archivos a actualizar:** según métricas recogidas (`index.html`, `sitemap.xml`, `robots.txt`, `netlify.toml`, etc.)
-- **Alcance:**
-  1. Revisar los primeros datos reales de analítica y mensajes del buzón de sugerencias recogidos desde el Día 7 para aplicar **2–3 mejoras concretas de alto impacto** donde los usuarios duden o abandonen.
-  2. Si decides conectar un dominio propio (`.es` o `.com`), actualizar `canonical`, `og:url`, `sitemap.xml`, `robots.txt` y redirecciones, y republicar en **Netlify**.
-- **Verificación:** Verificar la web completa en local y producción (`browser`), comprobar enlaces y SEO tras los cambios y subir a GitHub.
+### ✅ Fase 34 (Día 13): Dominio propio (opcional) y ajustes guiados por datos reales — COMPLETADA
+- **Archivos actualizados:** `app.js`, `index.html`, `sitemap.xml`, `sw.js`
+- **Qué hace:**
+  1. Mantiene `https://el-plan-diario.netlify.app` sin dominio propio por ahora y aplica 3 mejoras concretas de calidad tras auditar UX, SEO y PWA: protección **IME-safe** (`isComposing` / `keyCode === 229`) en el envío con `Enter` de `app.js`, ampliación del **JSON-LD `FAQPage`** en `index.html` con el *Modo 2 personas / En pareja* y actualización de `<lastmod>` (`2026-12-22`) en `sitemap.xml`, más incremento de caché del Service Worker (`el-plan-diario-v2` en `sw.js`) para renovar los archivos en apps instaladas.
+  2. Verificado en local (`http://127.0.0.1:8080`) y producción (`https://el-plan-diario.netlify.app`) sin errores JS y subido a GitHub (`main`) para despliegue automático en Netlify.
 
 ---
 

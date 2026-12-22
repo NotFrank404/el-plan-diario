@@ -7470,6 +7470,10 @@ botonGuardarLlave.addEventListener("click", () => {
 inputLlaveTmdb.addEventListener("keydown", (evento) => {
   if (evento.key === "Enter") {
     evento.preventDefault();
+    // Evita enviar antes de tiempo si el usuario está componiendo texto con un IME
+    if (evento.isComposing || evento.keyCode === 229) {
+      return;
+    }
     guardarLlaveDesdeInput();
   }
 });
