@@ -23,7 +23,44 @@ const HOST = process.env.HOST || "127.0.0.1";
 
 const TMDB_API_BASE = "https://api.themoviedb.org/3";
 const RUTAS_TMDB_PERMITIDAS =
-  /^\/(discover\/(movie|tv)|(movie|tv)\/\d+(\/(videos|recommendations|similar|credits))?)$/;
+  /^\/(discover\/(movie|tv)|(movie|tv)\/[1-9]\d{0,9}(\/(videos|recommendations|similar|credits))?)$/;
+
+const TIMEOUT_TMDB_LOCAL_MS = 10000;
+
+const PARAMETROS_TMDB_PERMITIDOS = new Set([
+  "language",
+  "sort_by",
+  "include_adult",
+  "with_genres",
+  "without_genres",
+  "without_keywords",
+  "with_keywords",
+  "vote_average.gte",
+  "vote_count.gte",
+  "vote_count.lte",
+  "primary_release_date.gte",
+  "primary_release_date.lte",
+  "first_air_date.gte",
+  "first_air_date.lte",
+  "page",
+  "with_runtime.gte",
+  "with_runtime.lte",
+  "watch_region",
+  "with_watch_providers",
+  "with_watch_monetization_types",
+  "append_to_response"
+]);
+
+const APPEND_TMDB_PERMITIDOS = new Set([
+  "videos,watch/providers,credits",
+  "videos,watch/providers"
+]);
+
+const CABECERAS_SEGURIDAD_LOCAL = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY"
+};
 
 /* Tipos de archivo permitidos para servir públicamente */
 const TIPOS_MIME = {
@@ -42,7 +79,7 @@ const TIPOS_MIME = {
   ".xml": "application/xml; charset=utf-8"
 };
 
-/* Archivos privados que NUNCA se entregan a visitantes externos */
+/* Archivos privados que NUNCA se entregan a visitantes externos (en minúsculas para Windows) */
 const ARCHIVOS_BLOQUEADOS = new Set([
   ".env",
   ".gitignore",
@@ -50,8 +87,8 @@ const ARCHIVOS_BLOQUEADOS = new Set([
   "servidor-local.mjs",
   "iniciar-servidor.bat",
   "abrir-servidor-publico.bat",
-  "AGENTS.md",
-  "PLAN_DE_FASES.md"
+  "agents.md",
+  "plan_de_fases.md"
 ]);
 
 /**
@@ -103,9 +140,13 @@ async function manejarProxyTmdb(req, res, urlEntrante) {
 
   const paramsTmdb = new URLSearchParams();
   for (const [clave, valor] of urlEntrante.searchParams.entries()) {
-    if (clave !== "path" && clave !== "api_key") {
-      paramsTmdb.append(clave, valor);
-    }
+    if (!PARAMETROS_TMDB_PERMITIDOS.has(clave)) continue;
+    if (clave === "include_adult") continue;
+    if (clave === "append_to_response" && !APPEND_TMDB_PERMITIDOS.has(valor)) continue;
+    paramsTmdb.set(clave, valor.slice(0, 120));
+  }
+  if (rutaTmdb.startsWith("/discover/")) {
+    paramsTmdb.set("include_adult", "false");
   }
 
   const esTokenBearer = apiKey.startsWith("eyJ") && apiKey.length > 60;
@@ -122,17 +163,34 @@ async function manejarProxyTmdb(req, res, urlEntrante) {
     : `${TMDB_API_BASE}${rutaTmdb}`;
 
   try {
-    const respuestaTmdb = await fetch(urlDestino, { method: "GET", headers });
+    const respuestaTmdb = await fetch(urlDestino, {
+      method: "GET",
+      headers,
+      signal: AbortSignal.timeout(TIMEOUT_TMDB_LOCAL_MS)
+    });
     const texto = await respuestaTmdb.text();
-    const cabeceras = { "Content-Type": "application/json; charset=utf-8" };
+    const cabeceras = {
+      ...CABECERAS_SEGURIDAD_LOCAL,
+      "Content-Type": "application/json; charset=utf-8"
+    };
     if (respuestaTmdb.ok) {
       cabeceras["Cache-Control"] = "public, max-age=300";
     }
     res.writeHead(respuestaTmdb.status, cabeceras);
     res.end(texto);
-  } catch {
-    res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: "No se pudo conectar con TMDB desde tu ordenador" }));
+  } catch (error) {
+    const esTimeout = error?.name === "TimeoutError" || error?.name === "AbortError";
+    res.writeHead(esTimeout ? 504 : 502, {
+      ...CABECERAS_SEGURIDAD_LOCAL,
+      "Content-Type": "application/json; charset=utf-8"
+    });
+    res.end(
+      JSON.stringify({
+        error: esTimeout
+          ? "TMDB tardó demasiado en responder desde tu ordenador"
+          : "No se pudo conectar con TMDB desde tu ordenador"
+      })
+    );
   }
 }
 
@@ -164,14 +222,15 @@ const servidor = http.createServer(async (req, res) => {
   }
 
   const relativa = rutaSolicitada === "/" ? "index.html" : rutaSolicitada.replace(/^\/+/, "");
-  const primerSegmento = relativa.split("/")[0];
+  const relativaMin = relativa.toLowerCase();
+  const primerSegmentoMin = relativaMin.split("/")[0];
 
-  // Bloqueamos carpetas ocultas, carpeta netlify/ y archivos privados
+  // Bloqueamos carpetas ocultas, carpeta netlify/ y archivos privados (sin distinguir mayúsculas)
   if (
-    primerSegmento.startsWith(".") ||
-    primerSegmento === "netlify" ||
-    ARCHIVOS_BLOQUEADOS.has(relativa) ||
-    ARCHIVOS_BLOQUEADOS.has(path.basename(relativa))
+    primerSegmentoMin.startsWith(".") ||
+    primerSegmentoMin === "netlify" ||
+    ARCHIVOS_BLOQUEADOS.has(relativaMin) ||
+    ARCHIVOS_BLOQUEADOS.has(path.basename(relativaMin))
   ) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     return res.end("No encontrado");
@@ -210,6 +269,7 @@ const servidor = http.createServer(async (req, res) => {
           const metadatos = construirMetadatosSeo(paramsSeo, detalleTmdb);
           const htmlFinal = inyectarMetadatosEnHtml(data.toString("utf8"), metadatos);
           res.writeHead(200, {
+            ...CABECERAS_SEGURIDAD_LOCAL,
             "Content-Type": TIPOS_MIME[ext],
             "Cache-Control": "no-store"
           });
@@ -224,6 +284,7 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     res.writeHead(200, {
+      ...CABECERAS_SEGURIDAD_LOCAL,
       "Content-Type": TIPOS_MIME[ext],
       "Cache-Control": "no-store"
     });

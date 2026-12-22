@@ -29,9 +29,10 @@
       var savedScheme = localStorage.getItem("color-scheme");
       var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       var activeScheme = savedScheme === "dark" || savedScheme === "light" ? savedScheme : (prefersDark ? "dark" : "light");
-      document.querySelector('meta[name="color-scheme"]').content = savedScheme || "light dark";
-      if (savedScheme === "dark" || savedScheme === "light") {
-        document.documentElement.dataset.theme = savedScheme;
+      var validSaved = savedScheme === "dark" || savedScheme === "light" ? savedScheme : "";
+      document.querySelector('meta[name="color-scheme"]').content = validSaved || "light dark";
+      if (validSaved) {
+        document.documentElement.dataset.theme = validSaved;
       }
       var metaTheme = document.getElementById("meta-theme-color");
       if (metaTheme) {

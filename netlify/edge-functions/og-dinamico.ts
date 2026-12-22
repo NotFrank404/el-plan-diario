@@ -38,9 +38,9 @@ export const CABECERAS_SEGURIDAD_HTML: Record<string, string> = {
   "X-Frame-Options": "DENY",
   "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
   "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
-  "Strict-Transport-Security": "max-age=300; includeSubDomains",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org https://image.tmdb.org; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://esm.run; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org https://image.tmdb.org https://unpkg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
 };
 
 export interface EmocionSeoInfo {
@@ -486,8 +486,15 @@ export async function consultarDetalleTmdbParaOg(
     const anio = /^\d{4}/.test(fechaRaw) ? fechaRaw.slice(0, 4) : "";
     const notaRaw = typeof raw.vote_average === "number" && raw.vote_average > 0 ? raw.vote_average : null;
     const sinopsis = String(raw.overview || "").trim();
-    const backdropPath = typeof raw.backdrop_path === "string" ? raw.backdrop_path : "";
-    const posterPath = typeof raw.poster_path === "string" ? raw.poster_path : "";
+    const regexImagenTmdb = /^\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/i;
+    const backdropPath =
+      typeof raw.backdrop_path === "string" && regexImagenTmdb.test(raw.backdrop_path)
+        ? raw.backdrop_path
+        : "";
+    const posterPath =
+      typeof raw.poster_path === "string" && regexImagenTmdb.test(raw.poster_path)
+        ? raw.poster_path
+        : "";
 
     const detalle: DetalleTmdbOg = {
       titulo,

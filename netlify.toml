@@ -36,6 +36,36 @@
   status = 404
   force = true
 
+[[redirects]]
+  from = "/*.mjs"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/*.ts"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.gitignore"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.env*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.agents/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # Cabeceras de seguridad estándar para todos los archivos estáticos publicados
 [[headers]]
   for = "/*"
@@ -50,7 +80,7 @@
     Permissions-Policy = "camera=(), geolocation=(), microphone=()"
     # Aísla la ventana frente a ataques entre pestañas permitiendo abrir enlaces externos
     Cross-Origin-Opener-Policy = "same-origin-allow-popups"
-    # Fuerza HTTPS con arranque prudente (300 s) antes de subirlo en producción consolidada
-    Strict-Transport-Security = "max-age=300; includeSubDomains"
-    # Política de seguridad de contenidos (CSP) compatible con Google Fonts, TMDB, YouTube y canvas
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org https://image.tmdb.org; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+    # Fuerza HTTPS durante 1 año en producción consolidada
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # Política de seguridad de contenidos (CSP) compatible con Google Fonts, TMDB, YouTube, polyfills y canvas
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://esm.run; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org https://image.tmdb.org https://unpkg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"

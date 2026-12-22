@@ -3,7 +3,37 @@
 
 const TMDB_API_BASE = "https://api.themoviedb.org/3";
 const RUTAS_PERMITIDAS =
-  /^\/(discover\/(movie|tv)|(movie|tv)\/\d+(\/(videos|recommendations|similar|credits))?)$/;
+  /^\/(discover\/(movie|tv)|(movie|tv)\/[1-9]\d{0,9}(\/(videos|recommendations|similar|credits))?)$/;
+
+// Lista blanca estricta de parámetros permitidos hacia TMDB (evita envenenamiento de caché y abuso)
+const PARAMETROS_PERMITIDOS = new Set([
+  "language",
+  "sort_by",
+  "include_adult",
+  "with_genres",
+  "without_genres",
+  "without_keywords",
+  "with_keywords",
+  "vote_average.gte",
+  "vote_count.gte",
+  "vote_count.lte",
+  "primary_release_date.gte",
+  "primary_release_date.lte",
+  "first_air_date.gte",
+  "first_air_date.lte",
+  "page",
+  "with_runtime.gte",
+  "with_runtime.lte",
+  "watch_region",
+  "with_watch_providers",
+  "with_watch_monetization_types",
+  "append_to_response"
+]);
+
+const APPEND_PERMITIDOS = new Set([
+  "videos,watch/providers,credits",
+  "videos,watch/providers"
+]);
 
 // Tiempo máximo de espera (en milisegundos) al consultar TMDB desde el servidor
 const TIMEOUT_TMDB_MS = 10000;
@@ -39,6 +69,15 @@ function crearCabecerasBase(cacheDirectivas = null) {
 }
 
 export default async (req) => {
+  // Bloqueo ligero de peticiones cross-site desde otros dominios
+  const fetchSite = req.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") {
+    return Response.json(
+      { error: "Origen no permitido" },
+      { status: 403, headers: crearCabecerasBase(null) }
+    );
+  }
+
   const apiKey = Netlify.env.get("TMDB_API_KEY")?.trim();
   if (!apiKey) {
     return Response.json(
@@ -57,12 +96,16 @@ export default async (req) => {
     );
   }
 
-  // Reenviamos los filtros de búsqueda al endpoint oficial sin permitir que el cliente inyecte api_key
+  // Reenviamos únicamente parámetros de nuestra lista blanca para proteger la caché y la API
   const paramsTmdb = new URLSearchParams();
   for (const [clave, valor] of urlEntrante.searchParams.entries()) {
-    if (clave !== "path" && clave !== "api_key") {
-      paramsTmdb.append(clave, valor);
-    }
+    if (!PARAMETROS_PERMITIDOS.has(clave)) continue;
+    if (clave === "include_adult") continue;
+    if (clave === "append_to_response" && !APPEND_PERMITIDOS.has(valor)) continue;
+    paramsTmdb.set(clave, valor.slice(0, 120));
+  }
+  if (rutaTmdb.startsWith("/discover/")) {
+    paramsTmdb.set("include_adult", "false");
   }
 
   const esTokenBearer = apiKey.startsWith("eyJ") && apiKey.length > 60;

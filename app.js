@@ -809,9 +809,9 @@ if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
   });
 }
 
-/* Cargamos el polyfill del atributo nativo switch SOLO si el navegador no lo soporta */
+/* Cargamos el polyfill del atributo nativo switch SOLO si el navegador no lo soporta (versión fijada) */
 if (!("switch" in HTMLInputElement.prototype)) {
-  import("https://unpkg.com/input-switch-polyfill@latest/input-switch-polyfill.js").catch(() => {
+  import("https://unpkg.com/input-switch-polyfill@1.12.0/input-switch-polyfill.js").catch(() => {
     // Si falla la red, el checkbox nativo sigue siendo 100 % accesible y funcional
   });
 }
@@ -2965,7 +2965,7 @@ function prepararPeticionTMDB(ruta, apiKey, parametros = {}) {
     headers: { Accept: "application/json" }
   };
 
-  if (usarProxyServidor() && !apiKey) {
+  if (usarProxyServidor()) {
     const proxyParams = new URLSearchParams({ path: ruta });
     for (const [clave, valor] of query.entries()) {
       proxyParams.append(clave, valor);
@@ -3800,13 +3800,20 @@ function pintarProveedoresStreaming(proveedoresPais, tituloPelicula) {
   }
 
   if (proveedoresPais.link) {
-    const enlace = document.createElement("a");
-    enlace.className = "providers-justwatch-link";
-    enlace.href = proveedoresPais.link;
-    enlace.target = "_blank";
-    enlace.rel = "noopener noreferrer";
-    enlace.textContent = "Ver ficha de disponibilidad completa en TMDB / JustWatch ↗";
-    proveedoresDialog.appendChild(enlace);
+    try {
+      const urlExterna = new URL(proveedoresPais.link);
+      if (urlExterna.protocol === "https:") {
+        const enlace = document.createElement("a");
+        enlace.className = "providers-justwatch-link";
+        enlace.href = urlExterna.href;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = "Ver ficha de disponibilidad completa en TMDB / JustWatch ↗";
+        proveedoresDialog.appendChild(enlace);
+      }
+    } catch {
+      // Ignoramos URLs malformadas
+    }
   }
 }
 
@@ -4398,8 +4405,10 @@ function obtenerBotiquin() {
 function guardarBotiquin(lista) {
   try {
     localStorage.setItem(CONFIG_TMDB.claveBotiquinStorage, JSON.stringify(lista));
+    return true;
   } catch {
-    // Si localStorage está restringido, seguimos funcionando en memoria
+    // Si localStorage está restringido o lleno, seguimos funcionando en memoria
+    return false;
   }
 }
 
@@ -4690,9 +4699,10 @@ function sanearItemParaBotiquin(itemBruto) {
     ? tituloCrudo.trim().slice(0, 180)
     : `Título #${idNumerico}`;
 
+  const regexPosterTmdb = /^\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/i;
   const poster =
-    typeof itemBruto.poster_path === "string" && itemBruto.poster_path.startsWith("/")
-      ? itemBruto.poster_path.slice(0, 200)
+    typeof itemBruto.poster_path === "string" && regexPosterTmdb.test(itemBruto.poster_path)
+      ? itemBruto.poster_path
       : "";
   const fecha =
     typeof (itemBruto.release_date || itemBruto.first_air_date) === "string"
@@ -4988,6 +4998,16 @@ function exportarRespaldoBotiquin() {
 async function importarRespaldoBotiquin(archivo) {
   if (!archivo) return;
 
+  // Protección frente a archivos demasiado grandes o malformados (máx. 2 MB)
+  if (typeof archivo.size === "number" && archivo.size > 2 * 1024 * 1024) {
+    mostrarEstadoBotiquin(
+      "⚠️ El archivo es demasiado grande (máximo 2 MB). Elige un respaldo válido de El Plan Diario.",
+      "error"
+    );
+    if (inputImportarBotiquin) inputImportarBotiquin.value = "";
+    return;
+  }
+
   try {
     const contenido = await archivo.text();
     const datos = JSON.parse(contenido);
@@ -5009,8 +5029,9 @@ async function importarRespaldoBotiquin(archivo) {
     const clavesExistentes = new Set(actuales.map((item) => obtenerClaveItem(item)));
     const nuevos = [];
     let yaExistian = 0;
+    const limiteItems = listaCruda.slice(0, 500);
 
-    for (const itemCrudo of listaCruda) {
+    for (const itemCrudo of limiteItems) {
       const saneado = sanearItemParaBotiquin(itemCrudo);
       if (!saneado) continue;
       const clave = obtenerClaveItem(saneado);
@@ -5036,7 +5057,14 @@ async function importarRespaldoBotiquin(archivo) {
     }
 
     const combinada = [...nuevos, ...actuales];
-    guardarBotiquin(combinada);
+    const guardadoOk = guardarBotiquin(combinada);
+    if (!guardadoOk) {
+      mostrarEstadoBotiquin(
+        "⚠️ No se pudo guardar el respaldo en el navegador (almacenamiento lleno o restringido).",
+        "error"
+      );
+      return;
+    }
     nuevos.forEach((p) => sincronizarBotonesFavorito(obtenerClaveItem(p)));
     filtroActivoBotiquin = "all";
     renderizarBotiquin();
@@ -5327,13 +5355,13 @@ function cargarPreferenciasStreaming() {
     const guardado = localStorage.getItem(CONFIG_TMDB.claveStreamingStorage);
     if (guardado) {
       const datos = JSON.parse(guardado);
-      if (datos && typeof datos.pais === "string" && PAISES_STREAMING[datos.pais]) {
+      if (datos && typeof datos.pais === "string" && Object.hasOwn(PAISES_STREAMING, datos.pais)) {
         estado.filtros.pais = datos.pais;
       }
       if (datos && Array.isArray(datos.plataformas)) {
         estado.filtros.plataformas = datos.plataformas
           .map((id) => String(id))
-          .filter((id) => Boolean(PLATAFORMAS_STREAMING[id]));
+          .filter((id) => Object.hasOwn(PLATAFORMAS_STREAMING, id));
       }
     }
   } catch {
@@ -5950,13 +5978,13 @@ async function aplicarEnlaceDirectoInicial() {
   const peliParam = params.get("peli");
 
   const esModoParejaUrl = modo === "pareja";
-  const p1DeValido = p1de && EMOCIONES_ACTUALES[p1de] ? p1de : null;
-  const p1AValido = p1a && DESTINOS_EMOCIONALES[p1a] ? p1a : null;
-  const p2DeValido = p2de && EMOCIONES_ACTUALES[p2de] ? p2de : null;
-  const p2AValido = p2a && DESTINOS_EMOCIONALES[p2a] ? p2a : null;
+  const p1DeValido = p1de && Object.hasOwn(EMOCIONES_ACTUALES, p1de) ? p1de : null;
+  const p1AValido = p1a && Object.hasOwn(DESTINOS_EMOCIONALES, p1a) ? p1a : null;
+  const p2DeValido = p2de && Object.hasOwn(EMOCIONES_ACTUALES, p2de) ? p2de : null;
+  const p2AValido = p2a && Object.hasOwn(DESTINOS_EMOCIONALES, p2a) ? p2a : null;
 
-  const tieneDeValido = Boolean(de && EMOCIONES_ACTUALES[de]);
-  const tieneAValido = Boolean(a && DESTINOS_EMOCIONALES[a]);
+  const tieneDeValido = Boolean(de && Object.hasOwn(EMOCIONES_ACTUALES, de));
+  const tieneAValido = Boolean(a && Object.hasOwn(DESTINOS_EMOCIONALES, a));
   const tieneTipoValido = tipo === "movie" || tipo === "tv" || tipo === "all";
   const peliId = peliParam && /^\d+$/.test(peliParam) ? Number(peliParam) : null;
 
@@ -7725,7 +7753,7 @@ if (botonSorprendemeHoy) {
  * o desde los enlaces rápidos del pie de página (Fase 21).
  */
 async function activarAccesoRapidoEmocion(de, a) {
-  if (!EMOCIONES_ACTUALES[de] || !DESTINOS_EMOCIONALES[a]) return;
+  if (!Object.hasOwn(EMOCIONES_ACTUALES, de) || !Object.hasOwn(DESTINOS_EMOCIONALES, a)) return;
 
   estado.modoPareja = false;
   estado.actual = de;
