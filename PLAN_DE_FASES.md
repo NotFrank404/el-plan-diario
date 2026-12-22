@@ -41,8 +41,8 @@
 | **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época + «El Plan del Día» destacado** 💎 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*, y destaca «El Plan del Día» con póster grande clicable. |
 | **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
 | **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
-| **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
-| **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
+| **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
+| **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
 | **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
 
 ---
@@ -310,12 +310,12 @@
 
 ---
 
-### ⬜ Fase 33 (Día 12): App instalable completa (Service Worker y aviso offline) — PENDIENTE
-- **Archivos a crear / actualizar:** `sw.js`, `offline.html`, `app.js`, `netlify.toml`
-- **Alcance:**
-  1. Registrar un **Service Worker** ligero (`sw.js`) que cachee los archivos estáticos de la interfaz (`index.html`, `styles.css`, `app.js`, iconos) con estrategia segura (*network-first* para HTML/JS/CSS y sin cachear `/api/tmdb` para no servir datos viejos).
-  2. Mostrar `offline.html` cuidada si el usuario intenta navegar sin conexión, y añadir un aviso muy discreto (no intrusivo) para instalar la app cuando el navegador lo permita.
-- **Verificación:** Comprobar registro del Service Worker y comportamiento offline simulado en local con `browser`; subir a GitHub.
+### ✅ Fase 33 (Día 12): App instalable completa (Service Worker y aviso offline) — COMPLETADA
+- **Archivos creados / actualizados:** `sw.js`, `offline.html`, `index.html`, `styles.css`, `app.js`, `netlify.toml`
+- **Qué hace:**
+  1. Crea y registra el Service Worker ligero `sw.js` (`el-plan-diario-v1`) con precaché de la interfaz (`index.html`, `offline.html`, `styles.css`, `app.js`, `manifest.webmanifest` e iconos), estrategia *network-first* para archivos estáticos locales y exclusión estricta de `/api/` y dominios externos para mantener TMDB siempre fresco.
+  2. Crea `offline.html` con diseño de entrada de cine clásica (respetando Modo Día y Modo Cine Nocturno 35mm, con botones *«Reintentar»* e *«Ir a la portada»* y recarga automática al volver la conexión) y añade el aviso discreto de instalación (`#install-app-banner`) activado solo cuando el navegador dispara `beforeinstallprompt` y recordando el descarte en `localStorage`.
+  3. Añade `Cache-Control: no-cache, no-store, must-revalidate` para `/sw.js` y `worker-src 'self'` en la CSP de `netlify.toml`.
 
 ---
 

@@ -82,5 +82,11 @@
     Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     # Fuerza HTTPS durante 1 año en producción consolidada
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
-    # Política de seguridad de contenidos (CSP) compatible con Google Fonts, TMDB, YouTube, polyfills y canvas
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://esm.run; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org https://image.tmdb.org https://unpkg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+    # Política de seguridad de contenidos (CSP) compatible con Google Fonts, TMDB, YouTube, polyfills, Service Worker y canvas
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://esm.run; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://image.tmdb.org data: blob:; connect-src 'self' https://api.themoviedb.org https://image.tmdb.org https://unpkg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+
+# Evita que el navegador cachee un Service Worker antiguo (Fase 33)
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"

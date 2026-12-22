@@ -1421,6 +1421,44 @@
     </div>
   </dialog>
 
+  <!-- Aviso discreto para instalar la app cuando el navegador lo permite (Fase 33) -->
+  <aside
+    id="install-app-banner"
+    class="install-app-banner"
+    aria-label="Instalar El Plan Diario"
+    hidden
+  >
+    <div class="install-app-info">
+      <img
+        src="icon.svg"
+        alt=""
+        width="32"
+        height="32"
+        class="install-app-icon"
+        aria-hidden="true"
+      />
+      <div class="install-app-copy">
+        <!-- AQUÍ PUEDES CAMBIAR EL TEXTO DEL AVISO DE INSTALACIÓN -->
+        <strong class="install-app-title">Instala El Plan Diario</strong>
+        <span class="install-app-desc">Acceso rápido desde tu pantalla de inicio</span>
+      </div>
+    </div>
+    <div class="install-app-actions">
+      <button type="button" id="install-app-btn" class="btn-primary btn-small">
+        Instalar
+      </button>
+      <button
+        type="button"
+        id="install-app-dismiss-btn"
+        class="install-app-dismiss-btn"
+        aria-label="Ocultar aviso de instalación"
+        title="Ahora no"
+      >
+        ✕
+      </button>
+    </div>
+  </aside>
+
   <!-- Región accesible de notificaciones toast (popover="manual") y respaldo ARIA -->
   <div id="toast-region" class="toast-region" role="region" aria-label="Notificaciones"></div>
   <p class="visually-hidden">Anuncios de El Plan Diario</p>

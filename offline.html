@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="meta-theme-color" content="#f4efe4" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <!-- Mantiene el Modo día o Modo Cine Nocturno que ya elegiste en la web -->
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("color-scheme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var activeScheme = savedScheme === "dark" || savedScheme === "light" ? savedScheme : (prefersDark ? "dark" : "light");
+      document.querySelector('meta[name="color-scheme"]').content = savedScheme || "light dark";
+      if (savedScheme === "dark" || savedScheme === "light") {
+        document.documentElement.dataset.theme = savedScheme;
+      }
+      var metaTheme = document.getElementById("meta-theme-color");
+      if (metaTheme) {
+        metaTheme.content = activeScheme === "dark" ? "#141210" : "#f4efe4";
+      }
+    } catch (e) {}
+  </script>
+  <!-- AQUÍ PUEDES CAMBIAR EL TÍTULO DE LA PESTAÑA SIN CONEXIÓN -->
+  <title>Sin conexión — El Plan Diario</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="error-page-body">
+  <main class="error-page-main" id="main-content">
+    <!-- Tarjeta tipo entrada de cine clásica para estado sin conexión -->
+    <section class="error-ticket-card" aria-labelledby="offline-title">
+      <div class="error-ticket-stub">
+        <img
+          src="icon.svg"
+          alt=""
+          width="56"
+          height="56"
+          class="error-ticket-icon"
+          aria-hidden="true"
+        />
+        <span class="error-ticket-code">SIN CONEXIÓN · PROYECTOR EN PAUSA</span>
+      </div>
+
+      <!-- AQUÍ PUEDES PERSONALIZAR EL TÍTULO Y MENSAJE DE LA PANTALLA OFFLINE -->
+      <h1 id="offline-title" class="error-ticket-title">Ahora mismo no tienes internet</h1>
+      <p class="error-ticket-text">
+        Necesitamos conexión para consultar la cartelera en tiempo real. En cuanto vuelva la señal, pulsa «Reintentar» para retomar tu plan.
+      </p>
+
+      <div class="error-ticket-actions">
+        <button type="button" id="offline-retry-btn" class="btn-primary error-home-btn">
+          Reintentar
+        </button>
+        <a href="/" class="btn-secondary">Ir a la portada</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("offline-retry-btn");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          window.location.reload();
+        });
+      }
+      // Si vuelve la conexión automáticamente, recargamos la página para volver a la cartelera
+      window.addEventListener("online", function () {
+        window.location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>

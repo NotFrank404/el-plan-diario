@@ -8198,6 +8198,99 @@ function registrarEvento(nombreEvento, detalle = "") {
   }
 }
 
+/* ==========================================================================
+   FASE 33: SERVICE WORKER LIGERO Y AVISO DISCRETO DE INSTALACIÓN (PWA)
+   ========================================================================== */
+const CLAVE_AVISO_INSTALAR_OCULTO = "el_plan_diario_install_dismissed";
+let eventoDiferidoInstalacion = null;
+
+/**
+ * Registra el Service Worker ligero (sw.js) para cachear la interfaz
+ * y ofrecer pantalla offline cuidada sin cachear nunca /api/tmdb.
+ */
+function registrarServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+
+  const ejecutarRegistro = () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      // Silencioso: si el entorno bloquea el Service Worker, la web sigue funcionando igual
+    });
+  };
+
+  if (document.readyState === "complete") {
+    ejecutarRegistro();
+  } else {
+    window.addEventListener("load", ejecutarRegistro, { once: true });
+  }
+}
+
+/**
+ * Muestra un aviso discreto para instalar la app cuando el navegador lo permite,
+ * respetando si ya está instalada o si el usuario prefirió ocultarlo.
+ */
+function inicializarAvisoInstalacion() {
+  const banner = document.getElementById("install-app-banner");
+  const btnInstalar = document.getElementById("install-app-btn");
+  const btnOcultar = document.getElementById("install-app-dismiss-btn");
+  if (!banner || !btnInstalar || !btnOcultar) return;
+
+  const yaInstalada =
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+
+  if (yaInstalada) return;
+
+  let fueDescartado = false;
+  try {
+    fueDescartado = localStorage.getItem(CLAVE_AVISO_INSTALAR_OCULTO) === "1";
+  } catch {
+    fueDescartado = false;
+  }
+
+  window.addEventListener("beforeinstallprompt", (evento) => {
+    evento.preventDefault();
+    eventoDiferidoInstalacion = evento;
+    if (!fueDescartado) {
+      banner.hidden = false;
+    }
+  });
+
+  btnInstalar.addEventListener("click", async () => {
+    if (!eventoDiferidoInstalacion) {
+      banner.hidden = true;
+      return;
+    }
+    try {
+      eventoDiferidoInstalacion.prompt();
+      const resultado = await eventoDiferidoInstalacion.userChoice;
+      if (resultado && resultado.outcome === "accepted") {
+        mostrarToast("¡El Plan Diario se ha instalado en tu dispositivo!");
+        registrarEvento("instalar-app", "aceptada");
+      }
+    } catch {
+      // Ignoramos si el navegador cancela el diálogo nativo
+    } finally {
+      eventoDiferidoInstalacion = null;
+      banner.hidden = true;
+    }
+  });
+
+  btnOcultar.addEventListener("click", () => {
+    banner.hidden = true;
+    fueDescartado = true;
+    try {
+      localStorage.setItem(CLAVE_AVISO_INSTALAR_OCULTO, "1");
+    } catch {
+      // Sin persistencia si localStorage está bloqueado
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    eventoDiferidoInstalacion = null;
+    banner.hidden = true;
+  });
+}
+
 // Inicializamos la vista al cargar la página por primera vez
 capturarParametrosUTM();
 aplicarEsquemaColor(obtenerEsquemaGuardado());
@@ -8212,3 +8305,5 @@ inicializandoDesdeUrl = true;
 actualizarResumen();
 inicializandoDesdeUrl = false;
 aplicarEnlaceDirectoInicial();
+registrarServiceWorker();
+inicializarAvisoInstalacion();
