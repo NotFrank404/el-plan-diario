@@ -40,8 +40,8 @@
 | **Fase 29** *(Día 8)* | **Función viral: «Modo 2 personas / En pareja»** 👥 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Permite elegir el plan entre 2 personas calculando automáticamente un Puente Punto Medio ideal para los dos. |
 | **Fase 30** *(Día 9)* | **Recomendaciones más finas: «Joyas ocultas» y filtro por época + «El Plan del Día» destacado** 💎 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade selector de época y modo «Solo joyas ocultas» dentro de *Filtros opcionales*, y destaca «El Plan del Día» con póster grande clicable. |
 | **Fase 31** *(Día 10)* | **«Entrada de cine» optimizada para Stories, Reels y WhatsApp** 🎬 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade formato cuadrado además del vertical (`1080×1920`), enlace limpio/QR discreto y acabado listo para compartir. |
-| **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ⏳ **SIGUIENTE** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
-| **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
+| **Fase 32** *(Día 11)* | **«Mi Botiquín» nivel pro: filtros, respaldo y compartir lista** 💊 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Añade filtros Películas/Series en *Mi Botiquín*, exportar/importar respaldo y compartir lista de favoritas por enlace. |
+| **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
 | **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ⬜ **PENDIENTE** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
 | **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ⬜ **PENDIENTE** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
 
@@ -301,13 +301,12 @@
 
 ---
 
-### ⬜ Fase 32 (Día 11): «Mi Botiquín» nivel pro: filtros, respaldo y compartir lista — PENDIENTE
-- **Archivos a actualizar:** `index.html`, `styles.css`, `app.js`
-- **Alcance:**
-  1. Añadir pestañas/filtros rápidos dentro de **«Mi Botiquín»** (*Todo*, *Películas*, *Series*) cuando haya elementos guardados.
-  2. Añadir botones discretos para **Exportar / Importar respaldo** (archivo `.json` ligero) para no perder tus favoritas al cambiar de móvil o navegador.
-  3. Añadir **«Compartir mi lista»** generando un enlace compacto con los IDs guardados para pasárselo a amigos o pareja.
-- **Verificación:** Probar filtrado, exportación, importación y apertura de lista compartida en local; subir a GitHub.
+### ✅ Fase 32 (Día 11): «Mi Botiquín» nivel pro: filtros, respaldo y compartir lista — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
+- **Qué hace:**
+  1. Añade pestañas accesibles de filtro rápido (**Todo**, **Películas**, **Series**) con contadores dinámicos dentro de *Mi Botiquín* (`focusgroup="tablist nomemory"` + polyfill condicional y navegación por flechas), visibles automáticamente cuando hay títulos guardados.
+  2. Añade una barra discreta de herramientas con **Exportar respaldo** (descarga `.json` ligero con fecha) e **Importar respaldo** (valida, sanea y combina sin duplicar títulos al cambiar de móvil o navegador).
+  3. Añade **«🔗 Compartir mi lista»** generando un enlace compacto (`?botiquin=m550,t1396,...`) que al abrirse muestra la vista previa **«Lista compartida contigo»** con carga real desde TMDB y botones para guardar títulos sueltos o añadir toda la lista sin sobrescribir tu propio Botiquín.
 
 ---
 

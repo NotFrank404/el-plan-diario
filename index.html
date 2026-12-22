@@ -1286,21 +1286,122 @@
       </header>
 
       <div class="movie-dialog-body botiquin-dialog-body">
-        <p class="recipe-subtitle botiquin-dialog-subtitle">
+        <p id="botiquin-dialog-subtitle" class="recipe-subtitle botiquin-dialog-subtitle">
           Tu archivo personal de películas y series favoritas, siempre a mano en un clic.
         </p>
+
+        <!-- Banner especial cuando se abre un enlace compartido (?botiquin=...) (Fase 32) -->
+        <section id="botiquin-shared-banner" class="botiquin-shared-banner" aria-live="polite" hidden>
+          <div class="botiquin-shared-copy">
+            <span class="recipe-eyebrow">Lista compartida contigo</span>
+            <p id="botiquin-shared-desc" class="botiquin-shared-desc">
+              Cargando los títulos compartidos...
+            </p>
+          </div>
+          <div class="botiquin-shared-actions">
+            <button type="button" id="botiquin-save-shared-btn" class="btn-primary btn-small" hidden>
+              Guardar todos en mi Botiquín
+            </button>
+            <button type="button" id="botiquin-exit-shared-btn" class="btn-secondary btn-small">
+              Volver a mi Botiquín
+            </button>
+          </div>
+        </section>
+
+        <!-- Barra discreta de herramientas: compartir lista y respaldo JSON (Fase 32) -->
+        <div id="botiquin-tools-bar" class="botiquin-tools-bar" role="toolbar" aria-label="Herramientas de Mi Botiquín">
+          <button type="button" id="share-botiquin-btn" class="btn-secondary btn-small botiquin-tool-btn" hidden>
+            🔗 Compartir mi lista
+          </button>
+          <button type="button" id="export-botiquin-btn" class="btn-secondary btn-small botiquin-tool-btn" hidden>
+            ⬇ Exportar respaldo
+          </button>
+          <button type="button" id="import-botiquin-btn" class="btn-secondary btn-small botiquin-tool-btn">
+            ⬆ Importar respaldo
+          </button>
+          <input
+            type="file"
+            id="import-botiquin-input"
+            accept="application/json,.json"
+            class="visually-hidden"
+            aria-label="Seleccionar archivo de respaldo JSON de Mi Botiquín"
+          />
+        </div>
+
+        <!-- Región de estado accesible dentro del modal (permanece en el árbol ARIA para anuncios fiables) -->
+        <div id="botiquin-status" class="botiquin-status" role="status" aria-live="polite"></div>
+
+        <!-- Pestañas de filtro rápido: Todo / Películas / Series (Fase 32) -->
+        <div
+          id="botiquin-filter-tabs"
+          class="botiquin-tabs"
+          focusgroup="tablist nomemory"
+          role="tablist"
+          aria-label="Filtrar Mi Botiquín por formato"
+          hidden
+        >
+          <button
+            type="button"
+            id="botiquin-tab-all"
+            role="tab"
+            class="botiquin-tab"
+            data-botiquin-filter="all"
+            aria-selected="true"
+            focusgroupstart
+          >
+            <span>Todo</span>
+            <span id="botiquin-tab-count-all" class="botiquin-tab-count">0</span>
+          </button>
+          <button
+            type="button"
+            id="botiquin-tab-movie"
+            role="tab"
+            class="botiquin-tab"
+            data-botiquin-filter="movie"
+            aria-selected="false"
+          >
+            <span>Películas</span>
+            <span id="botiquin-tab-count-movie" class="botiquin-tab-count">0</span>
+          </button>
+          <button
+            type="button"
+            id="botiquin-tab-tv"
+            role="tab"
+            class="botiquin-tab"
+            data-botiquin-filter="tv"
+            aria-selected="false"
+          >
+            <span>Series</span>
+            <span id="botiquin-tab-count-tv" class="botiquin-tab-count">0</span>
+          </button>
+        </div>
 
         <!-- Mensaje cuando todavía no hay ningún título guardado -->
         <div id="botiquin-empty" class="botiquin-empty">
           <span class="botiquin-empty-emoji" aria-hidden="true">ARCHIVO VACÍO</span>
           <p>
             Tu Botiquín todavía está vacío. Cuando busques películas o series, pulsa
-            <strong>«Guardar en mi Botiquín»</strong> en cualquier tarjeta o ficha para conservar tus favoritos aquí.
+            <strong>«Guardar en mi Botiquín»</strong> en cualquier tarjeta o ficha para conservar tus favoritos aquí,
+            o importa un archivo de respaldo si vienes de otro dispositivo.
           </p>
         </div>
 
+        <!-- Mensaje cuando una pestaña concreta (ej. Series) no tiene títulos guardados -->
+        <div id="botiquin-filter-empty" class="botiquin-filter-empty" hidden>
+          <p id="botiquin-filter-empty-text">No tienes títulos guardados en esta categoría.</p>
+          <button type="button" id="botiquin-filter-reset-btn" class="btn-secondary btn-small">
+            Ver todo el Botiquín
+          </button>
+        </div>
+
         <!-- Cuadrícula con todas las películas y series guardadas en Mi Botiquín -->
-        <div id="botiquin-grid" class="movies-grid botiquin-dialog-grid" hidden></div>
+        <div
+          id="botiquin-grid"
+          class="movies-grid botiquin-dialog-grid"
+          role="tabpanel"
+          aria-labelledby="botiquin-tab-all"
+          hidden
+        ></div>
       </div>
 
       <footer class="movie-dialog-footer botiquin-dialog-footer">
@@ -1324,10 +1425,15 @@
   <p class="visually-hidden">Anuncios de El Plan Diario</p>
   <div id="toast-live-fallback" class="visually-hidden" aria-live="polite"></div>
 
-  <!-- Respaldo condicional para Invoker Commands (commandfor/command) en navegadores antiguos -->
+  <!-- Respaldo condicional para Invoker Commands (commandfor/command) y focusgroup en navegadores sin soporte nativo -->
   <script type="module">
     if (!("commandForElement" in HTMLButtonElement.prototype)) {
-      import("https://esm.run/invokers-polyfill");
+      import("https://esm.run/invokers-polyfill").catch(() => {});
+    }
+    if (!Object.hasOwn(HTMLElement.prototype, "focusGroup")) {
+      import("https://esm.run/@microsoft/focusgroup-polyfill")
+        .then((mod) => mod.polyfill?.())
+        .catch(() => {});
     }
   </script>
 

@@ -6011,3 +6011,273 @@ input[type="checkbox"][switch].filter-switch-input:focus-visible {
     border: 2px solid CanvasText;
   }
 }
+
+/* ==========================================================================
+   FASE 32: «MI BOTIQUÍN» NIVEL PRO (FILTROS, RESPALDO Y COMPARTIR LISTA)
+   ========================================================================== */
+
+/* Barra discreta de utilidades: compartir lista, exportar e importar respaldo */
+.botiquin-tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.botiquin-tools-bar[hidden] {
+  display: none;
+}
+
+.botiquin-tool-btn {
+  min-block-size: 38px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.botiquin-tool-btn[hidden] {
+  display: none;
+}
+
+.botiquin-tool-btn[data-copied] {
+  border-color: light-dark(#2a7d4f, #6ee7a8);
+  color: light-dark(#1d5e3a, #a7f3cc);
+}
+
+.botiquin-tool-btn[data-failed] {
+  border-color: light-dark(#b83327, #f87171);
+  color: light-dark(#991b1b, #fca5a5);
+}
+
+/* Región de estado accesible dentro del modal (permanece en el árbol ARIA cuando está vacía) */
+.botiquin-status {
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid light-dark(#d9ccb7, #3e372f);
+  background: light-dark(#faf5eb, #26211c);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.botiquin-status:empty {
+  opacity: 0;
+  max-block-size: 0;
+  padding-block: 0;
+  margin-block: 0;
+  border-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.botiquin-status[data-tone="success"] {
+  border-color: light-dark(#2a7d4f, #4ade80);
+  background: light-dark(#edf8f2, #182b22);
+}
+
+.botiquin-status[data-tone="error"] {
+  border-color: light-dark(#b83327, #f87171);
+  background: light-dark(#fdf1ef, #2f1b1a);
+}
+
+/* Banner de vista previa al abrir una lista compartida (?botiquin=...) */
+.botiquin-shared-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--mood-accent);
+  background: light-dark(#fbf4e7, #272018);
+}
+
+.botiquin-shared-banner[hidden] {
+  display: none;
+}
+
+.botiquin-shared-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1 1 240px;
+}
+
+.botiquin-shared-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  line-height: 1.45;
+}
+
+.botiquin-shared-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Pestañas de filtro rápido (Todo / Películas / Series) en una sola fila desplazable */
+.botiquin-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: inline proximity;
+  border-bottom: 1.5px solid light-dark(#e3d8c6, #352f28);
+  padding-bottom: 0;
+  scrollbar-width: thin;
+}
+
+.botiquin-tabs[hidden] {
+  display: none;
+}
+
+/* Dimensiones y peso constantes en activo/inactivo para evitar saltos de diseño */
+.botiquin-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 42px;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.botiquin-tab:hover {
+  color: var(--text-main);
+  background: light-dark(rgba(27, 25, 23, 0.045), rgba(244, 239, 228, 0.06));
+}
+
+.botiquin-tab:focus-visible {
+  outline: 3px solid var(--mood-accent);
+  outline-offset: -3px;
+}
+
+/* Indicador activo por color + línea inferior con border-block-end (compatible con forced-colors) */
+.botiquin-tab[aria-selected="true"] {
+  color: var(--mood-accent);
+}
+
+.botiquin-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--mood-accent);
+}
+
+.botiquin-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.45rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: light-dark(#efe7da, #332c24);
+  color: var(--text-soft);
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.botiquin-tab[aria-selected="true"] .botiquin-tab-count {
+  background: color-mix(in oklab, var(--mood-accent) 16%, transparent);
+  color: var(--mood-accent);
+}
+
+/* Estado vacío cuando una pestaña filtrada no tiene resultados */
+.botiquin-filter-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  padding: 1.75rem 1.25rem;
+  border-radius: 14px;
+  border: 1.5px dashed light-dark(#d8ccb9, #3e372f);
+  background: light-dark(#faf5eb, #221e19);
+  color: var(--text-soft);
+}
+
+.botiquin-filter-empty[hidden] {
+  display: none;
+}
+
+.botiquin-filter-empty p {
+  margin: 0;
+  max-inline-size: 42ch;
+}
+
+@media (max-width: 640px) {
+  .botiquin-tools-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .botiquin-tool-btn {
+    min-block-size: 44px;
+    justify-content: center;
+  }
+
+  .botiquin-tabs {
+    gap: 0.15rem;
+    scrollbar-width: none;
+  }
+
+  .botiquin-tab {
+    padding: 0.5rem 0.55rem;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .botiquin-tab-count {
+    min-inline-size: 1.25rem;
+    padding: 0.08rem 0.34rem;
+    font-size: 0.72rem;
+  }
+
+  .botiquin-shared-actions {
+    width: 100%;
+  }
+
+  .botiquin-shared-actions > button {
+    flex: 1 1 auto;
+    min-block-size: 44px;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botiquin-status,
+  .botiquin-tab {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .botiquin-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+
+  .botiquin-shared-banner,
+  .botiquin-status,
+  .botiquin-filter-empty {
+    border-color: CanvasText;
+  }
+}

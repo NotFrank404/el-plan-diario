@@ -775,8 +775,27 @@ const botonLimpiarFiltros = document.getElementById("reset-filters-btn");
 
 const dialogBotiquin = document.getElementById("botiquin-dialog");
 const tituloBotiquin = document.getElementById("botiquin-heading");
+const subtituloBotiquin = document.getElementById("botiquin-dialog-subtitle");
 const badgeContadorBotiquin = document.getElementById("botiquin-count-badge");
+const bannerBotiquinCompartido = document.getElementById("botiquin-shared-banner");
+const descBotiquinCompartido = document.getElementById("botiquin-shared-desc");
+const botonGuardarCompartidos = document.getElementById("botiquin-save-shared-btn");
+const botonSalirCompartidos = document.getElementById("botiquin-exit-shared-btn");
+const barraHerramientasBotiquin = document.getElementById("botiquin-tools-bar");
+const botonCompartirBotiquin = document.getElementById("share-botiquin-btn");
+const botonExportarBotiquin = document.getElementById("export-botiquin-btn");
+const botonImportarBotiquin = document.getElementById("import-botiquin-btn");
+const inputImportarBotiquin = document.getElementById("import-botiquin-input");
+const estadoBotiquinLive = document.getElementById("botiquin-status");
+const pestanasFiltroBotiquin = document.getElementById("botiquin-filter-tabs");
+const botonesPestanaBotiquin = Array.from(document.querySelectorAll(".botiquin-tab"));
+const contadorTabTodo = document.getElementById("botiquin-tab-count-all");
+const contadorTabPelis = document.getElementById("botiquin-tab-count-movie");
+const contadorTabSeries = document.getElementById("botiquin-tab-count-tv");
 const estadoVacioBotiquin = document.getElementById("botiquin-empty");
+const estadoVacioFiltroBotiquin = document.getElementById("botiquin-filter-empty");
+const textoVacioFiltroBotiquin = document.getElementById("botiquin-filter-empty-text");
+const botonResetFiltroBotiquin = document.getElementById("botiquin-filter-reset-btn");
 const cuadriculaBotiquin = document.getElementById("botiquin-grid");
 const botonVaciarBotiquin = document.getElementById("clear-botiquin-btn");
 
@@ -4612,6 +4631,142 @@ function alternarFavoritaEnBotiquin(itemBruto, origenEsModal = false) {
   }
 }
 
+/* ==========================================================================
+   FASE 32: «MI BOTIQUÍN» NIVEL PRO (FILTROS, RESPALDO JSON Y LISTA COMPARTIDA)
+   ========================================================================== */
+const MAX_ITEMS_BOTIQUIN_URL = 40;
+let filtroActivoBotiquin = "all"; // "all" | "movie" | "tv"
+let listaCompartidaBotiquin = null; // { tokens: Array<{id, media_type}>, items: Array, cargando: boolean, error: string }
+let temporizadorEstadoBotiquin = null;
+let ultimoMensajeEstadoBotiquin = "";
+let temporizadorCompartirBotiquin = null;
+
+/**
+ * Muestra un mensaje accesible dentro del modal «Mi Botiquín» (región role="status").
+ * Añade un espacio inseparable (\u00A0) si el mensaje repite el anterior para que VoiceOver lo vuelva a anunciar.
+ */
+function mostrarEstadoBotiquin(mensaje, tono = "info", duracionMs = 5000) {
+  if (!estadoBotiquinLive) {
+    anunciarAccesible(mensaje);
+    return;
+  }
+
+  clearTimeout(temporizadorEstadoBotiquin);
+  estadoBotiquinLive.dataset.tone = tono;
+  estadoBotiquinLive.textContent = "";
+
+  let textoAnuncio = mensaje;
+  if (textoAnuncio === ultimoMensajeEstadoBotiquin) {
+    textoAnuncio += "\u00A0";
+  }
+  ultimoMensajeEstadoBotiquin = textoAnuncio;
+
+  requestAnimationFrame(() => {
+    estadoBotiquinLive.textContent = textoAnuncio;
+  });
+
+  if (duracionMs > 0) {
+    temporizadorEstadoBotiquin = setTimeout(() => {
+      estadoBotiquinLive.textContent = "";
+      delete estadoBotiquinLive.dataset.tone;
+    }, duracionMs);
+  }
+}
+
+/**
+ * Normaliza y sanea un título para guardarlo en Mi Botiquín (desde TMDB o desde un archivo JSON importado).
+ */
+function sanearItemParaBotiquin(itemBruto) {
+  if (!itemBruto || typeof itemBruto !== "object") return null;
+  const idNumerico = Number(itemBruto.id);
+  if (!Number.isInteger(idNumerico) || idNumerico <= 0) return null;
+
+  const mediaType =
+    itemBruto.media_type === "tv" || itemBruto.first_air_date || itemBruto.name
+      ? "tv"
+      : "movie";
+  const tituloCrudo = itemBruto.title || itemBruto.name || itemBruto.original_title || itemBruto.original_name;
+  const titulo = typeof tituloCrudo === "string" && tituloCrudo.trim()
+    ? tituloCrudo.trim().slice(0, 180)
+    : `Título #${idNumerico}`;
+
+  const poster =
+    typeof itemBruto.poster_path === "string" && itemBruto.poster_path.startsWith("/")
+      ? itemBruto.poster_path.slice(0, 200)
+      : "";
+  const fecha =
+    typeof (itemBruto.release_date || itemBruto.first_air_date) === "string"
+      ? (itemBruto.release_date || itemBruto.first_air_date).slice(0, 20)
+      : "";
+  const sinopsis =
+    typeof itemBruto.overview === "string" ? itemBruto.overview.trim().slice(0, 1200) : "";
+  const nota = Number(itemBruto.vote_average);
+  const puente =
+    typeof itemBruto.puenteLabel === "string" ? itemBruto.puenteLabel.trim().slice(0, 120) : "";
+
+  return {
+    id: idNumerico,
+    media_type: mediaType,
+    title: titulo,
+    original_title:
+      typeof (itemBruto.original_title || itemBruto.original_name) === "string"
+        ? (itemBruto.original_title || itemBruto.original_name).trim().slice(0, 180)
+        : titulo,
+    release_date: fecha,
+    vote_average: Number.isFinite(nota) && nota >= 0 && nota <= 10 ? nota : 0,
+    poster_path: poster,
+    overview: sinopsis,
+    number_of_seasons: Number.isInteger(itemBruto.number_of_seasons)
+      ? itemBruto.number_of_seasons
+      : undefined,
+    number_of_episodes: Number.isInteger(itemBruto.number_of_episodes)
+      ? itemBruto.number_of_episodes
+      : undefined,
+    puenteLabel: puente
+  };
+}
+
+/**
+ * Actualiza los contadores, estado aria-selected y focusgroupstart de las pestañas de Mi Botiquín.
+ */
+function actualizarPestanasBotiquin(totalTodo, totalPelis, totalSeries) {
+  if (!pestanasFiltroBotiquin) return;
+
+  if (contadorTabTodo) contadorTabTodo.textContent = String(totalTodo);
+  if (contadorTabPelis) contadorTabPelis.textContent = String(totalPelis);
+  if (contadorTabSeries) contadorTabSeries.textContent = String(totalSeries);
+
+  let idTabActiva = "botiquin-tab-all";
+  botonesPestanaBotiquin.forEach((tab) => {
+    const esActiva = tab.dataset.botiquinFilter === filtroActivoBotiquin;
+    tab.setAttribute("aria-selected", esActiva ? "true" : "false");
+    tab.toggleAttribute("focusgroupstart", esActiva);
+    if (esActiva) {
+      idTabActiva = tab.id;
+    }
+  });
+
+  if (cuadriculaBotiquin) {
+    cuadriculaBotiquin.setAttribute("aria-labelledby", idTabActiva);
+  }
+}
+
+/**
+ * Cambia la pestaña de filtro activa dentro de Mi Botiquín (Todo / Películas / Series).
+ */
+function seleccionarFiltroBotiquin(nuevoFiltro, desplazarEnVista = true) {
+  if (!["all", "movie", "tv"].includes(nuevoFiltro)) return;
+  filtroActivoBotiquin = nuevoFiltro;
+  renderizarBotiquin();
+
+  if (desplazarEnVista) {
+    const tabActiva = botonesPestanaBotiquin.find(
+      (tab) => tab.dataset.botiquinFilter === filtroActivoBotiquin
+    );
+    tabActiva?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }
+}
+
 /**
  * Crea una tarjeta de película o serie para la sección "Mi Botiquín".
  */
@@ -4638,27 +4793,513 @@ function crearTarjetaBotiquin(itemBruto) {
 }
 
 /**
- * Dibuja la sección "Mi Botiquín" y actualiza los contadores.
+ * Crea una tarjeta para la vista previa de una lista compartida (?botiquin=...)
+ * permitiendo guardar títulos sueltos en el Botiquín propio sin pisarlo.
+ */
+function crearTarjetaBotiquinCompartido(itemBruto) {
+  const { tarjeta, pieTarjeta, pelicula, titulo } = crearTarjetaBase(itemBruto, {
+    sinopsisVacia:
+      "Título de una lista compartida contigo. Pulsa «Ver detalles y tráiler» para descubrir dónde verlo.",
+    emojiRespaldo: "🎬",
+    textoRespaldo: "Sin póster",
+    mostrarPuente: false
+  });
+
+  const claveUnica = obtenerClaveItem(pelicula);
+  const esFavorita = estaEnBotiquin(pelicula);
+  const botonFavorito = document.createElement("button");
+  botonFavorito.type = "button";
+  botonFavorito.className = "btn-favorite";
+  botonFavorito.dataset.favKey = claveUnica;
+  botonFavorito.setAttribute("aria-pressed", esFavorita ? "true" : "false");
+  botonFavorito.textContent = esFavorita ? "💖 En mi Botiquín" : "🤍 Guardar en mi Botiquín";
+  botonFavorito.setAttribute(
+    "aria-label",
+    esFavorita ? `Quitar ${titulo} de Mi Botiquín` : `Guardar ${titulo} en Mi Botiquín`
+  );
+  botonFavorito.addEventListener("click", () => {
+    alternarFavoritaEnBotiquin(pelicula, false);
+  });
+
+  pieTarjeta.appendChild(botonFavorito);
+  return tarjeta;
+}
+
+/**
+ * Dibuja la sección "Mi Botiquín" (propio o lista compartida), sus filtros y contadores.
  */
 function renderizarBotiquin() {
-  const favoritas = obtenerBotiquin();
-  const total = favoritas.length;
+  const favoritasPropias = obtenerBotiquin();
+  const totalPropias = favoritasPropias.length;
 
-  contadorNavBotiquin.textContent = String(total);
-  badgeContadorBotiquin.textContent =
-    total === 1 ? "1 título guardado" : `${total} títulos guardados`;
-  botonVaciarBotiquin.hidden = total === 0;
+  // El contador de la cabecera siempre refleja tus propios títulos guardados
+  contadorNavBotiquin.textContent = String(totalPropias);
 
-  if (total === 0) {
-    estadoVacioBotiquin.hidden = false;
+  const esModoCompartido = Boolean(listaCompartidaBotiquin);
+  const listaBase = esModoCompartido ? listaCompartidaBotiquin.items : favoritasPropias;
+  const totalVisible = listaBase.length;
+
+  const totalPelis = listaBase.filter((item) => item.media_type !== "tv").length;
+  const totalSeries = listaBase.filter((item) => item.media_type === "tv").length;
+
+  if (esModoCompartido) {
+    if (tituloBotiquin) tituloBotiquin.textContent = "Lista compartida contigo";
+    if (subtituloBotiquin) subtituloBotiquin.hidden = true;
+    if (bannerBotiquinCompartido) bannerBotiquinCompartido.hidden = false;
+    if (barraHerramientasBotiquin) barraHerramientasBotiquin.hidden = true;
+    botonVaciarBotiquin.hidden = true;
+
+    const totalTokens = listaCompartidaBotiquin.tokens.length;
+    badgeContadorBotiquin.textContent =
+      totalTokens === 1 ? "1 título compartido" : `${totalTokens} títulos compartidos`;
+
+    if (listaCompartidaBotiquin.cargando) {
+      if (descBotiquinCompartido) {
+        descBotiquinCompartido.textContent = `Cargando ${totalTokens} ${totalTokens === 1 ? "título compartido" : "títulos compartidos"} desde TMDB...`;
+      }
+      if (botonGuardarCompartidos) botonGuardarCompartidos.hidden = true;
+      if (pestanasFiltroBotiquin) pestanasFiltroBotiquin.hidden = true;
+      estadoVacioBotiquin.hidden = true;
+      if (estadoVacioFiltroBotiquin) estadoVacioFiltroBotiquin.hidden = true;
+      cuadriculaBotiquin.hidden = true;
+      cuadriculaBotiquin.replaceChildren();
+      return;
+    }
+
+    if (listaCompartidaBotiquin.error) {
+      if (descBotiquinCompartido) {
+        descBotiquinCompartido.textContent = listaCompartidaBotiquin.error;
+      }
+      if (botonGuardarCompartidos) botonGuardarCompartidos.hidden = true;
+      if (pestanasFiltroBotiquin) pestanasFiltroBotiquin.hidden = true;
+      estadoVacioBotiquin.hidden = true;
+      if (estadoVacioFiltroBotiquin) estadoVacioFiltroBotiquin.hidden = true;
+      cuadriculaBotiquin.hidden = true;
+      cuadriculaBotiquin.replaceChildren();
+      return;
+    }
+
+    if (descBotiquinCompartido) {
+      descBotiquinCompartido.textContent =
+        `Alguien te ha compartido ${totalVisible} ${totalVisible === 1 ? "recomendación" : "recomendaciones"}. Puedes guardar títulos sueltos o añadir la lista entera a tu Botiquín sin borrar los tuyos.`;
+    }
+    if (botonGuardarCompartidos) botonGuardarCompartidos.hidden = totalVisible === 0;
+  } else {
+    if (tituloBotiquin) tituloBotiquin.textContent = "Mi Botiquín de Cine y Series";
+    if (subtituloBotiquin) subtituloBotiquin.hidden = false;
+    if (bannerBotiquinCompartido) bannerBotiquinCompartido.hidden = true;
+    if (barraHerramientasBotiquin) barraHerramientasBotiquin.hidden = false;
+
+    badgeContadorBotiquin.textContent =
+      totalPropias === 1 ? "1 título guardado" : `${totalPropias} títulos guardados`;
+    botonVaciarBotiquin.hidden = totalPropias === 0;
+    if (botonCompartirBotiquin) botonCompartirBotiquin.hidden = totalPropias === 0;
+    if (botonExportarBotiquin) botonExportarBotiquin.hidden = totalPropias === 0;
+  }
+
+  // Si no hay elementos en la lista activa, ocultamos pestañas y cuadrícula
+  if (totalVisible === 0) {
+    filtroActivoBotiquin = "all";
+    if (pestanasFiltroBotiquin) pestanasFiltroBotiquin.hidden = true;
+    if (estadoVacioFiltroBotiquin) estadoVacioFiltroBotiquin.hidden = true;
+    estadoVacioBotiquin.hidden = esModoCompartido;
     cuadriculaBotiquin.hidden = true;
     cuadriculaBotiquin.replaceChildren();
     return;
   }
 
   estadoVacioBotiquin.hidden = true;
+  if (pestanasFiltroBotiquin) pestanasFiltroBotiquin.hidden = false;
+  actualizarPestanasBotiquin(totalVisible, totalPelis, totalSeries);
+
+  const filtradas = listaBase.filter((item) => {
+    if (filtroActivoBotiquin === "movie") return item.media_type !== "tv";
+    if (filtroActivoBotiquin === "tv") return item.media_type === "tv";
+    return true;
+  });
+
+  if (filtradas.length === 0) {
+    cuadriculaBotiquin.hidden = true;
+    cuadriculaBotiquin.replaceChildren();
+    if (estadoVacioFiltroBotiquin) {
+      estadoVacioFiltroBotiquin.hidden = false;
+      if (textoVacioFiltroBotiquin) {
+        textoVacioFiltroBotiquin.textContent =
+          filtroActivoBotiquin === "tv"
+            ? "No hay series en esta lista todavía."
+            : "No hay películas en esta lista todavía.";
+      }
+    }
+    return;
+  }
+
+  if (estadoVacioFiltroBotiquin) estadoVacioFiltroBotiquin.hidden = true;
   cuadriculaBotiquin.hidden = false;
-  cuadriculaBotiquin.replaceChildren(...favoritas.map(crearTarjetaBotiquin));
+  const creadorTarjeta = esModoCompartido
+    ? crearTarjetaBotiquinCompartido
+    : crearTarjetaBotiquin;
+  cuadriculaBotiquin.replaceChildren(...filtradas.map(creadorTarjeta));
+}
+
+/**
+ * Exporta Mi Botiquín a un archivo .json ligero descargable para respaldarlo o pasarlo a otro dispositivo.
+ */
+function exportarRespaldoBotiquin() {
+  const favoritas = obtenerBotiquin();
+  if (favoritas.length === 0) {
+    mostrarEstadoBotiquin("Tu Botiquín está vacío: guarda al menos un título antes de exportar.", "info");
+    return;
+  }
+
+  const fechaIso = new Date().toISOString().slice(0, 10);
+  const payload = {
+    app: "El Plan Diario",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    items: favoritas
+  };
+
+  try {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = `el-plan-diario-botiquin-${fechaIso}.json`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+
+    registrarEvento("exportar-botiquin", `${favoritas.length} titulos`);
+    mostrarEstadoBotiquin(
+      `✓ Respaldo descargado (${favoritas.length} ${favoritas.length === 1 ? "título" : "títulos"}) en formato JSON.`,
+      "success"
+    );
+  } catch {
+    mostrarEstadoBotiquin("⚠️ No se pudo descargar el archivo de respaldo en este navegador.", "error");
+  }
+}
+
+/**
+ * Importa un archivo .json de respaldo y combina los títulos nuevos con Mi Botiquín sin duplicar.
+ */
+async function importarRespaldoBotiquin(archivo) {
+  if (!archivo) return;
+
+  try {
+    const contenido = await archivo.text();
+    const datos = JSON.parse(contenido);
+    const listaCruda = Array.isArray(datos)
+      ? datos
+      : datos && Array.isArray(datos.items)
+        ? datos.items
+        : null;
+
+    if (!listaCruda) {
+      mostrarEstadoBotiquin(
+        "⚠️ El archivo elegido no tiene un formato de respaldo válido de El Plan Diario.",
+        "error"
+      );
+      return;
+    }
+
+    const actuales = obtenerBotiquin();
+    const clavesExistentes = new Set(actuales.map((item) => obtenerClaveItem(item)));
+    const nuevos = [];
+    let yaExistian = 0;
+
+    for (const itemCrudo of listaCruda) {
+      const saneado = sanearItemParaBotiquin(itemCrudo);
+      if (!saneado) continue;
+      const clave = obtenerClaveItem(saneado);
+      if (clavesExistentes.has(clave)) {
+        yaExistian += 1;
+        continue;
+      }
+      clavesExistentes.add(clave);
+      nuevos.push(saneado);
+    }
+
+    if (nuevos.length === 0 && yaExistian === 0) {
+      mostrarEstadoBotiquin("⚠️ No se encontraron películas ni series válidas dentro del archivo.", "error");
+      return;
+    }
+
+    if (nuevos.length === 0) {
+      mostrarEstadoBotiquin(
+        `ℹ️ Todos los títulos del respaldo (${yaExistian}) ya estaban en tu Botiquín.`,
+        "info"
+      );
+      return;
+    }
+
+    const combinada = [...nuevos, ...actuales];
+    guardarBotiquin(combinada);
+    nuevos.forEach((p) => sincronizarBotonesFavorito(obtenerClaveItem(p)));
+    filtroActivoBotiquin = "all";
+    renderizarBotiquin();
+
+    registrarEvento("importar-botiquin", `${nuevos.length} nuevos`);
+    const detalleDuplicados = yaExistian > 0 ? ` (${yaExistian} ya estaban guardados)` : "";
+    mostrarEstadoBotiquin(
+      `✓ Respaldo importado: ${nuevos.length} ${nuevos.length === 1 ? "título nuevo añadido" : "títulos nuevos añadidos"}${detalleDuplicados}.`,
+      "success"
+    );
+  } catch {
+    mostrarEstadoBotiquin(
+      "⚠️ No se pudo leer el archivo JSON. Comprueba que sea un respaldo exportado desde El Plan Diario.",
+      "error"
+    );
+  } finally {
+    if (inputImportarBotiquin) {
+      inputImportarBotiquin.value = "";
+    }
+  }
+}
+
+/**
+ * Construye un enlace compacto (?botiquin=m550,t1396,...) con los IDs guardados en Mi Botiquín.
+ */
+function construirEnlaceBotiquin(lista, usarOrigenActual = false) {
+  const base = usarOrigenActual
+    ? `${window.location.origin}${window.location.pathname}`
+    : `${URL_PUBLICA_PLAN_DIARIO}/`;
+
+  const tokens = [];
+  const vistos = new Set();
+  for (const item of lista) {
+    if (!item || !item.id) continue;
+    const prefijo = item.media_type === "tv" ? "t" : "m";
+    const token = `${prefijo}${Number(item.id)}`;
+    if (!/^[mt]\d+$/.test(token) || vistos.has(token)) continue;
+    vistos.add(token);
+    tokens.push(token);
+    if (tokens.length >= MAX_ITEMS_BOTIQUIN_URL) break;
+  }
+
+  return `${base}?botiquin=${tokens.join(",")}`;
+}
+
+/**
+ * Parsea el parámetro ?botiquin=m550,t1396 de una URL compartida.
+ */
+function parsearParametroBotiquin(valor) {
+  if (!valor || typeof valor !== "string") return [];
+  const partes = valor.split(",").map((p) => p.trim()).filter(Boolean);
+  const tokens = [];
+  const vistos = new Set();
+
+  for (const parte of partes) {
+    const match = /^([mt])(\d+)$/.exec(parte);
+    if (!match) continue;
+    const mediaType = match[1] === "t" ? "tv" : "movie";
+    const id = Number(match[2]);
+    if (!Number.isInteger(id) || id <= 0) continue;
+    const clave = `${mediaType}:${id}`;
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    tokens.push({ id, media_type: mediaType });
+    if (tokens.length >= MAX_ITEMS_BOTIQUIN_URL) break;
+  }
+
+  return tokens;
+}
+
+/**
+ * Comparte la lista de Mi Botiquín mediante Web Share (móvil) o copiando el enlace al portapapeles.
+ */
+async function compartirListaBotiquin() {
+  const favoritas = obtenerBotiquin();
+  if (favoritas.length === 0) return;
+
+  const enlace = construirEnlaceBotiquin(favoritas, false);
+  const total = favoritas.length;
+  const titulosMuestra = favoritas
+    .slice(0, 3)
+    .map((f) => f.title)
+    .filter(Boolean)
+    .join(", ");
+  const sufijoRecorte =
+    total > MAX_ITEMS_BOTIQUIN_URL ? ` (primeros ${MAX_ITEMS_BOTIQUIN_URL})` : "";
+  const texto = [
+    `💊 Mi Botiquín de El Plan Diario (${total} ${total === 1 ? "título" : "títulos"}${sufijoRecorte})`,
+    titulosMuestra ? `🎬 Incluye: ${titulosMuestra}${total > 3 ? "…" : ""}` : "",
+    `👉 Abre mi lista aquí: ${enlace}`
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  registrarEvento("compartir-botiquin", `${total} titulos`);
+
+  const marcarFeedbackBoton = (exito, etiquetaVisible, mensajeEstado) => {
+    if (!botonCompartirBotiquin) return;
+    clearTimeout(temporizadorCompartirBotiquin);
+    botonCompartirBotiquin.removeAttribute("data-copied");
+    botonCompartirBotiquin.removeAttribute("data-failed");
+    botonCompartirBotiquin.setAttribute(exito ? "data-copied" : "data-failed", "");
+    botonCompartirBotiquin.textContent = etiquetaVisible;
+    mostrarEstadoBotiquin(mensajeEstado, exito ? "success" : "error");
+    temporizadorCompartirBotiquin = setTimeout(() => {
+      botonCompartirBotiquin.removeAttribute("data-copied");
+      botonCompartirBotiquin.removeAttribute("data-failed");
+      botonCompartirBotiquin.textContent = "🔗 Compartir mi lista";
+    }, 2600);
+  };
+
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({
+        title: "Mi Botiquín — El Plan Diario",
+        text: texto
+      });
+      marcarFeedbackBoton(true, "✓ ¡Lista compartida!", "Enlace de tu Botiquín compartido.");
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
+  }
+
+  let copiado = false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(enlace);
+      copiado = true;
+    } else {
+      copiado = copiarConRespaldoLegacy(enlace);
+    }
+  } catch {
+    copiado = copiarConRespaldoLegacy(enlace);
+  }
+
+  if (copiado) {
+    marcarFeedbackBoton(
+      true,
+      "✓ ¡Enlace copiado!",
+      `✓ Enlace compacto copiado (${Math.min(total, MAX_ITEMS_BOTIQUIN_URL)} ${total === 1 ? "título" : "títulos"}). ¡Listo para pegar en WhatsApp!`
+    );
+  } else {
+    marcarFeedbackBoton(
+      false,
+      "⚠️ No se pudo copiar",
+      "⚠️ No se pudo copiar el enlace al portapapeles. Inténtalo de nuevo."
+    );
+  }
+}
+
+/**
+ * Abre el modal Mi Botiquín mostrando una lista compartida desde ?botiquin=... sin pisar la lista propia.
+ */
+async function abrirListaCompartidaBotiquin(tokens) {
+  if (!Array.isArray(tokens) || tokens.length === 0) return;
+
+  filtroActivoBotiquin = "all";
+  listaCompartidaBotiquin = {
+    tokens,
+    items: [],
+    cargando: true,
+    error: ""
+  };
+  renderizarBotiquin();
+
+  if (dialogBotiquin && !dialogBotiquin.open) {
+    dialogBotiquin.showModal();
+  }
+
+  const apiKey = obtenerLlaveTmdb();
+  if (!apiKey && !usarProxyServidor()) {
+    listaCompartidaBotiquin.cargando = false;
+    listaCompartidaBotiquin.error =
+      "🔑 Necesitas conexión con TMDB (o tu API Key local) para cargar los títulos de esta lista compartida.";
+    renderizarBotiquin();
+    return;
+  }
+
+  // Cargamos los títulos en pequeños lotes en paralelo para ir rápido sin saturar
+  const cargados = [];
+  const tamLote = 6;
+  for (let i = 0; i < tokens.length; i += tamLote) {
+    const lote = tokens.slice(i, i + tamLote);
+    const promesas = lote.map(async ({ id, media_type }) => {
+      const endpoint = media_type === "tv" ? `/tv/${id}` : `/movie/${id}`;
+      const { url, opcionesFetch } = prepararPeticionTMDB(endpoint, apiKey, {
+        language: "es-ES"
+      });
+      const resp = await fetchConTimeout(url, opcionesFetch, 9000);
+      if (!resp.ok) return null;
+      const raw = await resp.json();
+      return sanearItemParaBotiquin(normalizarItemTMDB(raw, media_type));
+    });
+    const resultados = await Promise.allSettled(promesas);
+    resultados.forEach((res) => {
+      if (res.status === "fulfilled" && res.value) {
+        cargados.push(res.value);
+      }
+    });
+  }
+
+  if (!listaCompartidaBotiquin) return; // Por si el usuario salió antes de terminar
+  listaCompartidaBotiquin.cargando = false;
+  listaCompartidaBotiquin.items = cargados;
+  if (cargados.length === 0) {
+    listaCompartidaBotiquin.error =
+      "No pudimos cargar los títulos de este enlace compartido. Puede que haya un fallo de red o IDs no válidos.";
+  }
+  renderizarBotiquin();
+}
+
+/**
+ * Limpia el parámetro ?botiquin=... de la barra de direcciones y vuelve al Botiquín propio.
+ */
+function salirListaCompartidaBotiquin() {
+  listaCompartidaBotiquin = null;
+  filtroActivoBotiquin = "all";
+
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("botiquin")) {
+      url.searchParams.delete("botiquin");
+      const query = url.searchParams.toString();
+      const limpia = query ? `${url.pathname}?${query}` : url.pathname;
+      window.history.replaceState(null, "", limpia);
+    }
+  } catch {
+    // Ignorar en entornos sin history.replaceState
+  }
+
+  renderizarBotiquin();
+}
+
+/**
+ * Añade todos los títulos de la lista compartida al Botiquín personal sin duplicados.
+ */
+function guardarTodosCompartidosEnBotiquin() {
+  if (!listaCompartidaBotiquin || !listaCompartidaBotiquin.items.length) return;
+
+  const actuales = obtenerBotiquin();
+  const clavesExistentes = new Set(actuales.map((item) => obtenerClaveItem(item)));
+  const nuevos = [];
+
+  for (const item of listaCompartidaBotiquin.items) {
+    const clave = obtenerClaveItem(item);
+    if (clavesExistentes.has(clave)) continue;
+    clavesExistentes.add(clave);
+    nuevos.push(item);
+  }
+
+  if (nuevos.length > 0) {
+    guardarBotiquin([...nuevos, ...actuales]);
+    nuevos.forEach((p) => sincronizarBotonesFavorito(obtenerClaveItem(p)));
+  }
+
+  salirListaCompartidaBotiquin();
+  mostrarEstadoBotiquin(
+    nuevos.length > 0
+      ? `✓ Guardados ${nuevos.length} ${nuevos.length === 1 ? "título nuevo" : "títulos nuevos"} en tu Botiquín.`
+      : "ℹ️ Todos los títulos de la lista compartida ya estaban en tu Botiquín.",
+    nuevos.length > 0 ? "success" : "info"
+  );
 }
 
 /**
@@ -5292,6 +5933,12 @@ function sincronizarUrlActual() {
  */
 async function aplicarEnlaceDirectoInicial() {
   const params = new URLSearchParams(window.location.search);
+  const botiquinParam = params.get("botiquin");
+  const tokensBotiquinCompartido = parsearParametroBotiquin(botiquinParam);
+  if (tokensBotiquinCompartido.length > 0) {
+    abrirListaCompartidaBotiquin(tokensBotiquinCompartido);
+  }
+
   const modo = params.get("modo");
   const de = params.get("de");
   const a = params.get("a");
@@ -6646,6 +7293,90 @@ botonNavBotiquin.addEventListener("click", () => {
     dialogBotiquin.showModal();
   }
 });
+
+/* Fase 32: Pestañas de filtro rápido dentro de Mi Botiquín (Todo / Películas / Series) */
+botonesPestanaBotiquin.forEach((tab, indice) => {
+  tab.addEventListener("click", () => {
+    seleccionarFiltroBotiquin(tab.dataset.botiquinFilter || "all", true);
+  });
+
+  // Selección que sigue al foco al moverse con flechas (patrón WAI-ARIA tabs + focusgroup)
+  tab.addEventListener("focus", () => {
+    const filtroTab = tab.dataset.botiquinFilter || "all";
+    if (filtroTab !== filtroActivoBotiquin) {
+      seleccionarFiltroBotiquin(filtroTab, true);
+    }
+  });
+
+  // Respaldo de teclado si el polyfill de focusgroup aún no ha cargado
+  tab.addEventListener("keydown", (evento) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(evento.key)) return;
+    evento.preventDefault();
+    let siguienteIndice = indice;
+    if (evento.key === "ArrowRight") {
+      siguienteIndice = (indice + 1) % botonesPestanaBotiquin.length;
+    } else if (evento.key === "ArrowLeft") {
+      siguienteIndice = (indice - 1 + botonesPestanaBotiquin.length) % botonesPestanaBotiquin.length;
+    } else if (evento.key === "Home") {
+      siguienteIndice = 0;
+    } else if (evento.key === "End") {
+      siguienteIndice = botonesPestanaBotiquin.length - 1;
+    }
+    botonesPestanaBotiquin[siguienteIndice]?.focus();
+  });
+});
+
+if (botonResetFiltroBotiquin) {
+  botonResetFiltroBotiquin.addEventListener("click", () => {
+    seleccionarFiltroBotiquin("all", true);
+    document.getElementById("botiquin-tab-all")?.focus();
+  });
+}
+
+if (botonExportarBotiquin) {
+  botonExportarBotiquin.addEventListener("click", () => {
+    exportarRespaldoBotiquin();
+  });
+}
+
+if (botonImportarBotiquin && inputImportarBotiquin) {
+  botonImportarBotiquin.addEventListener("click", () => {
+    inputImportarBotiquin.click();
+  });
+
+  inputImportarBotiquin.addEventListener("change", () => {
+    const archivo = inputImportarBotiquin.files && inputImportarBotiquin.files[0];
+    if (archivo) {
+      importarRespaldoBotiquin(archivo);
+    }
+  });
+}
+
+if (botonCompartirBotiquin) {
+  botonCompartirBotiquin.addEventListener("click", () => {
+    compartirListaBotiquin();
+  });
+}
+
+if (botonGuardarCompartidos) {
+  botonGuardarCompartidos.addEventListener("click", () => {
+    guardarTodosCompartidosEnBotiquin();
+  });
+}
+
+if (botonSalirCompartidos) {
+  botonSalirCompartidos.addEventListener("click", () => {
+    salirListaCompartidaBotiquin();
+  });
+}
+
+if (dialogBotiquin) {
+  dialogBotiquin.addEventListener("close", () => {
+    if (listaCompartidaBotiquin) {
+      salirListaCompartidaBotiquin();
+    }
+  });
+}
 
 botonVaciarBotiquin.addEventListener("click", () => {
   const anteriores = obtenerBotiquin();
