@@ -44,6 +44,10 @@
 | **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
 | **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
 | **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
+| **Fase 36** | **Termómetro rápido de opinión en la web (1 clic + comentario)** 💬 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Tarjeta ligera bajo las recomendaciones conectada a Netlify Forms y GoatCounter con `utm_*`; cambio acotado en `index.html`, `styles.css` y `app.js`. |
+| **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ⬜ Pendiente | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
+| **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ⬜ Pendiente | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
+| **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⬜ Pendiente | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
 
 ---
 
@@ -66,6 +70,12 @@
 - **Día 12 (Fase 33):** `Ejecuta la Fase 33 de PLAN_DE_FASES.md`
 - **Día 13 (Fase 34):** `Ejecuta la Fase 34 de PLAN_DE_FASES.md`
 - **Día 14 (Fase 35):** `Ejecuta la Fase 35 de PLAN_DE_FASES.md`
+
+### Publicidad Orgánica Anónima Coste 0 € (TikTok FYP + Instagram Reels + Opiniones)
+- **Fase 36 (Opiniones en 1 clic):** `Ejecuta la Fase 36 de PLAN_DE_FASES.md`
+- **Fase 37 (Locutor anónimo en PC):** `Ejecuta la Fase 37 de PLAN_DE_FASES.md`
+- **Fase 38 (Auto-Editor de vídeos 9:16):** `Ejecuta la Fase 38 de PLAN_DE_FASES.md`
+- **Fase 39 (Plan FYP 14 días + 10 guiones):** `Ejecuta la Fase 39 de PLAN_DE_FASES.md`
 
 ---
 
@@ -333,3 +343,59 @@
   1. Crea `KIT_LANZAMIENTO.md` con un **Paso 0** para activar GoatCounter en 1 línea antes de promocionar, **3 guiones cortos de 20–30 segundos** listos para grabar en TikTok, Reels y YouTube Shorts (*Modo 2 personas / En pareja*, *Entrada de cine con QR* y *Atajos rápidos / Sorpréndeme hoy*), y textos naturales para comunidades (Reddit, X/Twitter, WhatsApp y Telegram).
   2. Incluye una tabla con **13 enlaces `UTM` ya construidos** (combinando portada, `?modo=pareja` y puentes emocionales) y una guía paso a paso para lanzar el primer test publicitario pequeño (9–15 € en 3 días) con semáforo de métricas (CTR, CPC, `puente-elegido`, `abrir-ficha` y viralidad).
   3. Verificados en vivo los enlaces `UTM` en local (`http://127.0.0.1:8080`) y producción (`https://el-plan-diario.netlify.app`) confirmando HTTP 200, cero errores JS, activación automática de Modo 2 personas, carga real de 12 películas de TMDB y `canonical` limpio sin `utm_*`.
+
+---
+
+## Plan de Publicidad Orgánica Anónima y Coste 0 € (TikTok FYP & Instagram Reels — Fases 36 a 39)
+
+> **Reglas de este bloque:**
+> - **100 % anónimo:** sin salir en cámara ni usar tu voz real.
+> - **Coste 0 €:** sin anuncios pagados ni herramientas con suscripción o marcas de agua.
+> - **Cero edición manual pesada:** sin tener que editar a mano en YouTube ni en editores complejos.
+> - **Web pública siempre ligera:** todo el software de vídeo y audio vivirá únicamente en la carpeta privada `estudio-videos/` en tu PC local (ignorada en `.gitignore` para archivos pesados y bloqueada con `404` en `netlify.toml`), manteniendo la web pública rápida y limpia en Netlify.
+
+---
+
+### ⏳ Fase 36: Termómetro rápido de opinión en la web (1 clic + comentario) — SIGUIENTE
+- **Archivos a modificar:** `index.html`, `styles.css`, `app.js`
+- **Qué hace:**
+  1. Debajo de `#movies-batch-actions` dentro de `#movies-section` (visible tras cargar recomendaciones reales o *Sorpréndeme hoy*), añade una tarjeta discreta y acogedora (`#quick-feedback-card`) con diseño de taquilla clásica (compatible con Modo Día, Modo Cine Nocturno 35mm y móvil `390×844`):
+     - Pregunta corta: **«¿Acertamos con tu plan de hoy?»**
+     - 3 botones accesibles de reacción en 1 clic: **«🎯 Clavado»** (`clavado`), **«🤔 Normal»** (`normal`) y **«😕 No encaja»** (`no_encaja`).
+  2. Al pulsar cualquiera de los 3 botones:
+     - Registra al instante un evento anónimo en GoatCounter (`registrarEvento("opinion-plan", ...)` incluyendo la reacción, el puente o modo pareja activo y el `utm_campaign`/`utm_source` de la visita si viene de TikTok/Instagram).
+     - Despliega suavemente dentro de la misma tarjeta un formulario estático real de **Netlify Forms** (`name="opinion-rapida"`, `data-netlify="true"`, `netlify-honeypot="bot-field"` declarado en `index.html` para que Netlify lo detecte al desplegar) con campos ocultos (`reaccion`, `puente`, `origen_utm`), un campo opcional de 1 línea (`comentario`, `maxlength="280"`, placeholder *«¿Qué te gustó o qué mejorarías? (opcional)»*) y botón *«Enviar opinión»* por `fetch("/", ...)` sin recargar la página (enviando también el voto inicial silenciosamente o al confirmar, evitando duplicados por sesión/puente y mostrando un agradecimiento cálido: *«¡Gracias! Tu opinión nos ayuda a afinar la cartelera.»*).
+  3. Ejecuta `modern-web-guidance` al inicio de la fase, verifica en vivo en `http://127.0.0.1:8080` con el subagente `browser` (`Model: "flash"`) en escritorio, móvil y Modo Noche, y sube los cambios a GitHub (`git push origin main`).
+
+---
+
+### ⬜ Fase 37: Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos — Pendiente
+- **Archivos a crear / actualizar:** `estudio-videos/package.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`, `abrir-estudio.bat`, `.gitignore`, `netlify.toml`
+- **Qué hace:**
+  1. Blinda primero `.gitignore` (añadiendo `estudio-videos/node_modules/`, `estudio-videos/entradas/`, `estudio-videos/salidas/`, `*.mp4`, `*.mov`, `*.mp3`, `*.srt`) y `netlify.toml` (añadiendo `[[redirects]] from = "/estudio-videos/*" to = "/404.html" status = 404 force = true`) para que jamás se suban binarios pesados ni vídeos personales a GitHub o Netlify.
+  2. Crea en `estudio-videos/` una app local ligera en Node.js (`http://127.0.0.1:8090`, arrancada con doble clic en `abrir-estudio.bat`) que usa voces neuronales gratuitas en español sin API Key de pago (por ejemplo, motor neuronal Edge TTS en Node con voces `es-ES-AlvaroNeural`, `es-ES-ElviraNeural`, `es-MX-DaliaNeural`, `es-MX-JorgeNeural` y control de velocidad `+5%` a `+15%` ideal para el ritmo de TikTok/Reels).
+  3. Ofrece una interfaz clara en español con selector de guiones precargados, editor de texto con contador de segundos estimados (avisando si pasa de 25 s), selector de voz y ritmo, reproductor para escuchar la locución al instante y descarga en 1 clic del audio `.mp3` junto con los tiempos/subtítulos sincronizados por frase corta (3–6 palabras por bloque para lectura rápida en móvil).
+
+---
+
+### ⬜ Fase 38: Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16 — Pendiente
+- **Archivos a actualizar:** `estudio-videos/package.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`
+- **Qué hace:**
+  1. Integra `ffmpeg-static` localmente dentro de `estudio-videos/` (cero instalación manual en Windows) para procesar cualquier grabación de pantalla del móvil (`.mp4`, `.mov`, `.webm`) arrastrada a la página del Estudio.
+  2. Al pulsar **«✨ Montar y mejorar vídeo»**, ejecuta automáticamente el pipeline completo de edición:
+     - **Limpieza visual:** opción activada por defecto para recortar el margen superior de la barra de estado del móvil (batería, hora y notificaciones) y recorte fácil de inicio/fin.
+     - **Ritmo ágil:** opción para ajustar automáticamente la velocidad del vídeo para cuadrar con la duración de la locución (o acelerar ligeramente pausas lentas `1.1x–1.35x`) sin deformar la imagen.
+     - **Encuadre editorial `1080×1920` (9:16):** fondo cálido estilo *El Plan Diario* (Modo Cine Nocturno `#141210` o Crema `#f4efe4`), cartel superior fijo con la **frase-gancho** del vídeo (ej. *«¿40 min eligiendo peli?»*), vídeo centrado con bordes limpios y sello inferior discreto `el-plan-diario.netlify.app` respetando las zonas seguras de botones de TikTok e Instagram Reels.
+     - **Subtítulos automáticos quemados + mezcla de audio:** subtítulos grandes de alto contraste sincronizados automáticamente con cada frase de la voz generada en la Fase 37, nivelación de volumen (`loudnorm`) y pista ambiental suave opcional libre de derechos incluida localmente.
+  3. Muestra la vista previa del `.mp4` terminado en la propia pantalla y ofrece botón para abrir la carpeta `estudio-videos/salidas/` o descargarlo listo para subir a TikTok y Reels sin tocar editores externos.
+
+---
+
+### ⬜ Fase 39: Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles — Pendiente
+- **Archivos a crear / actualizar:** `PLAN_PUBLICIDAD_FYP.md`, `estudio-videos/guiones-fyp.mjs` (o catálogo en `estudio.js`)
+- **Qué hace:**
+  1. Precarga en el Auto-Editor **10 guiones cortos (15–22 s)** diseñados específicamente para retención en el *For You Page* (gancho en los primeros 2 segundos, demostración visual concreta y cierre con pregunta de debate), cubriendo ángulos distintos: *pelea de pareja eligiendo peli*, *cansancio extremo post-trabajo*, *joyas ocultas que no salen en portada de Netflix*, *entrada de cine con QR para invitar por WhatsApp*, *domingo de lluvia sofá y manta*, *misterio que engancha en 10 min*, etc.
+  2. Crea `PLAN_PUBLICIDAD_FYP.md` en lenguaje sencillo paso a paso con:
+     - Configuración completa del perfil 100 % anónimo en **TikTok** e **Instagram** (nombre de usuario sugerido, avatar usando `icon-512.png`, bio de 2 líneas y enlaces `UTM` exactos para distinguir tráfico de TikTok vs Instagram en GoatCounter).
+     - **Pack de 4 Carruseles sin vídeo (Photo Mode de TikTok + Carrusel de Instagram)** usando directamente las imágenes `1080×1920` / `1080×1080` del botón **«🎟️ Guardar entrada»** de la web (formato de altísimo alcance orgánico en cuentas nuevas).
+     - **Guía de comentarios-gancho:** qué comentario fijar debajo de cada publicación para provocar respuestas reales (que disparan el algoritmo y te dicen qué opina la gente) y rutina de 10 minutos cada 3 días para revisar juntos **Comentarios + GoatCounter + Termómetro Netlify Forms**.
