@@ -802,6 +802,17 @@ const botonVaciarBotiquin = document.getElementById("clear-botiquin-btn");
 const regionToast = document.getElementById("toast-region");
 const respaldoLiveToast = document.getElementById("toast-live-fallback");
 
+/* Referencias de la Fase 36: Termómetro rápido de opinión en 1 clic */
+const tarjetaOpinionRapida = document.getElementById("quick-feedback-card");
+const botonesReaccionOpinion = Array.from(document.querySelectorAll("[data-feedback-reaction]"));
+const formularioOpinionRapida = document.getElementById("quick-feedback-form");
+const inputReaccionOpinion = document.getElementById("quick-feedback-reaccion");
+const inputPuenteOpinion = document.getElementById("quick-feedback-puente");
+const inputUtmOpinion = document.getElementById("quick-feedback-utm");
+const inputComentarioOpinion = document.getElementById("quick-feedback-comment");
+const botonEnviarOpinion = document.getElementById("quick-feedback-submit-btn");
+const estadoOpinionRapida = document.getElementById("quick-feedback-status");
+
 /* Cargamos el polyfill de Popover SOLO si el navegador no tiene soporte nativo */
 if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
   import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {
@@ -2828,6 +2839,9 @@ function renderizarCarteleraFiltrada() {
         ? `🎉 ¡Ya has visto todos los resultados de este lote! Puedes restaurar alguno desde el cajón de abajo o bajar un poquito la «Nota mínima» para descubrir más ${sustantivo}.`
         : `🔎 No hemos encontrado ${sustantivo} con una nota tan exigente para esta combinación. Prueba a bajar un poquito el deslizador de «Nota mínima» en tu receta y vuelve a buscar.`;
     feedbackPeliculas.hidden = false;
+    if (tarjetaOpinionRapida) {
+      tarjetaOpinionRapida.hidden = true;
+    }
   } else {
     badgeContadorPeliculas.textContent = `${peliculasNoVistas.length} ${sustantivo} para ti`;
     feedbackPeliculas.hidden = true;
@@ -2835,6 +2849,7 @@ function renderizarCarteleraFiltrada() {
       estado.clavesMostradasEnLotes.add(obtenerClaveItem(peli));
     });
     cuadriculaPeliculas.replaceChildren(...peliculasNoVistas.map(crearTarjetaPelicula));
+    actualizarTarjetaOpinionRapida();
   }
 }
 
@@ -3465,6 +3480,9 @@ async function buscarPeliculasEnTMDB(loteSolicitado = 1) {
 
   seccionPeliculas.hidden = false;
   barraOtroLote.hidden = true;
+  if (tarjetaOpinionRapida) {
+    tarjetaOpinionRapida.hidden = true;
+  }
   const textoFiltros =
     receta.etiquetasFiltros && receta.etiquetasFiltros.length > 0
       ? ` · ${receta.etiquetasFiltros.join(" · ")}`
@@ -3582,6 +3600,9 @@ async function buscarPeliculasEnTMDB(loteSolicitado = 1) {
   } catch (error) {
     cuadriculaPeliculas.replaceChildren();
     badgeContadorPeliculas.textContent = "Aviso de conexión";
+    if (tarjetaOpinionRapida) {
+      tarjetaOpinionRapida.hidden = true;
+    }
 
     const esClaveInvalida = error instanceof Error && error.message === "CLAVE_INVALIDA";
     if (esClaveInvalida && !(conProxy && !apiKey)) {
@@ -8295,6 +8316,239 @@ function inicializarAvisoInstalacion() {
   });
 }
 
+/* ==========================================================================
+   FASE 36: TERMÓMETRO RÁPIDO DE OPINIÓN (GOATCOUNTER + NETLIFY FORMS)
+   ========================================================================== */
+const CLAVE_OPINIONES_SESION = "el_plan_diario_opiniones_enviadas";
+const CLAVE_OPINION_LOCAL_DEBUG = "el_plan_diario_opinion_local_debug";
+const REACCIONES_OPINION_VALIDAS = new Set(["clavado", "normal", "no_encaja"]);
+let enviandoOpinionRapida = false;
+
+/**
+ * Devuelve un identificador claro y consistente del puente o modo pareja activo.
+ */
+function obtenerIdentificadorPuenteOpinion() {
+  if (estado.modoPareja) {
+    const p1 = `${estado.pareja.p1.actual || "-"}->${estado.pareja.p1.destino || "-"}`;
+    const p2 = `${estado.pareja.p2.actual || "-"}->${estado.pareja.p2.destino || "-"}`;
+    return `pareja:${p1}+${p2} [${estado.tipoContenido}]`;
+  }
+  return `${estado.actual || "-"}->${estado.destino || "-"} [${estado.tipoContenido}]`;
+}
+
+/**
+ * Devuelve el origen UTM capturado en esta sesión o "directo".
+ */
+function obtenerOrigenUtmOpinion() {
+  const utm = capturarParametrosUTM();
+  if (utm && (utm.source || utm.medium || utm.campaign)) {
+    return `${utm.source || "-"}/${utm.medium || "-"}/${utm.campaign || "-"}`;
+  }
+  return "directo";
+}
+
+function leerMapaOpinionesSesion() {
+  try {
+    const raw = sessionStorage.getItem(CLAVE_OPINIONES_SESION);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function guardarEstadoOpinionPuente(clavePuente, datos) {
+  try {
+    const mapa = leerMapaOpinionesSesion();
+    mapa[clavePuente] = { ...(mapa[clavePuente] || {}), ...datos };
+    sessionStorage.setItem(CLAVE_OPINIONES_SESION, JSON.stringify(mapa));
+  } catch {
+    // Sin persistencia si sessionStorage está restringido
+  }
+}
+
+/**
+ * Sincroniza la tarjeta #quick-feedback-card con el puente activo y evita duplicados.
+ */
+function actualizarTarjetaOpinionRapida() {
+  if (!tarjetaOpinionRapida || !formularioOpinionRapida || !estadoOpinionRapida) return;
+
+  const clavePuente = obtenerIdentificadorPuenteOpinion();
+  const registro = leerMapaOpinionesSesion()[clavePuente] || null;
+  const yaEnviada = Boolean(registro && registro.enviadoNetlify);
+  const reaccionActiva = registro && REACCIONES_OPINION_VALIDAS.has(registro.reaccion)
+    ? registro.reaccion
+    : "";
+
+  tarjetaOpinionRapida.hidden = false;
+  if (inputPuenteOpinion) inputPuenteOpinion.value = clavePuente;
+  if (inputUtmOpinion) inputUtmOpinion.value = obtenerOrigenUtmOpinion();
+  if (inputReaccionOpinion) inputReaccionOpinion.value = reaccionActiva;
+
+  botonesReaccionOpinion.forEach((btn) => {
+    const esElegido = Boolean(reaccionActiva && btn.dataset.feedbackReaction === reaccionActiva);
+    btn.setAttribute("aria-pressed", esElegido ? "true" : "false");
+    btn.setAttribute("aria-expanded", !yaEnviada && esElegido ? "true" : "false");
+    btn.disabled = yaEnviada;
+  });
+
+  if (yaEnviada) {
+    formularioOpinionRapida.hidden = true;
+    estadoOpinionRapida.dataset.tone = "success";
+    estadoOpinionRapida.textContent = "¡Gracias! Tu opinión nos ayuda a afinar la cartelera.";
+  } else if (reaccionActiva) {
+    showElement(formularioOpinionRapida);
+    delete estadoOpinionRapida.dataset.tone;
+    estadoOpinionRapida.textContent = "";
+  } else {
+    formularioOpinionRapida.hidden = true;
+    delete estadoOpinionRapida.dataset.tone;
+    estadoOpinionRapida.textContent = "";
+  }
+
+  if (botonEnviarOpinion) {
+    botonEnviarOpinion.disabled = false;
+    botonEnviarOpinion.textContent = "Enviar opinión";
+  }
+}
+
+function inicializarTermometroOpinion() {
+  if (
+    !tarjetaOpinionRapida ||
+    botonesReaccionOpinion.length === 0 ||
+    !formularioOpinionRapida ||
+    !estadoOpinionRapida
+  ) {
+    return;
+  }
+
+  botonesReaccionOpinion.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const reaccion = btn.dataset.feedbackReaction || "";
+      if (!REACCIONES_OPINION_VALIDAS.has(reaccion) || enviandoOpinionRapida) return;
+
+      const clavePuente = obtenerIdentificadorPuenteOpinion();
+      const registro = leerMapaOpinionesSesion()[clavePuente] || null;
+      if (registro && registro.enviadoNetlify) return;
+
+      botonesReaccionOpinion.forEach((otro) => {
+        const activo = otro === btn;
+        otro.setAttribute("aria-pressed", activo ? "true" : "false");
+        otro.setAttribute("aria-expanded", activo ? "true" : "false");
+      });
+
+      if (inputReaccionOpinion) inputReaccionOpinion.value = reaccion;
+      if (inputPuenteOpinion) inputPuenteOpinion.value = clavePuente;
+      if (inputUtmOpinion) inputUtmOpinion.value = obtenerOrigenUtmOpinion();
+
+      // Registramos en GoatCounter una sola vez por reacción distinta en este puente
+      if (!registro || registro.ultimaReaccionEvento !== reaccion) {
+        registrarEvento("opinion-plan", `${reaccion} · ${clavePuente}`);
+      }
+
+      guardarEstadoOpinionPuente(clavePuente, {
+        reaccion,
+        ultimaReaccionEvento: reaccion,
+        enviadoNetlify: false
+      });
+
+      delete estadoOpinionRapida.dataset.tone;
+      estadoOpinionRapida.textContent = "";
+      showElement(formularioOpinionRapida);
+    });
+  });
+
+  if (inputComentarioOpinion) {
+    inputComentarioOpinion.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" && (evento.isComposing || evento.keyCode === 229)) {
+        evento.preventDefault();
+      }
+    });
+  }
+
+  formularioOpinionRapida.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    if (enviandoOpinionRapida) return;
+
+    const clavePuente = obtenerIdentificadorPuenteOpinion();
+    const registro = leerMapaOpinionesSesion()[clavePuente] || null;
+    if (registro && registro.enviadoNetlify) return;
+
+    const reaccion = (inputReaccionOpinion?.value || "").trim();
+    if (!REACCIONES_OPINION_VALIDAS.has(reaccion)) return;
+
+    if (inputPuenteOpinion) inputPuenteOpinion.value = clavePuente;
+    if (inputUtmOpinion) inputUtmOpinion.value = obtenerOrigenUtmOpinion();
+
+    const cuerpoUrlEncoded = new URLSearchParams(new FormData(formularioOpinionRapida)).toString();
+    const esServidorLocalEstatico =
+      window.location.protocol === "file:" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname === "localhost";
+
+    enviandoOpinionRapida = true;
+    if (botonEnviarOpinion) {
+      botonEnviarOpinion.disabled = true;
+      botonEnviarOpinion.textContent = "Enviando...";
+    }
+    botonesReaccionOpinion.forEach((btn) => {
+      btn.disabled = true;
+    });
+
+    try {
+      if (!esServidorLocalEstatico) {
+        const respuesta = await fetchConTimeout(
+          "/",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: cuerpoUrlEncoded
+          },
+          10000
+        );
+        if (!respuesta.ok) {
+          throw new Error(`HTTP_${respuesta.status}`);
+        }
+      } else {
+        // En local (servidor-local.mjs solo acepta GET/HEAD) guardamos el payload para verificación sin 405
+        try {
+          sessionStorage.setItem(CLAVE_OPINION_LOCAL_DEBUG, cuerpoUrlEncoded);
+        } catch {
+          // Ignoramos si sessionStorage está restringido
+        }
+      }
+
+      guardarEstadoOpinionPuente(clavePuente, {
+        reaccion,
+        ultimaReaccionEvento: reaccion,
+        enviadoNetlify: true
+      });
+
+      if (inputComentarioOpinion) inputComentarioOpinion.value = "";
+      formularioOpinionRapida.hidden = true;
+      botonesReaccionOpinion.forEach((btn) => {
+        btn.setAttribute("aria-expanded", "false");
+        btn.disabled = true;
+      });
+      estadoOpinionRapida.dataset.tone = "success";
+      estadoOpinionRapida.textContent = "¡Gracias! Tu opinión nos ayuda a afinar la cartelera.";
+    } catch {
+      botonesReaccionOpinion.forEach((btn) => {
+        btn.disabled = false;
+      });
+      if (botonEnviarOpinion) {
+        botonEnviarOpinion.disabled = false;
+        botonEnviarOpinion.textContent = "Enviar opinión";
+      }
+      estadoOpinionRapida.dataset.tone = "error";
+      estadoOpinionRapida.textContent =
+        "No hemos podido enviar tu opinión ahora mismo. Revisa tu conexión e inténtalo de nuevo.";
+    } finally {
+      enviandoOpinionRapida = false;
+    }
+  });
+}
+
 // Inicializamos la vista al cargar la página por primera vez
 capturarParametrosUTM();
 aplicarEsquemaColor(obtenerEsquemaGuardado());
@@ -8305,6 +8559,7 @@ actualizarCajonPeliculasVistas();
 actualizarIndicadorFiltros();
 renderizarBotiquin();
 inicializarPlanDelDia();
+inicializarTermometroOpinion();
 inicializandoDesdeUrl = true;
 actualizarResumen();
 inicializandoDesdeUrl = false;

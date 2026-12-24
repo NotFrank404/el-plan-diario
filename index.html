@@ -787,6 +787,123 @@
         </div>
 
         <!-- ========================================================== -->
+        <!-- TERMÓMETRO RÁPIDO DE OPINIÓN EN 1 CLIC (FASE 36)           -->
+        <!-- AQUÍ PUEDES PERSONALIZAR LA PREGUNTA O LOS TEXTOS          -->
+        <!-- ========================================================== -->
+        <div id="quick-feedback-card" class="quick-feedback-card" hidden>
+          <div class="quick-feedback-top">
+            <div class="quick-feedback-copy">
+              <span class="quick-feedback-eyebrow">Tu opinión en 1 clic</span>
+              <h3 id="quick-feedback-heading" class="quick-feedback-title">
+                ¿Acertamos con tu plan de hoy?
+              </h3>
+            </div>
+
+            <div
+              class="quick-feedback-reactions"
+              role="group"
+              aria-labelledby="quick-feedback-heading"
+            >
+              <button
+                type="button"
+                class="quick-feedback-btn"
+                data-feedback-reaction="clavado"
+                aria-pressed="false"
+                aria-expanded="false"
+                aria-controls="quick-feedback-form"
+              >
+                <span aria-hidden="true">🎯</span>
+                <span>Clavado</span>
+              </button>
+              <button
+                type="button"
+                class="quick-feedback-btn"
+                data-feedback-reaction="normal"
+                aria-pressed="false"
+                aria-expanded="false"
+                aria-controls="quick-feedback-form"
+              >
+                <span aria-hidden="true">🤔</span>
+                <span>Normal</span>
+              </button>
+              <button
+                type="button"
+                class="quick-feedback-btn"
+                data-feedback-reaction="no_encaja"
+                aria-pressed="false"
+                aria-expanded="false"
+                aria-controls="quick-feedback-form"
+              >
+                <span aria-hidden="true">😕</span>
+                <span>No encaja</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulario estático real para que Netlify Forms lo detecte al desplegar -->
+          <form
+            id="quick-feedback-form"
+            name="opinion-rapida"
+            method="POST"
+            action="/"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+            class="quick-feedback-form"
+            aria-labelledby="quick-feedback-heading"
+            hidden
+          >
+            <input type="hidden" name="form-name" value="opinion-rapida" />
+            <p class="quick-feedback-honeypot" aria-hidden="true">
+              <label for="quick-feedback-bot-field">
+                No rellenar este campo si eres una persona:
+                <input
+                  type="text"
+                  id="quick-feedback-bot-field"
+                  name="bot-field"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </label>
+            </p>
+            <input type="hidden" id="quick-feedback-reaccion" name="reaccion" value="" />
+            <input type="hidden" id="quick-feedback-puente" name="puente" value="" />
+            <input type="hidden" id="quick-feedback-utm" name="origen_utm" value="" />
+
+            <div class="quick-feedback-comment-wrap">
+              <label for="quick-feedback-comment" class="quick-feedback-label">
+                Comentario breve <span class="form-optional">(opcional)</span>
+              </label>
+              <div class="quick-feedback-input-row">
+                <input
+                  type="text"
+                  id="quick-feedback-comment"
+                  name="comentario"
+                  class="quick-feedback-input"
+                  maxlength="280"
+                  enterkeyhint="send"
+                  placeholder="¿Qué te gustó o qué mejorarías? (opcional)"
+                />
+                <button
+                  type="submit"
+                  id="quick-feedback-submit-btn"
+                  class="btn-primary btn-small quick-feedback-submit-btn"
+                >
+                  Enviar opinión
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Región de estado accesible siempre presente en el DOM -->
+          <p
+            id="quick-feedback-status"
+            class="quick-feedback-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </div>
+
+        <!-- ========================================================== -->
         <!-- ARCHIVO DE TÍTULOS YA VISTOS (PARA QUE NO SE REPITAN)      -->
         <!-- ========================================================== -->
         <details id="watched-drawer" class="watched-drawer" hidden>

@@ -44,8 +44,8 @@
 | **Fase 33** *(Día 12)* | **App instalable completa (Service Worker y aviso offline)** 📱 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Añade Service Worker ligero (interfaz rápida, TMDB siempre fresco), pantalla sin conexión y aviso discreto para instalar la app. |
 | **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
 | **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
-| **Fase 36** | **Termómetro rápido de opinión en la web (1 clic + comentario)** 💬 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Tarjeta ligera bajo las recomendaciones conectada a Netlify Forms y GoatCounter con `utm_*`; cambio acotado en `index.html`, `styles.css` y `app.js`. |
-| **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ⬜ Pendiente | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
+| **Fase 36** | **Termómetro rápido de opinión en la web (1 clic + comentario)** 💬 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Tarjeta ligera bajo las recomendaciones conectada a Netlify Forms y GoatCounter con `utm_*`; cambio acotado en `index.html`, `styles.css` y `app.js`. |
+| **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ⏳ **SIGUIENTE** | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
 | **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ⬜ Pendiente | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
 | **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⬜ Pendiente | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
 
@@ -356,8 +356,8 @@
 
 ---
 
-### ⏳ Fase 36: Termómetro rápido de opinión en la web (1 clic + comentario) — SIGUIENTE
-- **Archivos a modificar:** `index.html`, `styles.css`, `app.js`
+### ✅ Fase 36: Termómetro rápido de opinión en la web (1 clic + comentario) — COMPLETADA
+- **Archivos actualizados:** `index.html`, `styles.css`, `app.js`
 - **Qué hace:**
   1. Debajo de `#movies-batch-actions` dentro de `#movies-section` (visible tras cargar recomendaciones reales o *Sorpréndeme hoy*), añade una tarjeta discreta y acogedora (`#quick-feedback-card`) con diseño de taquilla clásica (compatible con Modo Día, Modo Cine Nocturno 35mm y móvil `390×844`):
      - Pregunta corta: **«¿Acertamos con tu plan de hoy?»**
@@ -369,7 +369,7 @@
 
 ---
 
-### ⬜ Fase 37: Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos — Pendiente
+### ⏳ Fase 37: Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos — SIGUIENTE
 - **Archivos a crear / actualizar:** `estudio-videos/package.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`, `abrir-estudio.bat`, `.gitignore`, `netlify.toml`
 - **Qué hace:**
   1. Blinda primero `.gitignore` (añadiendo `estudio-videos/node_modules/`, `estudio-videos/entradas/`, `estudio-videos/salidas/`, `*.mp4`, `*.mov`, `*.mp3`, `*.srt`) y `netlify.toml` (añadiendo `[[redirects]] from = "/estudio-videos/*" to = "/404.html" status = 404 force = true`) para que jamás se suban binarios pesados ni vídeos personales a GitHub o Netlify.
