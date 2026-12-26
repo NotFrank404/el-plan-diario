@@ -167,12 +167,10 @@
     <!-- ========================================== -->
     <!-- ZONA 1: TÍTULO Y BIENVENIDA DE LA WEB      -->
     <!-- ========================================== -->
-    <header class="hero">
+    <header class="hero cover-header">
       <div class="hero-top-bar">
-        <div class="brand-badge">
-          <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DE LA CABECERA -->
-          <span>Cartelera emocional</span>
-        </div>
+        <!-- AQUÍ PUEDES CAMBIAR EL NOMBRE DE LA CABECERA -->
+        <h1 class="hero-title">El Plan Diario</h1>
 
         <!-- Botón compacto para abrir los Filtros opcionales en una ventana modal -->
         <button
@@ -216,14 +214,6 @@
           </span>
         </button>
       </div>
-
-      <!-- AQUÍ PUEDES CAMBIAR EL TÍTULO PRINCIPAL DE LA PÁGINA -->
-      <h1 class="hero-title">El Plan Diario</h1>
-
-      <!-- AQUÍ PUEDES CAMBIAR LA FRASE DE BIENVENIDA -->
-      <p class="hero-subtitle">
-        Elige cómo estás hoy y cómo quieres sentirte.
-      </p>
 
       <!-- ========================================================== -->
       <!-- SELECTOR RÁPIDO: PELÍCULAS | SERIES | TODO                 -->
@@ -302,22 +292,25 @@
     </header>
 
     <main id="contenido-principal" class="planner" tabindex="-1">
-      <!-- BLOQUE DESTACADO «EL PLAN DEL DÍA» (FASE 24 + MEJORA F30)  -->
-      <!-- Cambia automáticamente una vez al día para todas las visitas -->
-      <!-- ========================================================== -->
+      <!-- Portada editorial. Aquí puedes cambiar la cabecera y los textos de los botones. -->
       <section class="daily-plan-section" aria-labelledby="daily-plan-heading">
         <article id="daily-plan-card" class="daily-plan-card">
-          <!-- Póster protagonista clicable (se rellena automáticamente desde TMDB) -->
+          <div class="daily-plan-topline">
+            <span class="daily-plan-eyebrow">El Plan del Día</span>
+            <time id="daily-plan-date" class="daily-plan-date">Hoy</time>
+          </div>
+
+          <!-- Imagen fija de respaldo hasta que se muestre el póster de TMDB. -->
           <button
             type="button"
             id="daily-plan-poster-btn"
             class="daily-plan-poster-btn"
             aria-label="Abrir ficha de El Plan del Día"
-            hidden
           >
             <img
               id="daily-plan-poster-img"
               class="daily-plan-poster"
+              src="portada-cine.webp"
               alt=""
               width="342"
               height="513"
@@ -328,12 +321,7 @@
 
           <div class="daily-plan-content">
             <header class="daily-plan-header">
-              <div class="daily-plan-topline">
-                <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DEL PLAN DIARIO -->
-                <span class="daily-plan-eyebrow">★ El Plan del Día</span>
-                <span id="daily-plan-date" class="daily-plan-date">Hoy</span>
-                <span id="daily-plan-bridge" class="daily-plan-bridge"></span>
-              </div>
+              <span id="daily-plan-bridge" class="daily-plan-bridge"></span>
               <div class="daily-plan-title-row">
                 <h2 id="daily-plan-heading" class="daily-plan-title">Cargando recomendación de hoy...</h2>
                 <span id="daily-plan-meta" class="daily-plan-meta"></span>

@@ -6113,6 +6113,7 @@ function pintarDatosPlanDelDia(plan, fecha, detalleTMDB = null) {
 
   if (fechaPlanDelDiaEl) {
     fechaPlanDelDiaEl.textContent = fecha.etiqueta;
+    fechaPlanDelDiaEl.dateTime = `${fecha.year}-${String(fecha.month).padStart(2, "0")}-${String(fecha.day).padStart(2, "0")}`;
   }
   if (puentePlanDelDiaEl && actualInfo && destinoInfo) {
     puentePlanDelDiaEl.textContent = `${actualInfo.nombre} ➔ ${destinoInfo.nombre}`;
@@ -6131,14 +6132,20 @@ function pintarDatosPlanDelDia(plan, fecha, detalleTMDB = null) {
     frasePlanDelDiaEl.textContent = plan.frase;
   }
 
-  // Si TMDB devuelve póster, mostramos el póster grande en alta nitidez (w342 / w500) y clicable
-  if (botonPosterPlanDelDia && imgPosterPlanDelDia && detalleTMDB?.poster_path) {
-    imgPosterPlanDelDia.src = `https://image.tmdb.org/t/p/w342${detalleTMDB.poster_path}`;
-    imgPosterPlanDelDia.srcset = `https://image.tmdb.org/t/p/w342${detalleTMDB.poster_path} 342w, https://image.tmdb.org/t/p/w500${detalleTMDB.poster_path} 500w`;
-    imgPosterPlanDelDia.sizes = "(max-width: 600px) 206px, 188px";
-    imgPosterPlanDelDia.alt = `Póster de ${titulo}`;
+  if (botonPosterPlanDelDia) {
     botonPosterPlanDelDia.setAttribute("aria-label", `Abrir ficha de ${titulo}`);
-    botonPosterPlanDelDia.hidden = false;
+  }
+
+  // Si el póster de TMDB falla, recuperamos la imagen fija definida en index.html.
+  if (imgPosterPlanDelDia && detalleTMDB?.poster_path) {
+    const imagenDeRespaldo = imgPosterPlanDelDia.getAttribute("src");
+    imgPosterPlanDelDia.addEventListener("error", () => {
+      imgPosterPlanDelDia.removeAttribute("srcset");
+      imgPosterPlanDelDia.src = imagenDeRespaldo;
+    }, { once: true });
+
+    imgPosterPlanDelDia.sizes = "(max-width: 284px) calc(100vw - 64px), (max-width: 671px) 220px, (max-width: 990px) 29vw, 290px";
+    imgPosterPlanDelDia.srcset = `https://image.tmdb.org/t/p/w342${detalleTMDB.poster_path} 342w, https://image.tmdb.org/t/p/w500${detalleTMDB.poster_path} 500w, https://image.tmdb.org/t/p/w780${detalleTMDB.poster_path} 780w`;
   }
 }
 
