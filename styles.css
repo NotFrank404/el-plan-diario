@@ -5358,13 +5358,20 @@ body {
 /* Aquí puedes personalizar el interruptor y las pestañas de Persona 1 y 2.   */
 /* ========================================================================== */
 
+/* Tarjeta de portada. Cambia estos dos tonos para personalizar el modo pareja. */
 .duo-mode-bar {
-  background-color: var(--surface-card);
-  border: 1px solid var(--ink-border);
-  border-radius: 14px;
-  padding: 0.85rem 1.15rem;
-  box-shadow: 0 1px 2px var(--ink-shadow);
+  --duo-surface: #f3e8fa;
+  --duo-border: #b69ac8;
+  background-color: var(--duo-surface);
+  border: 1px solid var(--duo-border);
+  border-radius: 20px;
+  padding: 1.15rem clamp(1rem, 3vw, 1.65rem);
   transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+:root[data-theme="dark"] .duo-mode-bar {
+  --duo-surface: #2b2332;
+  --duo-border: #705b80;
 }
 
 .duo-mode-bar.is-active {
@@ -5372,18 +5379,32 @@ body {
 }
 
 .duo-mode-top {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.45rem 1rem;
+  gap: 0.75rem 1.5rem;
+}
+
+.duo-mode-intro h2 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.1;
 }
 
 .duo-mode-toggle-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  justify-content: space-between;
+  gap: 0.75rem;
   min-block-size: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--duo-border);
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--text-main);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* Interruptor nativo HTML (<input type="checkbox" switch>) con color de acento */
@@ -5399,15 +5420,6 @@ input[type="checkbox"][switch].duo-mode-switch {
 input[type="checkbox"][switch].duo-mode-switch:focus-visible {
   outline: 3px solid var(--mood-accent);
   outline-offset: 4px;
-}
-
-.duo-mode-label {
-  font-family: var(--font-main);
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: var(--text-main);
-  cursor: pointer;
-  user-select: none;
 }
 
 .duo-mode-hint {
@@ -5538,14 +5550,8 @@ input[type="checkbox"][switch].duo-mode-switch:focus-visible {
 }
 
 @media (max-width: 600px) {
-  .duo-mode-bar {
-    padding: 0.8rem 0.9rem;
-  }
-
   .duo-mode-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.2rem;
+    grid-template-columns: 1fr;
   }
 
   .duo-person-tabs {
