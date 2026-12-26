@@ -5367,6 +5367,10 @@ body {
 .duo-mode-bar {
   --duo-surface: #f3e8fa;
   --duo-border: #b69ac8;
+  @supports (color: light-dark(white, black)) {
+    --duo-surface: light-dark(#f3e8fa, #2b2332);
+    --duo-border: light-dark(#b69ac8, #705b80);
+  }
   background-color: var(--duo-surface);
   border: 1px solid var(--duo-border);
   border-radius: 20px;
