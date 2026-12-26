@@ -1,3 +1,14 @@
 .netlify/
 .env
 .env.*
+
+# Estudio local privado de vídeo y locución (nunca subir binarios ni medios a GitHub/Netlify)
+estudio-videos/node_modules/
+estudio-videos/entradas/
+estudio-videos/salidas/
+*.mp4
+*.mov
+*.webm
+*.mp3
+*.srt
+*.vtt

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Locutor Anónimo — Estudio Privado | El Plan Diario</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+
+  <!-- Aplicamos el tema guardado antes del primer pintado para evitar parpadeos -->
+  <script>
+    (function () {
+      try {
+        var guardado = localStorage.getItem("el_plan_diario_estudio_tema");
+        var oscuroSistema = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var tema = guardado === "dark" || guardado === "light" ? guardado : (oscuroSistema ? "dark" : "light");
+        document.documentElement.dataset.theme = tema;
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", tema);
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/estudio.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div class="studio-header-top">
+        <p class="studio-badge">ESTUDIO PRIVADO EN TU PC · 100 % ANÓNIMO · COSTE 0 €</p>
+        <div class="studio-header-actions">
+          <button type="button" id="btn-abrir-carpeta" class="btn-secondary">
+            📂 Abrir carpeta salidas/
+          </button>
+          <button type="button" id="btn-tema" class="btn-secondary" aria-pressed="false">
+            🌙 Modo noche
+          </button>
+        </div>
+      </div>
+
+      <h1 class="studio-title">Locutor Anónimo — El Plan Diario</h1>
+      <p class="studio-subtitle">
+        Convierte tus guiones en locuciones naturales en español (.mp3) con subtítulos sincronizados (.srt) listos para TikTok, Reels y Shorts sin usar tu voz ni salir en cámara.
+      </p>
+    </header>
+
+    <main class="studio-grid">
+      <!-- COLUMNA IZQUIERDA: GUIONES, EDITOR Y CONTROLES -->
+      <section class="studio-card" aria-labelledby="titulo-editor">
+        <div class="section-head">
+          <h2 id="titulo-editor" class="section-title">1. Elige un guion o escribe el tuyo</h2>
+          <div class="quick-actions">
+            <button type="button" id="btn-restaurar" class="btn-link">↺ Restaurar original</button>
+            <button type="button" id="btn-limpiar" class="btn-link">✕ Limpiar</button>
+          </div>
+        </div>
+
+        <!-- Selector rápido de guiones precargados -->
+        <div class="script-chips" id="selector-guiones" role="group" aria-label="Guiones precargados"></div>
+
+        <!-- Guía visual anónima (incluye plano recurso opcional para DJI Osmo 4P) -->
+        <aside class="guide-box" id="caja-guia" aria-live="polite">
+          <p class="guide-line"><strong>Cartel-gancho sugerido:</strong> <span id="guia-gancho"></span></p>
+          <p class="guide-line"><strong>Qué grabar (anónimo):</strong> <span id="guia-pantalla"></span></p>
+          <p class="guide-line guide-osmo"><strong>🎥 Opcional con tu DJI Osmo 4P (9:16):</strong> <span id="guia-osmo"></span></p>
+          <p class="guide-line guide-utm"><strong>Enlace UTM recomendado:</strong> <code id="guia-utm"></code></p>
+        </aside>
+
+        <label for="guion-texto" class="field-label">Texto que leerá el locutor</label>
+        <textarea
+          id="guion-texto"
+          class="script-textarea"
+          rows="6"
+          maxlength="1800"
+          placeholder="Escribe aquí lo que dirá la voz en off (ideal: entre 35 y 58 palabras para 15–22 segundos)..."
+        ></textarea>
+
+        <!-- Barra de tiempo estimado en vivo -->
+        <div class="metrics-bar" id="barra-tiempo">
+          <span class="metric-pill" id="metrica-palabras">0 palabras</span>
+          <span class="metric-pill" id="metrica-segundos">~0 s estimados</span>
+          <span class="status-pill status-ok" id="estado-ritmo">🟢 Ideal TikTok / Reels (15–22 s)</span>
+        </div>
+
+        <!-- Aviso destacado si pasa de 25 segundos -->
+        <div class="duration-warning" id="aviso-duracion" role="status" hidden></div>
+
+        <!-- Controles de voz, velocidad y subtítulos -->
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="selector-voz" class="field-label">Voz neuronal gratuita</label>
+            <select id="selector-voz" class="studio-select">
+              <option value="es-ES-AlvaroNeural">Álvaro · España (Cercana y cálida)</option>
+              <option value="es-ES-ElviraNeural">Elvira · España (Clara y natural)</option>
+              <option value="es-MX-JorgeNeural">Jorge · México / LATAM (Dinámica)</option>
+              <option value="es-MX-DaliaNeural">Dalia · México / LATAM (Cálida)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="selector-velocidad" class="field-label">Ritmo de voz</label>
+            <select id="selector-velocidad" class="studio-select">
+              <option value="+0%">+0 % (Normal pausado)</option>
+              <option value="+5%">+5 % (Ágil natural)</option>
+              <option value="+10%" selected>+10 % (Ideal TikTok / Reels ★)</option>
+              <option value="+15%">+15 % (Dinámico rápido)</option>
+              <option value="+20%">+20 % (Exprés)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="selector-palabras" class="field-label">Palabras por subtítulo</label>
+            <select id="selector-palabras" class="studio-select">
+              <option value="4">4 palabras (Muy rápido)</option>
+              <option value="5" selected>5 palabras (Ideal móvil ★)</option>
+              <option value="6">6 palabras (Frase corta)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="btn-generar" class="btn-primary">
+          🎙️ Generar locución y subtítulos
+        </button>
+        <p class="error-banner" id="mensaje-error" role="alert" hidden></p>
+      </section>
+
+      <!-- COLUMNA DERECHA: REPRODUCTOR, SUBTÍTULOS EN VIVO Y DESCARGAS -->
+      <section class="studio-card" aria-labelledby="titulo-resultado">
+        <div class="section-head">
+          <h2 id="titulo-resultado" class="section-title">2. Escucha, revisa y descarga</h2>
+          <span class="result-meta" id="meta-resultado">Listo para generar</span>
+        </div>
+
+        <!-- Estado inicial vacío -->
+        <div class="empty-state" id="estado-vacio">
+          <p class="empty-icon">🎧</p>
+          <p class="empty-title">Tu locución aparecerá aquí</p>
+          <p class="empty-text">
+            Elige un guion de la izquierda, selecciona tu voz favorita y pulsa <strong>«Generar locución y subtítulos»</strong>. Se guardará en privado dentro de <code>estudio-videos/salidas/</code>.
+          </p>
+        </div>
+
+        <!-- Panel con audio real y subtítulos sincronizados -->
+        <div class="result-panel" id="panel-resultado" hidden>
+          <!-- Vista previa tipo pantalla de móvil con el subtítulo activo -->
+          <div class="live-caption-stage" aria-live="off">
+            <span class="live-caption-label">VISTA PREVIA SUBTÍTULO MÓVIL</span>
+            <p class="live-caption-text" id="subtitulo-en-vivo">Pulsa Play para ver los subtítulos al ritmo de la voz</p>
+          </div>
+
+          <audio id="reproductor-voz" class="audio-player" controls preload="metadata"></audio>
+
+          <div class="download-actions">
+            <button type="button" id="btn-descargar-todo" class="btn-primary btn-download-all">
+              ⬇️ Descargar MP3 + Subtítulos (.srt)
+            </button>
+            <div class="download-secondary">
+              <a id="link-descargar-mp3" class="btn-secondary" href="#" download>🎵 Solo MP3</a>
+              <a id="link-descargar-srt" class="btn-secondary" href="#" download>💬 Solo SRT</a>
+              <button type="button" id="btn-copiar-srt" class="btn-secondary">📋 Copiar SRT</button>
+            </div>
+          </div>
+
+          <p class="saved-path-note" id="nota-guardado"></p>
+
+          <div class="subtitles-header">
+            <h3>Tiempos sincronizados (haz clic en una frase para saltar ahí)</h3>
+            <span id="contador-bloques" class="mono-tag"></span>
+          </div>
+          <ol class="subtitles-list" id="lista-subtitulos"></ol>
+        </div>
+
+        <!-- Historial reciente guardado en disco -->
+        <div class="recent-box" id="caja-recientes" hidden>
+          <h3 class="recent-title">Últimas locuciones guardadas en tu PC</h3>
+          <ul class="recent-list" id="lista-recientes"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/estudio.js"></script>
+</body>
+</html>

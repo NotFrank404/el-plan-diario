@@ -1,0 +1,13 @@
+{
+  "name": "el-plan-diario-estudio-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Estudio local privado y anónimo de locución neuronal para El Plan Diario",
+  "type": "module",
+  "scripts": {
+    "start": "node servidor-estudio.mjs"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.1"
+  }
+}

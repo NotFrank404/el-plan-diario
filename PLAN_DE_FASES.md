@@ -45,8 +45,8 @@
 | **Fase 34** *(Día 13)* | **Dominio propio (opcional) y ajustes guiados por datos reales** 🌐 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini 4 Neon Low)* | Revisa métricas y feedback de la Semana 2 para aplicar 2–3 mejoras de impacto y, si hay dominio propio, lo conecta en Netlify y actualiza SEO. |
 | **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
 | **Fase 36** | **Termómetro rápido de opinión en la web (1 clic + comentario)** 💬 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Tarjeta ligera bajo las recomendaciones conectada a Netlify Forms y GoatCounter con `utm_*`; cambio acotado en `index.html`, `styles.css` y `app.js`. |
-| **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ⏳ **SIGUIENTE** | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
-| **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ⬜ Pendiente | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
+| **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ✅ **COMPLETADA** | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
+| **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ⏳ **SIGUIENTE** | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
 | **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⬜ Pendiente | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
 
 ---
@@ -369,16 +369,16 @@
 
 ---
 
-### ⏳ Fase 37: Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos — SIGUIENTE
-- **Archivos a crear / actualizar:** `estudio-videos/package.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`, `abrir-estudio.bat`, `.gitignore`, `netlify.toml`
+### ✅ Fase 37: Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos — COMPLETADA
+- **Archivos creados / actualizados:** `estudio-videos/package.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`, `abrir-estudio.bat`, `.gitignore`, `netlify.toml`
 - **Qué hace:**
-  1. Blinda primero `.gitignore` (añadiendo `estudio-videos/node_modules/`, `estudio-videos/entradas/`, `estudio-videos/salidas/`, `*.mp4`, `*.mov`, `*.mp3`, `*.srt`) y `netlify.toml` (añadiendo `[[redirects]] from = "/estudio-videos/*" to = "/404.html" status = 404 force = true`) para que jamás se suban binarios pesados ni vídeos personales a GitHub o Netlify.
-  2. Crea en `estudio-videos/` una app local ligera en Node.js (`http://127.0.0.1:8090`, arrancada con doble clic en `abrir-estudio.bat`) que usa voces neuronales gratuitas en español sin API Key de pago (por ejemplo, motor neuronal Edge TTS en Node con voces `es-ES-AlvaroNeural`, `es-ES-ElviraNeural`, `es-MX-DaliaNeural`, `es-MX-JorgeNeural` y control de velocidad `+5%` a `+15%` ideal para el ritmo de TikTok/Reels).
-  3. Ofrece una interfaz clara en español con selector de guiones precargados, editor de texto con contador de segundos estimados (avisando si pasa de 25 s), selector de voz y ritmo, reproductor para escuchar la locución al instante y descarga en 1 clic del audio `.mp3` junto con los tiempos/subtítulos sincronizados por frase corta (3–6 palabras por bloque para lectura rápida en móvil).
+  1. Blinda `.gitignore` (`estudio-videos/node_modules/`, `estudio-videos/entradas/`, `estudio-videos/salidas/`, `*.mp4`, `*.mov`, `*.webm`, `*.mp3`, `*.srt`, `*.vtt`) y `netlify.toml` (`404` forzado en `/estudio-videos` y `/estudio-videos/*`) para no subir jamás archivos pesados ni personales a GitHub o Netlify.
+  2. Crea en `estudio-videos/` una app local privada en Node.js (`http://127.0.0.1:8090`, arrancada con doble clic en `abrir-estudio.bat`) conectada a voces neuronales gratuitas en español con `msedge-tts` (`es-ES-AlvaroNeural`, `es-ES-ElviraNeural`, `es-MX-JorgeNeural`, `es-MX-DaliaNeural`) y control de ritmo (`+0%` a `+20%`, por defecto `+10%`).
+  3. Incluye 4 guiones precargados (con guía visual anónima, cartel-gancho, enlace `UTM` y sugerencia opcional de plano recurso 9:16 para **DJI Osmo 4P**), editor con contador de tiempo en vivo y aviso automático si pasa de **25 s**, reproductor `<audio>` con vista previa de subtítulo móvil sincronizada, lista interactiva de bloques cortos de **3–6 palabras** con puntuación española conservada y descarga en 1 clic de `.mp3` + `.srt`.
 
 ---
 
-### ⬜ Fase 38: Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16 — Pendiente
+### ⏳ Fase 38: Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16 — SIGUIENTE
 - **Archivos a actualizar:** `estudio-videos/package.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`
 - **Qué hace:**
   1. Integra `ffmpeg-static` localmente dentro de `estudio-videos/` (cero instalación manual en Windows) para procesar cualquier grabación de pantalla del móvil (`.mp4`, `.mov`, `.webm`) arrastrada a la página del Estudio.
