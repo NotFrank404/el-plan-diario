@@ -306,59 +306,6 @@
 
     <main id="contenido-principal" class="planner" tabindex="-1">
       <!-- ========================================================== -->
-      <!-- BLOQUE DESTACADO «EL PLAN DEL DÍA» (FASE 24 + MEJORA F30)  -->
-      <!-- Cambia automáticamente una vez al día para todas las visitas -->
-      <!-- ========================================================== -->
-      <section class="daily-plan-section" aria-labelledby="daily-plan-heading">
-        <article id="daily-plan-card" class="daily-plan-card">
-          <!-- Póster protagonista clicable (se rellena automáticamente desde TMDB) -->
-          <button
-            type="button"
-            id="daily-plan-poster-btn"
-            class="daily-plan-poster-btn"
-            aria-label="Abrir ficha de El Plan del Día"
-            hidden
-          >
-            <img
-              id="daily-plan-poster-img"
-              class="daily-plan-poster"
-              alt=""
-              width="342"
-              height="513"
-              decoding="async"
-              fetchpriority="high"
-            />
-          </button>
-
-          <div class="daily-plan-content">
-            <header class="daily-plan-header">
-              <div class="daily-plan-topline">
-                <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DEL PLAN DIARIO -->
-                <span class="daily-plan-eyebrow">★ El Plan del Día</span>
-                <span id="daily-plan-date" class="daily-plan-date">Hoy</span>
-                <span id="daily-plan-bridge" class="daily-plan-bridge"></span>
-              </div>
-              <div class="daily-plan-title-row">
-                <h2 id="daily-plan-heading" class="daily-plan-title">Cargando recomendación de hoy...</h2>
-                <span id="daily-plan-meta" class="daily-plan-meta"></span>
-              </div>
-            </header>
-
-            <p id="daily-plan-pitch" class="daily-plan-pitch"></p>
-
-            <footer class="daily-plan-actions">
-              <button type="button" id="daily-plan-open-btn" class="btn-primary">
-                Ver ficha de hoy
-              </button>
-              <button type="button" id="daily-plan-explore-btn" class="btn-secondary">
-                Ver más de este plan
-              </button>
-            </footer>
-          </div>
-        </article>
-      </section>
-
-      <!-- ========================================================== -->
       <!-- MODO 2 PERSONAS / EN PAREJA (FASE 29)                      -->
       <!-- AQUÍ PUEDES CAMBIAR LOS TEXTOS DEL SELECTOR PARA 2 PERSONAS -->
       <!-- ========================================================== -->
@@ -924,8 +871,58 @@
         </details>
       </section>
 
-      <!-- ========================================== -->
-      <!-- ZONA 8: MI BOTIQUÍN (FASE 5 Y FASE 7)      -->
+      <!-- BLOQUE DESTACADO «EL PLAN DEL DÍA» (FASE 24 + MEJORA F30)  -->
+      <!-- Cambia automáticamente una vez al día para todas las visitas -->
+      <!-- ========================================================== -->
+      <section class="daily-plan-section" aria-labelledby="daily-plan-heading">
+        <article id="daily-plan-card" class="daily-plan-card">
+          <!-- Póster protagonista clicable (se rellena automáticamente desde TMDB) -->
+          <button
+            type="button"
+            id="daily-plan-poster-btn"
+            class="daily-plan-poster-btn"
+            aria-label="Abrir ficha de El Plan del Día"
+            hidden
+          >
+            <img
+              id="daily-plan-poster-img"
+              class="daily-plan-poster"
+              alt=""
+              width="342"
+              height="513"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </button>
+
+          <div class="daily-plan-content">
+            <header class="daily-plan-header">
+              <div class="daily-plan-topline">
+                <!-- AQUÍ PUEDES CAMBIAR LA ETIQUETA DEL PLAN DIARIO -->
+                <span class="daily-plan-eyebrow">★ El Plan del Día</span>
+                <span id="daily-plan-date" class="daily-plan-date">Hoy</span>
+                <span id="daily-plan-bridge" class="daily-plan-bridge"></span>
+              </div>
+              <div class="daily-plan-title-row">
+                <h2 id="daily-plan-heading" class="daily-plan-title">Cargando recomendación de hoy...</h2>
+                <span id="daily-plan-meta" class="daily-plan-meta"></span>
+              </div>
+            </header>
+
+            <p id="daily-plan-pitch" class="daily-plan-pitch"></p>
+
+            <footer class="daily-plan-actions">
+              <button type="button" id="daily-plan-open-btn" class="btn-primary">
+                Ver ficha de hoy
+              </button>
+              <button type="button" id="daily-plan-explore-btn" class="btn-secondary">
+                Ver más de este plan
+              </button>
+            </footer>
+          </div>
+        </article>
+      </section>
+
     </main>
 
     <!-- Pie de página con accesos rápidos indexables por estado de ánimo -->
@@ -1004,7 +1001,7 @@
         </div>
         <!-- Botón nativo de cierre dentro de form method="dialog" -->
         <form method="dialog">
-          <button type="submit" value="close" class="movie-dialog-close" aria-label="Cerrar detalles de la película" autofocus>
+          <button type="submit" value="close" class="movie-dialog-close" aria-label="Cerrar ficha" autofocus>
             ✕
           </button>
         </form>
@@ -1602,6 +1599,8 @@
   </script>
 
   <!-- Conectamos este archivo HTML con el archivo del cerebro (app.js) -->
+  <script src="recetas.js"></script>
+  <script src="cartelera.js"></script>
   <script src="app.js"></script>
 
   <!--

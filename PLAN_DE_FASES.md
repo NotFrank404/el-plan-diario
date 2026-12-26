@@ -1,5 +1,13 @@
 # Plan de Fases — El Plan Diario
 
+## Inicio rápido en Codex
+
+- **C1 · Mantenimiento de la web ✅ COMPLETADA.** Nota mínima estricta, plataformas agrupadas, cierre accesible y preguntas antes del Plan del Día. Se verificaron películas, series y portada móvil en local.
+- **Fase 38 · Editor de vídeo ⏳ SIGUIENTE.** Hay trabajo local previo en `abrir-estudio.bat` y `estudio-videos/`. Revisar primero `git diff --stat`, conservar los avances y completar únicamente lo que falte. Modelo sugerido en Codex para vídeo y FFmpeg, GPT-6.2-sol con esfuerzo medio.
+- **Frase para la próxima sesión** — `Continúa la fase 38 desde los cambios locales y verifica el editor.`
+- **Para ahorrar tokens**, lee primero solo las 10 primeras líneas de este plan y busca el apartado de la fase activa por su encabezado. Consulta el historial únicamente si hace falta. Al cerrar una fase, actualiza este resumen y la tabla.
+- **Mapa de la web** — `recetas.js` contiene emociones y filtros, `cartelera.js` selecciona y ordena títulos, `app.js` controla la interfaz. Ejecuta `node --test pruebas/cartelera.test.mjs` para comprobar las 36 combinaciones y las reglas de selección sin usar TMDB.
+
 > **Cómo usar este archivo para ahorrar tokens:**
 > Cada vez que termines una fase, abre una **nueva conversación (nueva sesión)** en Antigravity, elige el **modelo recomendado** de la tabla de abajo y escribe únicamente la **Frase de Arranque** de la fase que te toca.
 
@@ -46,6 +54,7 @@
 | **Fase 35** *(Día 14)* | **Kit de lanzamiento y primer test publicitario medible** 📣 | ✅ **COMPLETADA** | **Gemini 4 Neon Medium** | Crea `KIT_LANZAMIENTO.md` con 3 guiones cortos (TikTok/Reels/Shorts), posts para comunidades y guía paso a paso del primer test de anuncios con enlaces `UTM`. |
 | **Fase 36** | **Termómetro rápido de opinión en la web (1 clic + comentario)** 💬 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Tarjeta ligera bajo las recomendaciones conectada a Netlify Forms y GoatCounter con `utm_*`; cambio acotado en `index.html`, `styles.css` y `app.js`. |
 | **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ✅ **COMPLETADA** | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
+| **C1** | Mantenimiento del recomendador | ✅ **COMPLETADA** | — | Correcciones, portada, separación del código y pruebas automáticas. |
 | **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ⏳ **SIGUIENTE** | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
 | **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⬜ Pendiente | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
 

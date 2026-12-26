@@ -6,7 +6,7 @@
    ========================================================================== */
 
 // AQUÍ PUEDES SUBIR LA VERSIÓN (ej. v2) SI QUIERES FORZAR LIMPIEZA DE CACHÉ
-const NOMBRE_CACHE = "el-plan-diario-v3";
+const NOMBRE_CACHE = "el-plan-diario-v4";
 
 // Archivos esenciales de la interfaz que se guardan al instalar el Service Worker
 const ARCHIVOS_INTERFAZ = [
@@ -14,6 +14,8 @@ const ARCHIVOS_INTERFAZ = [
   "./index.html",
   "./offline.html",
   "./styles.css",
+  "./recetas.js",
+  "./cartelera.js",
   "./app.js",
   "./manifest.webmanifest",
   "./icon.svg",
