@@ -5697,7 +5697,7 @@ function aplicarEsquemaColor(valorGuardado) {
     delete document.documentElement.dataset.theme;
   }
   if (metaThemeColor) {
-    metaThemeColor.content = esquemaEfectivo === "dark" ? "#141210" : "#f4efe4";
+    metaThemeColor.content = esquemaEfectivo === "dark" ? "#141414" : "#f4efe4";
   }
 }
 

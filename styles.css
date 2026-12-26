@@ -14,17 +14,17 @@
      Aquí puedes personalizar los colores de ambos modos en un solo lugar.
      ======================================================================== */
   --bg-base-light: #f6f4ef;           /* Fondo cálido muy suave y limpio */
-  --bg-base-dark: #141311;            /* Carbón cálido descansado */
+  --bg-base-dark: #141414;            /* Fondo carbón neutro */
   --surface-card-light: #ffffff;      /* Tarjetas blancas para máximo contraste */
-  --surface-card-dark: #1e1c19;       /* Tarjetas oscuras legibles */
+  --surface-card-dark: #202020;       /* Tarjetas en gris oscuro */
   --surface-elevated-light: #f1eee7;  /* Superficie secundaria suave */
-  --surface-elevated-dark: #282520;   /* Superficie secundaria oscura */
+  --surface-elevated-dark: #2b2b2b;   /* Superficie secundaria oscura */
   --text-main-light: #181715;         /* Tinta oscura de alto contraste (> 15:1) */
-  --text-main-dark: #f5f2eb;          /* Crema claro de alto contraste (> 14:1) */
+  --text-main-dark: #f3f3f3;          /* Texto principal de alto contraste */
   --text-soft-light: #4b4640;         /* Gris cálido legible (> 8.5:1) */
-  --text-soft-dark: #c4bbb0;          /* Gris claro legible (> 8:1) */
+  --text-soft-dark: #c3c3c3;          /* Gris claro para texto secundario */
   --border-soft-light: #cfc8bc;       /* Borde definido y suave */
-  --border-soft-dark: #4a443b;        /* Borde definido en modo noche */
+  --border-soft-dark: #494949;        /* Borde neutro en modo noche */
 
   /* COLORES AMBIENTALES DINÁMICOS (cambian suavemente según tu emoción) */
   --mood-bg-1-light: #efe6d8;
@@ -54,6 +54,7 @@
   --mood-accent: var(--mood-accent-light);
   --mood-accent-soft: var(--mood-accent-soft-light);
   --on-accent: var(--on-accent-light);
+  --ambient-opacity: 1;
 
   /* Respaldo automático por preferencia del sistema si no hay light-dark() */
   @media (prefers-color-scheme: dark) {
@@ -69,6 +70,7 @@
     --mood-accent: var(--mood-accent-dark);
     --mood-accent-soft: var(--mood-accent-soft-dark);
     --on-accent: var(--on-accent-dark);
+    --ambient-opacity: 0;
   }
 
   /* Función moderna light-dark(): sigue automáticamente el color-scheme activo */
@@ -96,7 +98,7 @@
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-main: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  --ink-border: light-dark(#c8c0b3, #4c463d);
+  --ink-border: light-dark(#c8c0b3, #494949);
   --ink-shadow: light-dark(rgba(24, 23, 21, 0.07), rgba(0, 0, 0, 0.35));
   --target-size: 24px;          /* Tamaño mínimo táctil (sube a 44px en pantallas táctiles) */
 }
@@ -123,6 +125,7 @@
   --mood-accent: var(--mood-accent-dark);
   --mood-accent-soft: var(--mood-accent-soft-dark);
   --on-accent: var(--on-accent-dark);
+  --ambient-opacity: 0;
 }
 
 :root[data-theme="light"],
@@ -140,6 +143,7 @@
   --mood-accent: var(--mood-accent-light);
   --mood-accent-soft: var(--mood-accent-soft-light);
   --on-accent: var(--on-accent-light);
+  --ambient-opacity: 1;
 }
 
 /* Ajuste básico para que los tamaños incluyan bordes y rellenos sin sorpresas */
@@ -3502,8 +3506,9 @@ dialog::backdrop {
    ni monoespaciada, alto contraste en modo día y noche, y tarjetas compactas.
    ========================================================================== */
 
-/* Fondo limpio y sereno con un degradado ambiental muy suave (sin puntos) */
+/* El modo día conserva el degradado emocional. En modo oscuro se ve el carbón del body. */
 .ambient-backdrop {
+  opacity: var(--ambient-opacity);
   background:
     radial-gradient(circle at 12% 12%, color-mix(in oklab, var(--mood-bg-1) 55%, transparent) 0%, transparent 48%),
     radial-gradient(circle at 88% 84%, color-mix(in oklab, var(--mood-bg-2) 50%, transparent) 0%, transparent 50%);
