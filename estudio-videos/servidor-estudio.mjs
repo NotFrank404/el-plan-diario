@@ -24,17 +24,61 @@ const PUERTO = Number(process.env.ESTUDIO_PORT) || 8090;
 const RUTA_ENTRADAS = path.join(__dirname, "entradas");
 const RUTA_SALIDAS = path.join(__dirname, "salidas");
 
-// Voces neuronales gratuitas en español (sin API Key)
-const VOCES_PERMITIDAS = new Map([
-  ["es-ES-AlvaroNeural", "Álvaro · España (Masculina cercana y cálida)"],
-  ["es-ES-ElviraNeural", "Elvira · España (Femenina clara y natural)"],
-  ["es-MX-JorgeNeural", "Jorge · México / LATAM (Masculina dinámica)"],
-  ["es-MX-DaliaNeural", "Dalia · México / LATAM (Femenina cálida)"]
-]);
+// Voces destacadas «Anti-Anuncio» (menos vistas en TikTok y tono más conversacional)
+const VOCES_ANTI_ANUNCIO = [
+  { id: "es-ES-XimenaNeural", etiqueta: "Ximena · España (Nueva, suave y muy natural ★)" },
+  { id: "en-US-BrianMultilingualNeural", etiqueta: "Brian Multilingüe (Tono charla / pódcast relajado ★)" },
+  { id: "en-US-EmmaMultilingualNeural", etiqueta: "Emma Multilingüe (Cercana, cero tono comercial ★)" },
+  { id: "en-US-AvaMultilingualNeural", etiqueta: "Ava Multilingüe (Joven y conversacional)" },
+  { id: "en-AU-WilliamMultilingualNeural", etiqueta: "William Multilingüe (Grave sereno, estilo historia)" },
+  { id: "es-AR-TomasNeural", etiqueta: "Tomás · Argentina (Natural y cotidiano)" },
+  { id: "es-AR-ElenaNeural", etiqueta: "Elena · Argentina (Cercana y tranquila)" },
+  { id: "es-CO-SalomeNeural", etiqueta: "Salomé · Colombia (Cálida y amigable)" },
+  { id: "es-CO-GonzaloNeural", etiqueta: "Gonzalo · Colombia (Sereno y creíble)" },
+  { id: "es-CL-CatalinaNeural", etiqueta: "Catalina · Chile (Fresca y natural)" },
+  { id: "es-UY-MateoNeural", etiqueta: "Mateo · Uruguay (Pausado, cero anuncio)" },
+  { id: "es-US-AlonsoNeural", etiqueta: "Alonso · Neutro (Suave, estilo relato)" },
+  { id: "es-US-PalomaNeural", etiqueta: "Paloma · Neutro (Clara y cotidiana)" }
+];
 
-const VOZ_POR_DEFECTO = "es-ES-AlvaroNeural";
-const VELOCIDAD_POR_DEFECTO = "+10%";
+const VOCES_CLASICAS = [
+  { id: "es-ES-ElviraNeural", etiqueta: "Elvira · España (Clara clásica)" },
+  { id: "es-ES-AlvaroNeural", etiqueta: "Álvaro · España (Clásica — muy vista en TikTok)" },
+  { id: "es-MX-DaliaNeural", etiqueta: "Dalia · México (Cálida clásica)" },
+  { id: "es-MX-JorgeNeural", etiqueta: "Jorge · México (Dinámica — muy vista en TikTok)" }
+];
+
+const NOMBRES_PAIS_ES = {
+  AR: "Argentina",
+  BO: "Bolivia",
+  CL: "Chile",
+  CO: "Colombia",
+  CR: "Costa Rica",
+  CU: "Cuba",
+  DO: "Rep. Dominicana",
+  EC: "Ecuador",
+  ES: "España",
+  GQ: "Guinea Ecuatorial",
+  GT: "Guatemala",
+  HN: "Honduras",
+  MX: "México",
+  NI: "Nicaragua",
+  PA: "Panamá",
+  PE: "Perú",
+  PR: "Puerto Rico",
+  PY: "Paraguay",
+  SV: "El Salvador",
+  US: "EE. UU. / Neutro",
+  UY: "Uruguay",
+  VE: "Venezuela"
+};
+
+const VOZ_POR_DEFECTO = "es-ES-XimenaNeural";
+const VELOCIDAD_POR_DEFECTO = "+5%";
+const TONO_POR_DEFECTO = "-3Hz";
 const PALABRAS_SUBTITULO_POR_DEFECTO = 5;
+
+let cacheCatalogoVoces = null;
 
 // Creamos las carpetas privadas si todavía no existen
 fs.mkdirSync(RUTA_ENTRADAS, { recursive: true });
@@ -93,17 +137,99 @@ function leerCuerpoJson(req, maxBytes = 64 * 1024) {
 }
 
 /**
- * Valida la velocidad de locución entre -10% y +25% (formato "+10%").
+ * Valida la velocidad de locución entre -15% y +25% (formato "+5%").
  */
 function normalizarVelocidad(valor) {
   if (typeof valor !== "string") return VELOCIDAD_POR_DEFECTO;
   const limpia = valor.trim();
   if (!/^[+-]\d{1,2}%$/.test(limpia)) return VELOCIDAD_POR_DEFECTO;
   const numero = Number.parseInt(limpia.slice(0, -1), 10);
-  if (Number.isNaN(numero) || numero < -10 || numero > 25) {
+  if (Number.isNaN(numero) || numero < -15 || numero > 25) {
     return VELOCIDAD_POR_DEFECTO;
   }
   return `${numero >= 0 ? "+" : ""}${numero}%`;
+}
+
+/**
+ * Valida el matiz/timbre de voz entre -12Hz y +12Hz (formato "-3Hz").
+ */
+function normalizarTono(valor) {
+  if (typeof valor !== "string") return TONO_POR_DEFECTO;
+  const limpia = valor.trim();
+  if (!/^[+-]\d{1,2}Hz$/.test(limpia)) return TONO_POR_DEFECTO;
+  const numero = Number.parseInt(limpia.slice(0, -2), 10);
+  if (Number.isNaN(numero) || numero < -12 || numero > 12) {
+    return TONO_POR_DEFECTO;
+  }
+  return `${numero >= 0 ? "+" : ""}${numero}Hz`;
+}
+
+/**
+ * Comprueba que el identificador de voz corresponde a una voz en español o multilingüe válida.
+ */
+function esVozPermitida(voz) {
+  return (
+    typeof voz === "string" &&
+    /^(es-[A-Z]{2}-[A-Za-z0-9]+Neural|en-(US|AU)-(Brian|Emma|Ava|William|Andrew)MultilingualNeural)$/.test(
+      voz
+    )
+  );
+}
+
+/**
+ * Construye y cachea el catálogo de +50 voces en español y multilingües.
+ */
+async function obtenerCatalogoVoces() {
+  if (cacheCatalogoVoces) return cacheCatalogoVoces;
+
+  const idsDestacadas = new Set([
+    ...VOCES_ANTI_ANUNCIO.map((v) => v.id),
+    ...VOCES_CLASICAS.map((v) => v.id)
+  ]);
+
+  const gruposBase = [
+    {
+      id: "anti-anuncio",
+      titulo: "★ Recomendadas anti-anuncio (conversacionales)",
+      voces: VOCES_ANTI_ANUNCIO
+    },
+    {
+      id: "clasicas",
+      titulo: "Clásicas muy conocidas",
+      voces: VOCES_CLASICAS
+    }
+  ];
+
+  try {
+    const todas = await new MsEdgeTTS({ connectionTimeoutMs: 8000 }).getVoices();
+    const otras = todas
+      .filter((v) => v?.Locale?.startsWith("es-") && !idsDestacadas.has(v.ShortName))
+      .map((v) => {
+        const codigoPais = String(v.Locale.split("-")[1] || "").toUpperCase();
+        const pais = NOMBRES_PAIS_ES[codigoPais] || codigoPais;
+        const nombreCorto = String(v.ShortName.split("-")[2] || v.ShortName).replace(/Neural$/, "");
+        const genero = v.Gender === "Female" ? "Femenina" : "Masculina";
+        return {
+          id: v.ShortName,
+          etiqueta: `${nombreCorto} · ${pais} (${genero})`
+        };
+      })
+      .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, "es"));
+
+    if (otras.length > 0) {
+      gruposBase.push({
+        id: "otras",
+        titulo: `Más voces en español (${otras.length} países y registros)`,
+        voces: otras
+      });
+    }
+    cacheCatalogoVoces = gruposBase;
+  } catch {
+    // Si falla el listado remoto, devolvemos las destacadas verificadas sin romper nada
+    return gruposBase;
+  }
+
+  return cacheCatalogoVoces;
 }
 
 /**
@@ -161,26 +287,31 @@ function escaparXmlParaSsml(texto) {
 }
 
 /**
- * Sintetiza audio y marcas WordBoundary usando MsEdgeTTS (Sec-MS-GEC v2)
- * con cierre seguro del WebSocket al terminar.
+ * Ejecuta una síntesis individual con MsEdgeTTS (Sec-MS-GEC v2).
  */
-async function sintetizarLocucionNeuronal(textoLimpio, voz, velocidad) {
+async function ejecutarSintesisUnica(textoLimpio, voz, velocidad, tono, conSubtitulos) {
   const tts = new MsEdgeTTS({
     connectionTimeoutMs: 12000,
     synthesisTimeoutMs: 30000
   });
 
   try {
-    await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, {
-      wordBoundaryEnabled: true,
+    const opcionesMeta = {
+      wordBoundaryEnabled: conSubtitulos,
       sentenceBoundaryEnabled: false
-    });
+    };
+    if (!voz.startsWith("es-")) {
+      // En voces multilingües fijamos el idioma español para que números y acentos suenen nativos
+      opcionesMeta.voiceLocale = "es-ES";
+    }
+
+    await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, opcionesMeta);
 
     const textoXml = escaparXmlParaSsml(textoLimpio);
     const { audioStream, metadataStream } = tts.toStream(textoXml, {
       rate: velocidad,
       volume: "+0%",
-      pitch: "+0Hz"
+      pitch: tono
     });
 
     const audioChunks = [];
@@ -225,6 +356,32 @@ async function sintetizarLocucionNeuronal(textoLimpio, voz, velocidad) {
       tts.close();
     } catch {}
   }
+}
+
+/**
+ * Sintetiza audio y marcas WordBoundary con 1 reintento automático ante cortes puntuales.
+ */
+async function sintetizarLocucionNeuronal(
+  textoLimpio,
+  voz,
+  velocidad,
+  tono = TONO_POR_DEFECTO,
+  conSubtitulos = true
+) {
+  let ultimoError = null;
+  for (let intento = 1; intento <= 2; intento++) {
+    try {
+      const res = await ejecutarSintesisUnica(textoLimpio, voz, velocidad, tono, conSubtitulos);
+      if (res.audioBuffer.length > 0) return res;
+      ultimoError = new Error("Audio vacío recibido del servidor de voz.");
+    } catch (error) {
+      ultimoError = error;
+    }
+    if (intento < 2) {
+      await new Promise((r) => setTimeout(r, 350));
+    }
+  }
+  throw ultimoError || new Error("No se pudo sintetizar la voz.");
 }
 
 /**
@@ -485,6 +642,12 @@ const servidor = http.createServer(async (req, res) => {
     });
   }
 
+  // 1b. Catálogo completo de +50 voces en español y multilingües
+  if (req.method === "GET" && urlEntrante.pathname === "/api/voces") {
+    const grupos = await obtenerCatalogoVoces();
+    return responderJson(res, 200, { ok: true, vozPorDefecto: VOZ_POR_DEFECTO, grupos });
+  }
+
   // 2. Abrir la carpeta salidas/ en el Explorador de Windows
   if (req.method === "POST" && urlEntrante.pathname === "/api/abrir-carpeta") {
     try {
@@ -492,6 +655,34 @@ const servidor = http.createServer(async (req, res) => {
       return responderJson(res, 200, { ok: true, carpetaSalidas: RUTA_SALIDAS });
     } catch {
       return responderJson(res, 500, { ok: false, error: "No se pudo abrir la carpeta." });
+    }
+  }
+
+  // 2b. Muestra rápida de 3 s en memoria (sin ensuciar salidas/)
+  if (req.method === "POST" && urlEntrante.pathname === "/api/probar-voz") {
+    try {
+      const body = await leerCuerpoJson(req);
+      const voz = esVozPermitida(body?.voz) ? body.voz : VOZ_POR_DEFECTO;
+      const velocidad = normalizarVelocidad(body?.velocidad);
+      const tono = normalizarTono(body?.tono);
+      const muestraCruda = limpiarTextoParaLocucion(body?.textoMuestra);
+      const frase =
+        muestraCruda.length >= 12
+          ? muestraCruda.slice(0, 115)
+          : "Oye, anoche por fin elegimos película en cinco segundos sin discutir nada.";
+
+      const { audioBuffer } = await sintetizarLocucionNeuronal(frase, voz, velocidad, tono, false);
+      res.writeHead(200, {
+        "Content-Type": "audio/mpeg",
+        "Content-Length": audioBuffer.length,
+        "Cache-Control": "no-store"
+      });
+      return res.end(audioBuffer);
+    } catch (error) {
+      return responderJson(res, 500, {
+        ok: false,
+        error: error?.message || "No se pudo reproducir la muestra de voz."
+      });
     }
   }
 
@@ -515,8 +706,9 @@ const servidor = http.createServer(async (req, res) => {
         });
       }
 
-      const voz = VOCES_PERMITIDAS.has(body?.voz) ? body.voz : VOZ_POR_DEFECTO;
+      const voz = esVozPermitida(body?.voz) ? body.voz : VOZ_POR_DEFECTO;
       const velocidad = normalizarVelocidad(body?.velocidad);
+      const tono = normalizarTono(body?.tono);
       const maxPalabras = Number(body?.maxPalabras) || PALABRAS_SUBTITULO_POR_DEFECTO;
       const slugLimpio =
         String(body?.slugGuion || "guion")
@@ -529,7 +721,9 @@ const servidor = http.createServer(async (req, res) => {
       const { audioBuffer, wordBoundaries } = await sintetizarLocucionNeuronal(
         textoLimpio,
         voz,
-        velocidad
+        velocidad,
+        tono,
+        true
       );
 
       if (!audioBuffer.length) {
@@ -560,6 +754,7 @@ const servidor = http.createServer(async (req, res) => {
             fecha: new Date().toISOString(),
             voz,
             velocidad,
+            tono,
             maxPalabras,
             texto: textoOriginal,
             duracionSegundos,
@@ -577,6 +772,7 @@ const servidor = http.createServer(async (req, res) => {
         id: nombreBase,
         voz,
         velocidad,
+        tono,
         archivoMp3,
         archivoSrt,
         urlMp3: `/salidas/${encodeURIComponent(archivoMp3)}`,

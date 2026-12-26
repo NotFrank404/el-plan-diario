@@ -58,6 +58,21 @@
           </div>
         </div>
 
+        <!-- Selector de estilo de guion (Anti-anuncio vs Directo) -->
+        <div class="tone-mode-bar">
+          <div class="tone-mode-buttons" role="group" aria-label="Estilo del guion">
+            <button type="button" id="modo-tono-amigo" class="tone-btn" aria-pressed="true">
+              🗣️ Modo Amigo / Historia real ★
+            </button>
+            <button type="button" id="modo-tono-directo" class="tone-btn" aria-pressed="false">
+              ⚡ Modo Directo
+            </button>
+          </div>
+          <p class="tone-hint">
+            Truco anti-publicidad: contar una situación cotidiana en 1.ª persona retiene mucho más que pedir «prueba esta web».
+          </p>
+        </div>
+
         <!-- Selector rápido de guiones precargados -->
         <div class="script-chips" id="selector-guiones" role="group" aria-label="Guiones precargados"></div>
 
@@ -88,26 +103,55 @@
         <!-- Aviso destacado si pasa de 25 segundos -->
         <div class="duration-warning" id="aviso-duracion" role="status" hidden></div>
 
-        <!-- Controles de voz, velocidad y subtítulos -->
+        <!-- Buscador rápido y probador de +50 voces -->
+        <div class="voice-explorer">
+          <div class="voice-filter-row">
+            <label for="filtro-voces" class="field-label">Voz neuronal gratuita (+50 voces)</label>
+            <input
+              type="search"
+              id="filtro-voces"
+              class="voice-search-input"
+              placeholder="🔎 Filtrar (ej. Ximena, Multilingüe, Argentina, Colombia...)"
+              aria-label="Filtrar voces disponibles"
+            >
+          </div>
+
+          <div class="voice-select-row">
+            <select id="selector-voz" class="studio-select">
+              <option value="es-ES-XimenaNeural">Ximena · España (Nueva, suave y muy natural ★)</option>
+              <option value="en-US-BrianMultilingualNeural">Brian Multilingüe (Tono charla / pódcast relajado ★)</option>
+              <option value="en-US-EmmaMultilingualNeural">Emma Multilingüe (Cercana, cero tono comercial ★)</option>
+              <option value="es-ES-AlvaroNeural">Álvaro · España (Clásica — muy vista en TikTok)</option>
+            </select>
+            <button type="button" id="btn-probar-voz" class="btn-secondary btn-preview-voice">
+              🔊 Probar voz (3 s)
+            </button>
+          </div>
+          <audio id="reproductor-muestra" hidden></audio>
+        </div>
+
+        <!-- Controles de ritmo, timbre y subtítulos -->
         <div class="controls-grid">
           <div class="control-group">
-            <label for="selector-voz" class="field-label">Voz neuronal gratuita</label>
-            <select id="selector-voz" class="studio-select">
-              <option value="es-ES-AlvaroNeural">Álvaro · España (Cercana y cálida)</option>
-              <option value="es-ES-ElviraNeural">Elvira · España (Clara y natural)</option>
-              <option value="es-MX-JorgeNeural">Jorge · México / LATAM (Dinámica)</option>
-              <option value="es-MX-DaliaNeural">Dalia · México / LATAM (Cálida)</option>
+            <label for="selector-velocidad" class="field-label">Ritmo de voz</label>
+            <select id="selector-velocidad" class="studio-select">
+              <option value="-4%">-4 % (Relajado pausado)</option>
+              <option value="+0%">+0 % (Normal natural)</option>
+              <option value="+5%" selected>+5 % (Charla natural ★ Anti-anuncio)</option>
+              <option value="+10%">+10 % (Ágil TikTok / Reels)</option>
+              <option value="+15%">+15 % (Dinámico rápido)</option>
+              <option value="+20%">+20 % (Exprés)</option>
             </select>
           </div>
 
           <div class="control-group">
-            <label for="selector-velocidad" class="field-label">Ritmo de voz</label>
-            <select id="selector-velocidad" class="studio-select">
-              <option value="+0%">+0 % (Normal pausado)</option>
-              <option value="+5%">+5 % (Ágil natural)</option>
-              <option value="+10%" selected>+10 % (Ideal TikTok / Reels ★)</option>
-              <option value="+15%">+15 % (Dinámico rápido)</option>
-              <option value="+20%">+20 % (Exprés)</option>
+            <label for="selector-tono" class="field-label">Timbre / Matiz de voz</label>
+            <select id="selector-tono" class="studio-select">
+              <option value="-6Hz">Más grave y nocturno (-6 Hz)</option>
+              <option value="-3Hz" selected>Cálido y relajado (-3 Hz ★ Anti-anuncio)</option>
+              <option value="+0Hz">Timbre original (0 Hz)</option>
+              <option value="+3Hz">Un punto más vivo (+3 Hz)</option>
+              <option value="+6Hz">Más ligero y joven (+6 Hz)</option>
             </select>
           </div>
 

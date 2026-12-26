@@ -13,7 +13,9 @@ const GUIONES_PRECARGADOS = [
     pantalla: "Graba la pantalla del móvil activando «Plan para 2 personas», eligiendo dos ánimos distintos y abriendo la ficha con plataformas.",
     osmo: "Plano de 2 s desde el sofá apuntando hacia la tele/manta con luz cálida (sin salir tú) antes de pasar a la pantalla del móvil.",
     utm: "https://el-plan-diario.netlify.app/?modo=pareja&utm_source=tiktok&utm_medium=organic&utm_campaign=guion1_pareja",
-    texto:
+    textoAmigo:
+      "Anoche estuvimos otra vez media hora pasando menús en el sofá sin decidir qué ver, hasta que usamos esto. Cada uno pone cómo llega hoy y qué le apetece, y te saca el punto medio para los dos con dónde verla. Mano de santo.",
+    textoDirecto:
       "¿Tardáis más en elegir película que en cenar? Prueba El Plan Diario, es gratis y sin registro. Activas el modo para dos personas, cada uno elige cómo se siente hoy y la web calcula vuestro punto medio ideal, con tráiler y en qué plataforma verla."
   },
   {
@@ -23,7 +25,9 @@ const GUIONES_PRECARGADOS = [
     pantalla: "Pulsa un atajo rápido, abre una película, toca «Guardar entrada» y enseña la imagen vertical con el código QR.",
     osmo: "Plano cercano de tus manos sujetando el móvil sobre la mesa con la entrada de cine ya generada.",
     utm: "https://el-plan-diario.netlify.app/?de=estresado&a=abrazo&utm_source=tiktok&utm_medium=organic&utm_campaign=guion2_entrada",
-    texto:
+    textoAmigo:
+      "Me daba pereza seguir mandando capturas feas por WhatsApp para proponer peli. En esta página pones tu ánimo de hoy y, cuando encuentras una que te cuadra, te dibuja una entrada de cine clásica con un QR directo al tráiler.",
+    textoDirecto:
       "Mira qué forma más bonita de proponer un plan de cine por WhatsApp. En El Plan Diario eliges tu estado de ánimo, encuentras la película perfecta y pulsas Guardar entrada. Te crea una entrada clásica con póster, plataforma y un código QR directo al tráiler."
   },
   {
@@ -33,7 +37,9 @@ const GUIONES_PRECARGADOS = [
     pantalla: "Abre Filtros para marcar tus plataformas y «Joyas ocultas», luego pulsa «Sorpréndeme hoy» para abrir una ficha al instante.",
     osmo: "Plano acogedor de 2 s de una taza o lámpara cálida de noche y el móvil con el Modo Cine Nocturno activado.",
     utm: "https://el-plan-diario.netlify.app/?utm_source=tiktok&utm_medium=organic&utm_campaign=guion3_rapido",
-    texto:
+    textoAmigo:
+      "Hay noches que llego tan fundido a casa que apago la tele antes de elegir nada. Aquí dejé marcadas solo las plataformas que tenemos, le doy al botón de sorpresa y en cinco segundos tengo peli lista sin pensar.",
+    textoDirecto:
       "Cuando llegas agotado a casa y no tienes energía ni para buscar qué ver, haz esto. Entra en El Plan Diario, marca solo las plataformas que pagas y pulsa Sorpréndeme hoy. En cinco segundos tienes una recomendación lista para darle al play."
   },
   {
@@ -43,7 +49,9 @@ const GUIONES_PRECARGADOS = [
     pantalla: "Enseña la tarjeta «El Plan del Día» en la portada, entra en su ficha y baja al tráiler y las plataformas.",
     osmo: "Plano corto en vertical del mando de la tele junto al móvil mostrando la cartelera de hoy.",
     utm: "https://el-plan-diario.netlify.app/?utm_source=instagram&utm_medium=reels&utm_campaign=plan_del_dia",
-    texto:
+    textoAmigo:
+      "Desde que guardé esta página en el móvil ya no pierdo media hora buscando peli después de cenar. Cada día destaca una recomendación distinta según el ánimo, con su nota real, el tráiler y en qué plataforma está.",
+    textoDirecto:
       "Si hoy no sabes qué ver, esta web te ahorra media hora de búsqueda. Cada mañana El Plan del Día elige una película distinta según el ánimo del día, con su nota real, el tráiler y dónde verla gratis o en tus plataformas."
   },
   {
@@ -53,7 +61,8 @@ const GUIONES_PRECARGADOS = [
     pantalla: "Graba en vertical la parte de la web que quieras enseñar.",
     osmo: "Opcional: 2 segundos de ambiente acogedor sin mostrar tu rostro.",
     utm: "https://el-plan-diario.netlify.app/?utm_source=tiktok&utm_medium=organic&utm_campaign=propio",
-    texto: ""
+    textoAmigo: "",
+    textoDirecto: ""
   }
 ];
 
@@ -61,6 +70,8 @@ const GUIONES_PRECARGADOS = [
 const PALABRAS_POR_MINUTO_BASE = 152;
 
 const elementos = {
+  modoTonoAmigo: document.getElementById("modo-tono-amigo"),
+  modoTonoDirecto: document.getElementById("modo-tono-directo"),
   selectorGuiones: document.getElementById("selector-guiones"),
   guiaGancho: document.getElementById("guia-gancho"),
   guiaPantalla: document.getElementById("guia-pantalla"),
@@ -73,8 +84,12 @@ const elementos = {
   metricaSegundos: document.getElementById("metrica-segundos"),
   estadoRitmo: document.getElementById("estado-ritmo"),
   avisoDuracion: document.getElementById("aviso-duracion"),
+  filtroVoces: document.getElementById("filtro-voces"),
   selectorVoz: document.getElementById("selector-voz"),
+  btnProbarVoz: document.getElementById("btn-probar-voz"),
+  reproductorMuestra: document.getElementById("reproductor-muestra"),
   selectorVelocidad: document.getElementById("selector-velocidad"),
+  selectorTono: document.getElementById("selector-tono"),
   selectorPalabras: document.getElementById("selector-palabras"),
   btnGenerar: document.getElementById("btn-generar"),
   mensajeError: document.getElementById("mensaje-error"),
@@ -97,6 +112,9 @@ const elementos = {
 };
 
 let guionActivo = GUIONES_PRECARGADOS[0];
+let estiloGuion = "amigo";
+let gruposVoces = [];
+let urlMuestraActiva = "";
 let ultimoResultado = null;
 
 /**
@@ -183,13 +201,132 @@ function seleccionarGuion(id) {
   elementos.guiaUtm.textContent = encontrado.utm;
 
   if (encontrado.id !== "guion-libre") {
-    elementos.textarea.value = encontrado.texto;
+    elementos.textarea.value =
+      estiloGuion === "amigo" ? encontrado.textoAmigo : encontrado.textoDirecto;
   } else {
     elementos.textarea.value = "";
     elementos.textarea.focus();
   }
 
   actualizarContadorTiempo();
+}
+
+function cambiarEstiloGuion(nuevoEstilo) {
+  estiloGuion = nuevoEstilo === "directo" ? "directo" : "amigo";
+  elementos.modoTonoAmigo.setAttribute("aria-pressed", String(estiloGuion === "amigo"));
+  elementos.modoTonoDirecto.setAttribute("aria-pressed", String(estiloGuion === "directo"));
+  if (guionActivo.id !== "guion-libre") {
+    elementos.textarea.value =
+      estiloGuion === "amigo" ? guionActivo.textoAmigo : guionActivo.textoDirecto;
+    actualizarContadorTiempo();
+  }
+}
+
+/**
+ * Rellena el desplegable de +50 voces respetando el texto buscado en #filtro-voces.
+ */
+function pintarSelectVoces(filtro = "") {
+  const seleccionPrevia = elementos.selectorVoz.value || "es-ES-XimenaNeural";
+  const termino = filtro
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  elementos.selectorVoz.innerHTML = "";
+  let totalOpciones = 0;
+
+  for (const grupo of gruposVoces) {
+    const coincidencias = grupo.voces.filter((v) => {
+      if (!termino) return true;
+      const textoNorm = `${v.etiqueta} ${v.id}`
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+      return textoNorm.includes(termino);
+    });
+    if (coincidencias.length === 0) continue;
+
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = grupo.titulo;
+    for (const v of coincidencias) {
+      const opt = document.createElement("option");
+      opt.value = v.id;
+      opt.textContent = v.etiqueta;
+      optgroup.appendChild(opt);
+      totalOpciones++;
+    }
+    elementos.selectorVoz.appendChild(optgroup);
+  }
+
+  if (totalOpciones === 0) {
+    const opt = document.createElement("option");
+    opt.value = "es-ES-XimenaNeural";
+    opt.textContent = "Sin coincidencias — Usando Ximena (España)";
+    elementos.selectorVoz.appendChild(opt);
+    return;
+  }
+
+  const existePrevia = Array.from(elementos.selectorVoz.options).some(
+    (o) => o.value === seleccionPrevia
+  );
+  if (existePrevia) {
+    elementos.selectorVoz.value = seleccionPrevia;
+  }
+}
+
+async function cargarCatalogoVoces() {
+  try {
+    const resp = await fetch("/api/voces");
+    if (!resp.ok) return;
+    const datos = await resp.json();
+    if (!Array.isArray(datos.grupos) || datos.grupos.length === 0) return;
+    gruposVoces = datos.grupos;
+    pintarSelectVoces(elementos.filtroVoces.value);
+    if (datos.vozPorDefecto && !elementos.filtroVoces.value) {
+      elementos.selectorVoz.value = datos.vozPorDefecto;
+    }
+  } catch {}
+}
+
+/**
+ * Reproduce una muestra rápida de 3 segundos en memoria sin guardar archivos.
+ */
+async function probarVozRapida() {
+  elementos.mensajeError.hidden = true;
+  elementos.btnProbarVoz.disabled = true;
+  elementos.btnProbarVoz.textContent = "⏳ Probando...";
+
+  try {
+    const resp = await fetch("/api/probar-voz", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        voz: elementos.selectorVoz.value,
+        velocidad: elementos.selectorVelocidad.value,
+        tono: elementos.selectorTono.value,
+        textoMuestra: elementos.textarea.value.trim()
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || "No se pudo reproducir la muestra.");
+    }
+
+    const blob = await resp.blob();
+    if (urlMuestraActiva) URL.revokeObjectURL(urlMuestraActiva);
+    urlMuestraActiva = URL.createObjectURL(blob);
+    elementos.reproductorMuestra.src = urlMuestraActiva;
+    await elementos.reproductorMuestra.play();
+  } catch (error) {
+    elementos.mensajeError.textContent =
+      error?.message || "No se pudo escuchar la muestra de voz.";
+    elementos.mensajeError.hidden = false;
+  } finally {
+    elementos.btnProbarVoz.disabled = false;
+    elementos.btnProbarVoz.textContent = "🔊 Probar voz (3 s)";
+  }
 }
 
 function renderizarSelectorGuiones() {
@@ -344,6 +481,7 @@ async function generarLocucion() {
         texto,
         voz: elementos.selectorVoz.value,
         velocidad: elementos.selectorVelocidad.value,
+        tono: elementos.selectorTono.value,
         maxPalabras: Number(elementos.selectorPalabras.value),
         slugGuion: guionActivo.id
       })
@@ -367,6 +505,11 @@ async function generarLocucion() {
 }
 
 function inicializarEventos() {
+  elementos.modoTonoAmigo.addEventListener("click", () => cambiarEstiloGuion("amigo"));
+  elementos.modoTonoDirecto.addEventListener("click", () => cambiarEstiloGuion("directo"));
+  elementos.filtroVoces.addEventListener("input", (e) => pintarSelectVoces(e.target.value));
+  elementos.btnProbarVoz.addEventListener("click", probarVozRapida);
+
   elementos.textarea.addEventListener("input", actualizarContadorTiempo);
   elementos.selectorVelocidad.addEventListener("change", actualizarContadorTiempo);
 
@@ -374,7 +517,8 @@ function inicializarEventos() {
     if (guionActivo.id === "guion-libre") {
       seleccionarGuion(GUIONES_PRECARGADOS[0].id);
     } else {
-      elementos.textarea.value = guionActivo.texto;
+      elementos.textarea.value =
+        estiloGuion === "amigo" ? guionActivo.textoAmigo : guionActivo.textoDirecto;
       actualizarContadorTiempo();
     }
   });
@@ -417,4 +561,5 @@ inicializarTema();
 renderizarSelectorGuiones();
 seleccionarGuion(GUIONES_PRECARGADOS[0].id);
 inicializarEventos();
+cargarCatalogoVoces();
 cargarRecientes();
