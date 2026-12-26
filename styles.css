@@ -607,6 +607,10 @@ input.visually-hidden {
   transition: background 0.45s ease, border-color 0.45s ease;
 }
 
+.bridge-summary[hidden] {
+  display: none;
+}
+
 .bridge-eyebrow {
   display: inline-block;
   font-size: 0.82rem;
@@ -3408,14 +3412,6 @@ dialog::backdrop {
   cursor: wait;
 }
 
-.surprise-today-hint {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-soft);
-  max-width: 44ch;
-  line-height: 1.4;
-}
-
 @media (max-width: 640px) {
   .hero-surprise-wrap {
     width: 100%;
@@ -3695,13 +3691,6 @@ dialog::backdrop {
 
 .surprise-today-btn:active:not(:disabled) {
   transform: translateY(0);
-}
-
-.surprise-today-hint {
-  font-family: var(--font-main);
-  font-size: 0.88rem;
-  color: var(--text-soft);
-  max-width: 50ch;
 }
 
 /* Secciones principales: tarjetas limpias con mucho aire */

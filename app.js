@@ -18,6 +18,7 @@ const labelTiempoLarga = document.getElementById("label-time-long");
 const botonesActual = document.querySelectorAll("[data-current]");
 const botonesDestino = document.querySelectorAll("[data-target]");
 
+const resumenPuente = document.getElementById("bridge-summary");
 const tituloPuente = document.getElementById("bridge-heading");
 const capsulaActual = document.getElementById("capsule-current");
 const etiquetaCapsulaActual = document.getElementById("capsule-current-label");
@@ -551,8 +552,9 @@ function actualizarResumen() {
     valorCapsulaDestino.textContent = formatearResumenPersona(p2);
     capsulaDestino.classList.toggle("is-empty", !p2Ok);
 
-    const hayAlgunaSeleccion = Boolean(p1Ok || p2Ok);
-    botonReiniciar.hidden = !hayAlgunaSeleccion;
+    // En pareja basta una emoción de cualquiera de las dos personas.
+    resumenPuente.hidden = !(p1Ok || p2Ok);
+    botonReiniciar.hidden = resumenPuente.hidden;
 
     if (p1Ok && p2Ok) {
       const recetaPreview = construirRecetaPareja(p1, p2);
@@ -630,9 +632,9 @@ function actualizarResumen() {
     capsulaDestino.classList.add("is-empty");
   }
 
-  // Mostramos u ocultamos botones y mensaje según lo que falte por elegir
-  const hayAlgunaSeleccion = Boolean(infoActual || infoDestino);
-  botonReiniciar.hidden = !hayAlgunaSeleccion;
+  // Mostramos «Tu plan» al elegir una emoción y lo ocultamos al reiniciar.
+  resumenPuente.hidden = !(infoActual || infoDestino);
+  botonReiniciar.hidden = resumenPuente.hidden;
 
   if (infoActual && infoDestino) {
     tituloPuente.textContent = `${infoActual.nombre} ➔ ${infoDestino.nombre}`;
