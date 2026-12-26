@@ -223,12 +223,13 @@ const servidor = http.createServer(async (req, res) => {
 
   const relativa = rutaSolicitada === "/" ? "index.html" : rutaSolicitada.replace(/^\/+/, "");
   const relativaMin = relativa.toLowerCase();
-  const primerSegmentoMin = relativaMin.split("/")[0];
+  const primerSegmentoMin = path.normalize(relativaMin).split(path.sep)[0];
 
   // Bloqueamos carpetas ocultas, carpeta netlify/ y archivos privados (sin distinguir mayúsculas)
   if (
     primerSegmentoMin.startsWith(".") ||
     primerSegmentoMin === "netlify" ||
+    primerSegmentoMin === "estudio-videos" ||
     ARCHIVOS_BLOQUEADOS.has(relativaMin) ||
     ARCHIVOS_BLOQUEADOS.has(path.basename(relativaMin))
   ) {

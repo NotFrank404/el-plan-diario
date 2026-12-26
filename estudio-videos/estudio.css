@@ -717,7 +717,8 @@ body {
 }
 
 @media (max-width: 900px) {
-  .studio-grid {
+  .studio-grid,
+  .editor-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -725,7 +726,269 @@ body {
 @media (max-width: 560px) {
   .voice-select-row,
   .controls-grid,
-  .download-secondary {
+  .download-secondary,
+  .editor-two-cols {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   AUTO-EDITOR DE PANTALLA A MP4 9:16 (FASE 38)
+   ========================================================================== */
+
+.visually-hidden {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.editor-section {
+  margin-top: 20px;
+}
+
+.editor-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 72ch;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 14px;
+}
+
+.editor-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  background: var(--soft);
+  padding: 22px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible,
+.dropzone.is-dragover {
+  border-color: var(--accent);
+  background: var(--card);
+  outline: none;
+}
+
+.dropzone.has-file {
+  border-style: solid;
+  border-color: var(--ok-text);
+  background: var(--ok-bg);
+}
+
+.dropzone-icon {
+  margin: 0 0 4px;
+  font-size: 1.85rem;
+}
+
+.dropzone-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.dropzone-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.dropzone.has-file .dropzone-title,
+.dropzone.has-file .dropzone-hint {
+  color: var(--ok-text);
+}
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.studio-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.studio-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.editor-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Barra de progreso nativa estilizada (Modern Web Guidance) */
+.progress-wrap:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+}
+
+.progress-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.studio-progress {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border: 0 solid;
+  border-radius: 999px;
+  overflow: clip;
+  background: var(--border);
+  container-type: inline-size;
+  --progress-bar-indeterminate-size: 32%;
+  --progress-bar-indeterminate-animation-duration: 1.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-progress {
+    --progress-bar-indeterminate-animation-duration: 8s;
+  }
+}
+
+.studio-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.studio-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+  transition: inline-size 0.25s ease;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+.studio-progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+  transition: inline-size 0.25s ease;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+.studio-progress:indeterminate {
+  --progress-bar-animation: studio-progress-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear;
+}
+
+@keyframes studio-progress-indeterminate {
+  from, to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from { translate: -100%; }
+  to { translate: 100cqi; }
+}
+
+/* Vista previa vertical 9:16 */
+.editor-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.video-result-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.video-frame-916 {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 9 / 16;
+  background: #141210;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.video-player-916 {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #141210;
+}
+
+.video-meta-line {
+  margin: 0;
+  text-align: center;
+}
+
+.video-result-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.video-download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  text-align: center;
 }

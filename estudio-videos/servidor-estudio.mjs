@@ -10,7 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+import ffmpegPath from "ffmpeg-static";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ_PROYECTO = path.resolve(__dirname, "..");
@@ -78,7 +80,14 @@ const VELOCIDAD_POR_DEFECTO = "+5%";
 const TONO_POR_DEFECTO = "-3Hz";
 const PALABRAS_SUBTITULO_POR_DEFECTO = 5;
 
+// Ajustes personalizables del Auto-Editor MP4 9:16 (Fase 38)
+const MAX_BYTES_VIDEO = 250 * 1024 * 1024; // 250 MB máximo por grabación local
+const RECORTE_BARRA_SUPERIOR_PCT = 0.06;   // Recorta el 6 % superior (batería, hora y avisos)
+const SELLO_WEB_POR_DEFECTO = "el-plan-diario.netlify.app";
+const RUTA_AMBIENTE_LOCAL = path.join(RUTA_ENTRADAS, "ambiente-cine-suave.wav");
+
 let cacheCatalogoVoces = null;
+let generacionAmbiente;
 
 // Creamos las carpetas privadas si todavía no existen
 fs.mkdirSync(RUTA_ENTRADAS, { recursive: true });
@@ -90,6 +99,7 @@ const TIPOS_MIME = {
   ".js": "application/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".mp3": "audio/mpeg",
+  ".mp4": "video/mp4",
   ".srt": "application/x-subrip; charset=utf-8",
   ".json": "application/json; charset=utf-8"
 };
@@ -541,7 +551,7 @@ function listarRecientes() {
   try {
     const archivos = fs
       .readdirSync(RUTA_SALIDAS)
-      .filter((nombre) => nombre.endsWith(".json"))
+      .filter((nombre) => nombre.endsWith(".json") && !nombre.endsWith(".video.json"))
       .sort()
       .reverse()
       .slice(0, 8);
@@ -570,11 +580,311 @@ function listarRecientes() {
 }
 
 /**
+ * Lista los últimos vídeos MP4 9:16 montados en salidas/.
+ */
+function listarVideosRecientes() {
+  try {
+    const archivos = fs
+      .readdirSync(RUTA_SALIDAS)
+      .filter((nombre) => nombre.endsWith(".video.json"))
+      .sort()
+      .reverse()
+      .slice(0, 6);
+
+    return archivos
+      .map((nombre) => {
+        try {
+          const meta = JSON.parse(fs.readFileSync(path.join(RUTA_SALIDAS, nombre), "utf8"));
+          const rutaMp4 = path.join(RUTA_SALIDAS, meta.archivoMp4 || "");
+          if (!meta.archivoMp4 || !fs.existsSync(rutaMp4)) return null;
+          return {
+            id: meta.id,
+            fecha: meta.fecha,
+            archivoMp4: meta.archivoMp4,
+            urlMp4: `/salidas/${encodeURIComponent(meta.archivoMp4)}`,
+            duracionSegundos: meta.duracionSegundos,
+            temaVisual: meta.temaVisual,
+            gancho: meta.gancho || ""
+          };
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/* --------------------------------------------------------------------------
+   MOTOR DE AUTO-EDICIÓN MP4 9:16 CON FFMPEG-STATIC (FASE 38)
+   -------------------------------------------------------------------------- */
+
+/**
+ * Ejecuta FFmpeg local capturando stderr para diagnósticos claros.
+ */
+function ejecutarFfmpeg(args, { cwd = RUTA_SALIDAS, permitirErrorSalida = false } = {}) {
+  return new Promise((resolve, reject) => {
+    if (!ffmpegPath || !fs.existsSync(ffmpegPath)) {
+      return reject(new Error("No se encontró ffmpeg-static en estudio-videos/node_modules."));
+    }
+
+    const proc = spawn(ffmpegPath, args, {
+      cwd,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+
+    let stderr = "";
+    proc.stderr.on("data", (chunk) => {
+      stderr += chunk.toString("utf8");
+      if (stderr.length > 40000) stderr = stderr.slice(-40000);
+    });
+
+    proc.on("error", (err) => reject(err));
+    proc.on("close", (code) => {
+      if (code === 0 || permitirErrorSalida) {
+        return resolve({ code, stderr });
+      }
+      const lineas = stderr
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const detalle = lineas.slice(-4).join(" | ");
+      reject(new Error(`FFmpeg terminó con error (${code}): ${detalle || "revisa el archivo de entrada."}`));
+    });
+  });
+}
+
+/**
+ * Inspecciona un vídeo o audio local con FFmpeg para conocer su duración y resolución.
+ */
+async function inspeccionarMedio(rutaArchivo) {
+  const { stderr } = await ejecutarFfmpeg(["-hide_banner", "-i", rutaArchivo], {
+    permitirErrorSalida: true
+  });
+
+  let duracionSegundos = 0;
+  const matchDur = /Duration:\s*(\d{2}):(\d{2}):(\d{2}\.\d+)/.exec(stderr);
+  if (matchDur) {
+    duracionSegundos = Number(
+      (
+        Number(matchDur[1]) * 3600 +
+        Number(matchDur[2]) * 60 +
+        Number.parseFloat(matchDur[3])
+      ).toFixed(2)
+    );
+  }
+
+  let ancho = 0;
+  let alto = 0;
+  const matchVideo = /Video:.*?,\s*(\d{2,5})x(\d{2,5})[\s,]/.exec(stderr);
+  if (matchVideo) {
+    ancho = Number.parseInt(matchVideo[1], 10);
+    alto = Number.parseInt(matchVideo[2], 10);
+  }
+
+  const tieneAudio = /Stream #\d+:\d+.*Audio:/.test(stderr);
+  return { duracionSegundos, ancho, alto, tieneAudio };
+}
+
+/**
+ * Genera una pista ambiental cálida libre de derechos (100 % local, sin copyright)
+ * si todavía no existe en entradas/.
+ */
+async function asegurarPistaAmbientalLocal() {
+  if (!generacionAmbiente && fs.existsSync(RUTA_AMBIENTE_LOCAL) && fs.statSync(RUTA_AMBIENTE_LOCAL).size > 10000) {
+    return RUTA_AMBIENTE_LOCAL;
+  }
+
+  // Acorde cálido de cine nocturno (Cmaj7 suave con modulación lenta y filtro pasa-bajos)
+  const expr =
+    "0.18*sin(2*PI*130.81*t)+0.14*sin(2*PI*196.00*t)+0.12*sin(2*PI*246.94*t)" +
+    "+0.10*sin(2*PI*329.63*t)*(0.65+0.35*sin(2*PI*0.18*t))";
+
+  generacionAmbiente ??= ejecutarFfmpeg([
+    "-y",
+    "-f", "lavfi",
+    "-i", `aevalsrc=${expr}:s=44100:d=45`,
+    "-af", "lowpass=f=680,afade=t=in:st=0:d=1.5,afade=t=out:st=43:d=2,volume=0.14",
+    "-ar", "44100",
+    "-ac", "2",
+    RUTA_AMBIENTE_LOCAL
+  ]).catch((error) => {
+    fs.rmSync(RUTA_AMBIENTE_LOCAL, { force: true });
+    throw error;
+  }).finally(() => {
+    generacionAmbiente = undefined;
+  });
+  await generacionAmbiente;
+
+  return RUTA_AMBIENTE_LOCAL;
+}
+
+/**
+ * Formatea segundos al formato ASS (H:MM:SS.cc).
+ */
+function formatearTiempoAss(segundos) {
+  const seguro = Math.max(0, Number(segundos) || 0);
+  const horas = Math.floor(seguro / 3600);
+  const minutos = Math.floor((seguro % 3600) / 60);
+  const segs = Math.floor(seguro % 60);
+  const centesimas = Math.min(99, Math.round((seguro - Math.floor(seguro)) * 100));
+  return (
+    `${horas}:${String(minutos).padStart(2, "0")}:${String(segs).padStart(2, "0")}.` +
+    `${String(centesimas).padStart(2, "0")}`
+  );
+}
+
+/**
+ * Escapa llaves y saltos de línea para texto ASS seguro.
+ */
+function escaparTextoAss(texto) {
+  return String(texto || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\{/g, "(")
+    .replace(/\}/g, ")")
+    .replace(/\r?\n+/g, " ")
+    .trim();
+}
+
+/**
+ * Divide un gancho largo en 2 líneas equilibradas si supera 26 caracteres.
+ */
+function ajustarLineasGancho(texto) {
+  const limpio = escaparTextoAss(texto);
+  if (limpio.length <= 26) return limpio;
+  const palabras = limpio.split(/\s+/);
+  const mitad = Math.ceil(limpio.length / 2);
+  let linea1 = "";
+  let i = 0;
+  while (i < palabras.length && (linea1.length === 0 || linea1.length + palabras[i].length + 1 <= mitad + 4)) {
+    linea1 = linea1 ? `${linea1} ${palabras[i]}` : palabras[i];
+    i++;
+  }
+  const linea2 = palabras.slice(i).join(" ");
+  return linea2 ? `${linea1}\\N${linea2}` : linea1;
+}
+
+/**
+ * Crea el archivo .ass con el cartel-gancho superior, sello inferior discreto
+ * y los subtítulos grandes sincronizados (respetando zonas seguras de TikTok/Reels).
+ */
+function construirContenidoAss({ temaVisual, gancho, sello, bloques, duracionTotal }) {
+  const esCrema = temaVisual === "crema";
+
+  // Colores ASS en formato &HAABBGGRR (orden BGR, no RGB)
+  const ganchoTexto = esCrema ? "&H00F8F5EE" : "&H00101214";     // Blanco crema vs Carbón
+  const ganchoCaja = esCrema ? "&H002733B8" : "&H0044A3E5";      // Rojo editorial vs Ámbar cine
+  const selloTexto = esCrema ? "&H0038332E" : "&H00CFC8BC";      // Tinta suave vs Crema tenue
+  const selloBorde = esCrema ? "&H00E4EFF4" : "&H00101214";      // Fondo crema vs Fondo oscuro
+  const subTexto = "&H00FFFFFF";                                 // Blanco puro alto contraste
+  const subBorde = "&H00101214";                                 // Contorno carbón grueso
+
+  const finVideo = formatearTiempoAss(Math.max(1, duracionTotal + 0.5));
+  const eventos = [];
+
+  if (gancho) {
+    eventos.push(
+      `Dialogue: 2,0:00:00.00,${finVideo},Gancho,,0,0,0,,${ajustarLineasGancho(gancho)}`
+    );
+  }
+
+  if (sello) {
+    eventos.push(
+      `Dialogue: 1,0:00:00.00,${finVideo},Sello,,0,0,0,,${escaparTextoAss(sello)}`
+    );
+  }
+
+  if (Array.isArray(bloques)) {
+    for (const b of bloques) {
+      const ini = formatearTiempoAss((Number(b.inicioMs) || 0) / 1000);
+      const fin = formatearTiempoAss(Math.max((Number(b.inicioMs) || 0) + 180, Number(b.finMs) || 0) / 1000);
+      const txt = escaparTextoAss(b.texto);
+      if (txt) {
+        eventos.push(`Dialogue: 3,${ini},${fin},Subtitulo,,0,0,0,,${txt}`);
+      }
+    }
+  }
+
+  return [
+    "[Script Info]",
+    "ScriptType: v4.00+",
+    "PlayResX: 1080",
+    "PlayResY: 1920",
+    "WrapStyle: 0",
+    "ScaledBorderAndShadow: yes",
+    "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+    // Cartel-gancho superior fijo (debajo de la barra superior de TikTok)
+    `Style: Gancho,Segoe UI,50,${ganchoTexto},&H000000FF,${ganchoCaja},${ganchoCaja},-1,0,0,0,100,100,0,0,3,16,0,8,72,72,145,1`,
+    // Sello web discreto justo por encima de la descripción de TikTok/Reels
+    `Style: Sello,Consolas,30,${selloTexto},&H000000FF,${selloBorde},&H90101214,-1,0,0,0,100,100,1,0,1,3,0,2,60,60,340,1`,
+    // Subtítulos grandes quemados de alto contraste en zona segura inferior-media
+    `Style: Subtitulo,Segoe UI,60,${subTexto},&H000000FF,${subBorde},&H80000000,-1,0,0,0,100,100,0,0,1,6,3,2,82,82,420,1`,
+    "",
+    "[Events]",
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ...eventos,
+    ""
+  ].join("\r\n");
+}
+
+/**
+ * Recibe un vídeo en streaming y lo guarda de forma segura en entradas/.
+ */
+function guardarVideoSubido(req, nombreOriginal) {
+  return new Promise((resolve, reject) => {
+    const ext = path.extname(nombreOriginal || "").toLowerCase();
+    const permitidas = new Set([".mp4", ".mov", ".webm"]);
+    if (!permitidas.has(ext)) {
+      return reject(new Error("Formato no compatible. Usa grabaciones en .mp4, .mov o .webm."));
+    }
+
+    const idArchivo = `grabacion-${marcaTemporalArchivo()}-${randomUUID().slice(0, 8)}${ext}`;
+    const rutaDestino = path.join(RUTA_ENTRADAS, idArchivo);
+    const salida = fs.createWriteStream(rutaDestino);
+    let totalBytes = 0;
+    let abortado = false;
+
+    req.on("data", (chunk) => {
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_BYTES_VIDEO && !abortado) {
+        abortado = true;
+        salida.destroy();
+        fs.rm(rutaDestino, { force: true }, () => {});
+        reject(new Error("El vídeo supera el límite de 250 MB. Recórtalo un poco antes de subirlo."));
+        req.destroy();
+      }
+    });
+
+    req.pipe(salida);
+
+    salida.on("finish", () => {
+      if (abortado) return;
+      if (totalBytes < 1024) {
+        fs.rm(rutaDestino, { force: true }, () => {});
+        return reject(new Error("El archivo de vídeo está vacío o dañado."));
+      }
+      resolve({ idArchivo, rutaDestino, tamanoBytes: totalBytes });
+    });
+
+    salida.on("error", (err) => {
+      if (!abortado) reject(err);
+    });
+    req.on("error", (err) => {
+      if (!abortado) reject(err);
+    });
+  });
+}
+
+/**
  * Sirve archivos de salidas/ con soporte de rangos HTTP para saltar de tiempo en <audio>.
  */
 function servirArchivoSalida(req, res, urlEntrante) {
   const nombreSeguro = path.basename(decodeURIComponent(urlEntrante.pathname.slice("/salidas/".length)));
-  if (!nombreSeguro || !/\.(mp3|srt|json)$/i.test(nombreSeguro)) {
+  if (!nombreSeguro || !/\.(mp3|mp4|srt|json)$/i.test(nombreSeguro)) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     return res.end("Archivo no encontrado");
   }
@@ -633,12 +943,14 @@ const servidor = http.createServer(async (req, res) => {
     return responderJson(res, 400, { ok: false, error: "URL no válida" });
   }
 
-  // 1. Estado del estudio y lista de últimos audios
+  // 1. Estado del estudio y lista de últimos audios y vídeos
   if (req.method === "GET" && urlEntrante.pathname === "/api/salud") {
     return responderJson(res, 200, {
       ok: true,
       carpetaSalidas: RUTA_SALIDAS,
-      recientes: listarRecientes()
+      ffmpegDisponible: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)),
+      recientes: listarRecientes(),
+      videosRecientes: listarVideosRecientes()
     });
   }
 
@@ -788,6 +1100,288 @@ const servidor = http.createServer(async (req, res) => {
         ok: false,
         error: error?.message || "No se pudo generar la locución. Comprueba tu conexión a internet."
       });
+    }
+  }
+
+  // 3b. Subir grabación de pantalla local (.mp4, .mov, .webm) a entradas/
+  if (req.method === "POST" && urlEntrante.pathname === "/api/subir-video") {
+    let rutaSubida;
+    try {
+      const nombreCrudo = req.headers["x-file-name"]
+        ? decodeURIComponent(String(req.headers["x-file-name"]))
+        : "grabacion.mp4";
+      const { idArchivo, rutaDestino, tamanoBytes } = await guardarVideoSubido(req, nombreCrudo);
+      rutaSubida = rutaDestino;
+      const info = await inspeccionarMedio(rutaDestino);
+      if (!info.ancho || !info.alto || !info.duracionSegundos) {
+        throw new Error("No se pudo leer el vídeo. Elige una grabación válida en MP4, MOV o WebM.");
+      }
+
+      return responderJson(res, 200, {
+        ok: true,
+        idArchivo,
+        nombreOriginal: path.basename(nombreCrudo),
+        tamanoBytes,
+        duracionSegundos: info.duracionSegundos,
+        ancho: info.ancho,
+        alto: info.alto,
+        tieneAudio: info.tieneAudio
+      });
+    } catch (error) {
+      if (rutaSubida) fs.rm(rutaSubida, { force: true }, () => {});
+      return responderJson(res, 400, {
+        ok: false,
+        error: error?.message || "No se pudo subir la grabación de pantalla."
+      });
+    }
+  }
+
+  // 3c. Montar y mejorar vídeo 9:16 (1080x1920) con FFmpeg local
+  if (req.method === "POST" && urlEntrante.pathname === "/api/montar-video") {
+    let rutaAssTemporal = "";
+    let rutaMp4Temporal = "";
+    try {
+      const body = await leerCuerpoJson(req, 128 * 1024);
+      const nombreEntrada = path.basename(String(body?.archivoEntrada || ""));
+      if (!nombreEntrada || !/\.(mp4|mov|webm)$/i.test(nombreEntrada)) {
+        return responderJson(res, 400, {
+          ok: false,
+          error: "Primero arrastra o selecciona una grabación de pantalla (.mp4, .mov o .webm)."
+        });
+      }
+
+      const rutaVideoEntrada = path.join(RUTA_ENTRADAS, nombreEntrada);
+      if (!rutaVideoEntrada.startsWith(RUTA_ENTRADAS + path.sep) || !fs.existsSync(rutaVideoEntrada)) {
+        return responderJson(res, 404, {
+          ok: false,
+          error: "No se encontró el archivo de vídeo subido. Vuelve a seleccionarlo."
+        });
+      }
+
+      const infoVideo = await inspeccionarMedio(rutaVideoEntrada);
+      const duracionOriginal = infoVideo.duracionSegundos;
+
+      // Recorte opcional de inicio y fin en segundos
+      const recorteInicio = Number(body?.recorteInicio ?? 0);
+      const recorteFin = Math.min(duracionOriginal, Number(body?.recorteFin || duracionOriginal));
+      const duracionClipRecortado = Number((recorteFin - recorteInicio).toFixed(2));
+      if (recorteInicio < 0 || !Number.isFinite(duracionClipRecortado) || duracionClipRecortado < 0.1) {
+        return responderJson(res, 400, {
+          ok: false,
+          error: "Elige un inicio y un fin dentro del vídeo que dejen al menos 0,1 s de grabación."
+        });
+      }
+
+      // Locución opcional (por defecto se usa la generada en la Fase 37)
+      const idLocucion = path.basename(String(body?.idLocucion || "").trim());
+      let rutaVoz = "";
+      let duracionVoz = 0;
+      let bloquesSubtitulos = [];
+
+      if (idLocucion) {
+        const candidatoMp3 = path.join(RUTA_SALIDAS, `${idLocucion}.mp3`);
+        const candidatoJson = path.join(RUTA_SALIDAS, `${idLocucion}.json`);
+        if (candidatoMp3.startsWith(RUTA_SALIDAS + path.sep) && fs.existsSync(candidatoMp3)) {
+          rutaVoz = candidatoMp3;
+          const infoVoz = await inspeccionarMedio(rutaVoz);
+          duracionVoz = infoVoz.duracionSegundos || 0;
+          if (fs.existsSync(candidatoJson)) {
+            try {
+              const metaLoc = JSON.parse(fs.readFileSync(candidatoJson, "utf8"));
+              if (!duracionVoz && metaLoc.duracionSegundos) duracionVoz = Number(metaLoc.duracionSegundos);
+              if (Array.isArray(metaLoc.bloques)) bloquesSubtitulos = metaLoc.bloques;
+            } catch {}
+          }
+        }
+      }
+
+      // Cálculo de velocidad / ritmo ágil sin deformar la imagen
+      const modoRitmo = String(body?.modoRitmo || "auto");
+      let factorVelocidad = 1;
+      if (modoRitmo === "agil") {
+        factorVelocidad = 1.2;
+      } else if (modoRitmo === "rapido") {
+        factorVelocidad = 1.35;
+      } else if (modoRitmo === "auto" && duracionVoz > 1) {
+        factorVelocidad = Math.min(2.0, Math.max(0.8, duracionClipRecortado / duracionVoz));
+      }
+      factorVelocidad = Number(factorVelocidad.toFixed(3));
+
+      const duracionVideoTrasRitmo = duracionClipRecortado / factorVelocidad;
+      const duracionObjetivo =
+        duracionVoz > 0 ? Math.max(1, Number(duracionVoz.toFixed(2))) : Number(duracionVideoTrasRitmo.toFixed(2));
+
+      // Si el vídeo queda algo más corto que la locución, congelamos suavemente el último fotograma
+      const rellenoFinalSeg =
+        duracionVoz > duracionVideoTrasRitmo + 0.15
+          ? Number((duracionVoz - duracionVideoTrasRitmo + 0.25).toFixed(2))
+          : 0;
+
+      // Estética editorial (Modo Cine Nocturno o Papel Crema)
+      const temaVisual = body?.temaVisual === "crema" ? "crema" : "oscuro";
+      const colorFondo = temaVisual === "crema" ? "0xf4efe4" : "0x141210";
+      const colorMarco = temaVisual === "crema" ? "0xcfc8bc" : "0x38332c";
+      const recortarBarraSuperior = body?.recortarBarraSuperior !== false;
+      const quemarSubtitulos = body?.quemarSubtitulos !== false && bloquesSubtitulos.length > 0;
+      const musicaAmbiente = Boolean(body?.musicaAmbiente);
+
+      const gancho = String(body?.gancho || "").trim().slice(0, 90);
+      const sello = String(body?.sello ?? SELLO_WEB_POR_DEFECTO).trim().slice(0, 60);
+
+      const slugLimpio =
+        String(body?.slugGuion || "reel")
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 28) || "reel";
+
+      const idVideo = `video-${slugLimpio}-${marcaTemporalArchivo()}-${randomUUID().slice(0, 8)}`;
+      const archivoMp4 = `${idVideo}.mp4`;
+      const nombreMp4Temporal = `tmp-${archivoMp4}`;
+      rutaMp4Temporal = path.join(RUTA_SALIDAS, nombreMp4Temporal);
+      const nombreAssTemporal = `tmp-${idVideo}.ass`;
+      rutaAssTemporal = path.join(RUTA_SALIDAS, nombreAssTemporal);
+
+      // Generamos el guion ASS (gancho fijo + sello inferior + subtítulos sincronizados)
+      const contenidoAss = construirContenidoAss({
+        temaVisual,
+        gancho,
+        sello,
+        bloques: quemarSubtitulos ? bloquesSubtitulos : [],
+        duracionTotal: duracionObjetivo
+      });
+      fs.writeFileSync(rutaAssTemporal, contenidoAss, "utf8");
+
+      // Preparamos entradas FFmpeg
+      const args = ["-y", "-hide_banner"];
+      if (recorteInicio > 0) {
+        args.push("-ss", String(recorteInicio));
+      }
+      if (recorteFin < duracionOriginal) {
+        args.push("-t", String(duracionClipRecortado));
+      }
+      args.push("-i", rutaVideoEntrada);
+
+      let indiceVoz = -1;
+      let indiceAmbiente = -1;
+      let siguienteIndice = 1;
+
+      if (rutaVoz) {
+        args.push("-i", rutaVoz);
+        indiceVoz = siguienteIndice++;
+      }
+
+      if (musicaAmbiente) {
+        const rutaAmb = await asegurarPistaAmbientalLocal();
+        args.push("-stream_loop", "-1", "-i", rutaAmb);
+        indiceAmbiente = siguienteIndice++;
+      }
+
+      // Cadena de filtros de vídeo: limpieza de barra superior -> ritmo -> encuadre 1080x1920 -> ASS
+      const filtrosClip = [];
+      if (recortarBarraSuperior) {
+        const altoFactor = (1 - RECORTE_BARRA_SUPERIOR_PCT).toFixed(2);
+        const yFactor = RECORTE_BARRA_SUPERIOR_PCT.toFixed(2);
+        filtrosClip.push(`crop=iw:ih*${altoFactor}:0:ih*${yFactor}`);
+      }
+      filtrosClip.push(`setpts=(PTS-STARTPTS)/${factorVelocidad}`);
+      if (rellenoFinalSeg > 0) {
+        filtrosClip.push(`tpad=stop_mode=clone:stop_duration=${rellenoFinalSeg}`);
+      }
+      // Escalamos el móvil centrado dejando espacio arriba (gancho) y abajo (zona segura TikTok/Reels)
+      filtrosClip.push("scale=832:1180:force_original_aspect_ratio=decrease:flags=lanczos");
+      filtrosClip.push("scale=trunc(iw/2)*2:trunc(ih/2)*2");
+      filtrosClip.push(`pad=iw+10:ih+10:5:5:color=${colorMarco}`);
+      filtrosClip.push("fps=30");
+
+      const filtrosComplejos = [
+        `color=c=${colorFondo}:s=1080x1920:r=30:d=${(duracionObjetivo + 0.5).toFixed(2)}[bg]`,
+        `[0:v]${filtrosClip.join(",")}[clip]`,
+        `[bg][clip]overlay=(W-w)/2:320+(1190-h)/2:shortest=0,ass=${nombreAssTemporal},format=yuv420p[vout]`
+      ];
+
+      // Cadena de filtros de audio: nivelación broadcast (loudnorm) + pista ambiental opcional
+      let mapaAudio = "";
+      const audioPrincipal = indiceVoz !== -1
+        ? `[${indiceVoz}:a]`
+        : infoVideo.tieneAudio ? `[0:a]atempo=${factorVelocidad},` : "";
+      const filtroNivel = "loudnorm=I=-14:TP=-1.5:LRA=11";
+      if (audioPrincipal && indiceAmbiente !== -1) {
+        filtrosComplejos.push(
+          `${audioPrincipal}${filtroNivel}[principal]`,
+          `[${indiceAmbiente}:a]volume=0.22[amb]`,
+          `[principal][amb]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[aout]`
+        );
+        mapaAudio = "[aout]";
+      } else if (audioPrincipal) {
+        filtrosComplejos.push(`${audioPrincipal}${filtroNivel}[aout]`);
+        mapaAudio = "[aout]";
+      } else if (indiceAmbiente !== -1) {
+        filtrosComplejos.push(`[${indiceAmbiente}:a]volume=0.35[aout]`);
+        mapaAudio = "[aout]";
+      }
+
+      args.push("-filter_complex", filtrosComplejos.join(";"));
+      args.push("-map", "[vout]");
+      if (mapaAudio) {
+        args.push("-map", mapaAudio);
+        args.push("-c:a", "aac", "-b:a", "192k", "-ar", "44100");
+      } else {
+        args.push("-an");
+      }
+
+      args.push(
+        "-t", String(duracionObjetivo),
+        "-c:v", "libx264",
+        "-preset", "veryfast",
+        "-crf", "20",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart",
+        nombreMp4Temporal
+      );
+
+      await ejecutarFfmpeg(args, { cwd: RUTA_SALIDAS });
+
+      const rutaFinalMp4 = path.join(RUTA_SALIDAS, archivoMp4);
+      fs.renameSync(rutaMp4Temporal, rutaFinalMp4);
+      const statFinal = fs.statSync(rutaFinalMp4);
+      const infoFinal = await inspeccionarMedio(rutaFinalMp4);
+
+      const metaVideo = {
+        id: idVideo,
+        fecha: new Date().toISOString(),
+        archivoMp4,
+        duracionSegundos: infoFinal.duracionSegundos || duracionObjetivo,
+        tamanoBytes: statFinal.size,
+        temaVisual,
+        factorVelocidad,
+        gancho,
+        idLocucion: idLocucion || null
+      };
+
+      fs.writeFileSync(
+        path.join(RUTA_SALIDAS, `${idVideo}.video.json`),
+        JSON.stringify(metaVideo, null, 2),
+        "utf8"
+      );
+
+      return responderJson(res, 200, {
+        ok: true,
+        ...metaVideo,
+        urlMp4: `/salidas/${encodeURIComponent(archivoMp4)}`,
+        carpetaSalidas: RUTA_SALIDAS
+      });
+    } catch (error) {
+      return responderJson(res, 500, {
+        ok: false,
+        error: error?.message || "No se pudo montar el vídeo MP4."
+      });
+    } finally {
+      if (rutaMp4Temporal) fs.rm(rutaMp4Temporal, { force: true }, () => {});
+      if (rutaAssTemporal) {
+        fs.rm(rutaAssTemporal, { force: true }, () => {});
+      }
     }
   }
 

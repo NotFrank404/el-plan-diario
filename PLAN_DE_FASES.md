@@ -3,8 +3,9 @@
 ## Inicio rápido en Codex
 
 - **C1 · Mantenimiento de la web ✅ COMPLETADA.** Nota mínima estricta, plataformas agrupadas, cierre accesible y preguntas antes del Plan del Día. Se verificaron películas, series y portada móvil en local.
-- **Fase 38 · Editor de vídeo ⏳ SIGUIENTE.** Hay trabajo local previo en `abrir-estudio.bat` y `estudio-videos/`. Revisar primero `git diff --stat`, conservar los avances y completar únicamente lo que falte. Modelo sugerido en Codex para vídeo y FFmpeg, GPT-6.2-sol con esfuerzo medio.
-- **Frase para la próxima sesión** — `Continúa la fase 38 desde los cambios locales y verifica el editor.`
+- **Fase 38 · Editor de vídeo ✅ COMPLETADA.** El Estudio exporta vídeos MP4 verticales con gancho, recorte, locución y subtítulos sincronizados. Se verificaron la vista previa y la descarga en Chrome.
+- **Fase 39 · Plan FYP de 14 días ⏳ SIGUIENTE.** Modelo recomendado según la tabla, Gemini 3 Flash (o Gemini Carbon Low).
+- **Frase para la próxima sesión** — `Ejecuta la Fase 39 de PLAN_DE_FASES.md`
 - **Para ahorrar tokens**, lee primero solo las 10 primeras líneas de este plan y busca el apartado de la fase activa por su encabezado. Consulta el historial únicamente si hace falta. Al cerrar una fase, actualiza este resumen y la tabla.
 - **Mapa de la web** — `recetas.js` contiene emociones y filtros, `cartelera.js` selecciona y ordena títulos, `app.js` controla la interfaz. Ejecuta `node --test pruebas/cartelera.test.mjs` para comprobar las 36 combinaciones y las reglas de selección sin usar TMDB.
 
@@ -55,8 +56,8 @@
 | **Fase 36** | **Termómetro rápido de opinión en la web (1 clic + comentario)** 💬 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Tarjeta ligera bajo las recomendaciones conectada a Netlify Forms y GoatCounter con `utm_*`; cambio acotado en `index.html`, `styles.css` y `app.js`. |
 | **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ✅ **COMPLETADA** | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
 | **C1** | Mantenimiento del recomendador | ✅ **COMPLETADA** | — | Correcciones, portada, separación del código y pruebas automáticas. |
-| **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ⏳ **SIGUIENTE** | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
-| **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⬜ Pendiente | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
+| **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ✅ **COMPLETADA** | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
+| **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
 
 ---
 
@@ -387,8 +388,8 @@
 
 ---
 
-### ⏳ Fase 38: Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16 — SIGUIENTE
-- **Archivos a actualizar:** `estudio-videos/package.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`
+### ✅ Fase 38: Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16 — COMPLETADA
+- **Archivos actualizados:** `abrir-estudio.bat`, `estudio-videos/package.json`, `estudio-videos/package-lock.json`, `estudio-videos/servidor-estudio.mjs`, `estudio-videos/index.html`, `estudio-videos/estudio.css`, `estudio-videos/estudio.js`, `servidor-local.mjs`
 - **Qué hace:**
   1. Integra `ffmpeg-static` localmente dentro de `estudio-videos/` (cero instalación manual en Windows) para procesar cualquier grabación de pantalla del móvil (`.mp4`, `.mov`, `.webm`) arrastrada a la página del Estudio.
   2. Al pulsar **«✨ Montar y mejorar vídeo»**, ejecuta automáticamente el pipeline completo de edición:
@@ -397,10 +398,11 @@
      - **Encuadre editorial `1080×1920` (9:16):** fondo cálido estilo *El Plan Diario* (Modo Cine Nocturno `#141210` o Crema `#f4efe4`), cartel superior fijo con la **frase-gancho** del vídeo (ej. *«¿40 min eligiendo peli?»*), vídeo centrado con bordes limpios y sello inferior discreto `el-plan-diario.netlify.app` respetando las zonas seguras de botones de TikTok e Instagram Reels.
      - **Subtítulos automáticos quemados + mezcla de audio:** subtítulos grandes de alto contraste sincronizados automáticamente con cada frase de la voz generada en la Fase 37, nivelación de volumen (`loudnorm`) y pista ambiental suave opcional libre de derechos incluida localmente.
   3. Muestra la vista previa del `.mp4` terminado en la propia pantalla y ofrece botón para abrir la carpeta `estudio-videos/salidas/` o descargarlo listo para subir a TikTok y Reels sin tocar editores externos.
+  4. Pruebas realizadas con MP4, MOV y WebM, recorte y velocidad, locución neuronal, subtítulos quemados y ambiente opcional. Chrome reprodujo el MP4 vertical y comprobó el enlace de descarga. La portada local cargó y el servidor actualizado devolvió 404 para el Estudio.
 
 ---
 
-### ⬜ Fase 39: Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles — Pendiente
+### ⏳ Fase 39: Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles — SIGUIENTE
 - **Archivos a crear / actualizar:** `PLAN_PUBLICIDAD_FYP.md`, `estudio-videos/guiones-fyp.mjs` (o catálogo en `estudio.js`)
 - **Qué hace:**
   1. Precarga en el Auto-Editor **10 guiones cortos (15–22 s)** diseñados específicamente para retención en el *For You Page* (gancho en los primeros 2 segundos, demostración visual concreta y cierre con pregunta de debate), cubriendo ángulos distintos: *pelea de pareja eligiendo peli*, *cansancio extremo post-trabajo*, *joyas ocultas que no salen en portada de Netflix*, *entrada de cine con QR para invitar por WhatsApp*, *domingo de lluvia sofá y manta*, *misterio que engancha en 10 min*, etc.

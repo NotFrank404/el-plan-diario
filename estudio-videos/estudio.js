@@ -108,7 +108,35 @@ const elementos = {
   cajaRecientes: document.getElementById("caja-recientes"),
   listaRecientes: document.getElementById("lista-recientes"),
   btnTema: document.getElementById("btn-tema"),
-  btnAbrirCarpeta: document.getElementById("btn-abrir-carpeta")
+  btnAbrirCarpeta: document.getElementById("btn-abrir-carpeta"),
+  // Elementos del Auto-Editor 9:16 (Fase 38)
+  estadoFfmpeg: document.getElementById("estado-ffmpeg"),
+  zonaVideo: document.getElementById("zona-video"),
+  inputVideoArchivo: document.getElementById("input-video-archivo"),
+  dropzoneTitulo: document.getElementById("dropzone-titulo"),
+  dropzoneDetalle: document.getElementById("dropzone-detalle"),
+  videoSelectorLocucion: document.getElementById("video-selector-locucion"),
+  videoGancho: document.getElementById("video-gancho"),
+  videoTema: document.getElementById("video-tema"),
+  videoRitmo: document.getElementById("video-ritmo"),
+  videoInicio: document.getElementById("video-inicio"),
+  videoFin: document.getElementById("video-fin"),
+  videoRecortarBarra: document.getElementById("video-recortar-barra"),
+  videoQuemarSubtitulos: document.getElementById("video-quemar-subtitulos"),
+  videoMusicaAmbiente: document.getElementById("video-musica-ambiente"),
+  btnMontarVideo: document.getElementById("btn-montar-video"),
+  cajaProgresoVideo: document.getElementById("caja-progreso-video"),
+  textoProgresoVideo: document.getElementById("texto-progreso-video"),
+  progresoVideo: document.getElementById("progreso-video"),
+  errorVideo: document.getElementById("error-video"),
+  videoEstadoVacio: document.getElementById("video-estado-vacio"),
+  panelVideoResultado: document.getElementById("panel-video-resultado"),
+  reproductorVideoFinal: document.getElementById("reproductor-video-final"),
+  metaVideoFinal: document.getElementById("meta-video-final"),
+  linkDescargarMp4: document.getElementById("link-descargar-mp4"),
+  btnAbrirCarpetaVideo: document.getElementById("btn-abrir-carpeta-video"),
+  cajaVideosRecientes: document.getElementById("caja-videos-recientes"),
+  listaVideosRecientes: document.getElementById("lista-videos-recientes")
 };
 
 let guionActivo = GUIONES_PRECARGADOS[0];
@@ -116,6 +144,7 @@ let estiloGuion = "amigo";
 let gruposVoces = [];
 let urlMuestraActiva = "";
 let ultimoResultado = null;
+let videoSubidoActual = null;
 
 /**
  * Cambia entre Modo Día y Modo Cine Nocturno 35mm y lo recuerda en localStorage.
@@ -199,6 +228,10 @@ function seleccionarGuion(id) {
   elementos.guiaPantalla.textContent = encontrado.pantalla;
   elementos.guiaOsmo.textContent = encontrado.osmo;
   elementos.guiaUtm.textContent = encontrado.utm;
+
+  if (elementos.videoGancho) {
+    elementos.videoGancho.value = encontrado.id === "guion-libre" ? "" : encontrado.gancho;
+  }
 
   if (encontrado.id !== "guion-libre") {
     elementos.textarea.value =
@@ -414,46 +447,270 @@ function sincronizarSubtituloEnVivo() {
 }
 
 /**
- * Carga la lista de últimas locuciones guardadas en salidas/.
+ * Rellena el desplegable de locuciones disponibles dentro del Auto-Editor 9:16.
  */
-async function cargarRecientes() {
+function actualizarSelectorLocucionesVideo(listaRecientes, seleccionarId = "") {
+  if (!elementos.videoSelectorLocucion) return;
+  const valorPrevio = seleccionarId || elementos.videoSelectorLocucion.value;
+
+  elementos.videoSelectorLocucion.innerHTML = "";
+  const optSin = document.createElement("option");
+  optSin.value = "";
+  optSin.textContent = "Sin locución (solo vídeo y audio original)";
+  elementos.videoSelectorLocucion.appendChild(optSin);
+
+  for (const item of listaRecientes) {
+    const opt = document.createElement("option");
+    opt.value = item.id;
+    opt.textContent = `🎙️ ${item.id} (${item.duracionSegundos} s · ${item.velocidad})`;
+    elementos.videoSelectorLocucion.appendChild(opt);
+  }
+
+  if (valorPrevio && listaRecientes.some((i) => i.id === valorPrevio)) {
+    elementos.videoSelectorLocucion.value = valorPrevio;
+  } else if (listaRecientes.length > 0 && !valorPrevio) {
+    elementos.videoSelectorLocucion.value = listaRecientes[0].id;
+  }
+}
+
+/**
+ * Muestra un vídeo MP4 9:16 en el reproductor de vista previa del Auto-Editor.
+ */
+function mostrarResultadoVideo(datos) {
+  elementos.videoEstadoVacio.hidden = true;
+  elementos.panelVideoResultado.hidden = false;
+
+  const mb = datos.tamanoBytes ? `${(datos.tamanoBytes / (1024 * 1024)).toFixed(1)} MB` : "";
+  const ritmoTxt = datos.factorVelocidad ? `${datos.factorVelocidad}×` : "1×";
+  const temaTxt = datos.temaVisual === "crema" ? "Papel Crema" : "Cine Nocturno";
+
+  elementos.metaVideoFinal.textContent =
+    `1080×1920 (9:16) · ${datos.duracionSegundos} s · Ritmo ${ritmoTxt} · ${temaTxt}${mb ? ` · ${mb}` : ""}`;
+
+  elementos.reproductorVideoFinal.src = `${datos.urlMp4}?v=${Date.now()}`;
+  elementos.reproductorVideoFinal.load();
+
+  elementos.linkDescargarMp4.href = `${datos.urlMp4}?descargar=1`;
+  elementos.linkDescargarMp4.download = datos.archivoMp4;
+}
+
+/**
+ * Carga la lista de últimas locuciones y vídeos 9:16 guardados en salidas/.
+ */
+async function cargarRecientes(seleccionarLocucionId = "") {
   try {
     const resp = await fetch("/api/salud");
     if (!resp.ok) return;
     const datos = await resp.json();
+
+    if (elementos.estadoFfmpeg) {
+      elementos.estadoFfmpeg.textContent = datos.ffmpegDisponible
+        ? "🟢 Motor local FFmpeg listo"
+        : "🔴 Falta instalar ffmpeg-static";
+    }
+
     const lista = Array.isArray(datos.recientes) ? datos.recientes : [];
+    actualizarSelectorLocucionesVideo(lista, seleccionarLocucionId);
+
     if (lista.length === 0) {
       elementos.cajaRecientes.hidden = true;
-      return;
+    } else {
+      elementos.cajaRecientes.hidden = false;
+      elementos.listaRecientes.innerHTML = "";
+      for (const item of lista) {
+        const li = document.createElement("li");
+        li.className = "recent-row";
+
+        const info = document.createElement("span");
+        info.textContent = `${item.id} (${item.duracionSegundos} s · ${item.velocidad})`;
+
+        const links = document.createElement("div");
+        links.className = "recent-links";
+
+        const aMp3 = document.createElement("a");
+        aMp3.href = `/salidas/${encodeURIComponent(item.archivoMp3)}?descargar=1`;
+        aMp3.download = item.archivoMp3;
+        aMp3.textContent = "MP3";
+
+        const aSrt = document.createElement("a");
+        aSrt.href = `/salidas/${encodeURIComponent(item.archivoSrt)}?descargar=1`;
+        aSrt.download = item.archivoSrt;
+        aSrt.textContent = "SRT";
+
+        links.append(aMp3, aSrt);
+        li.append(info, links);
+        elementos.listaRecientes.appendChild(li);
+      }
     }
 
-    elementos.cajaRecientes.hidden = false;
-    elementos.listaRecientes.innerHTML = "";
-    for (const item of lista) {
-      const li = document.createElement("li");
-      li.className = "recent-row";
+    const videos = Array.isArray(datos.videosRecientes) ? datos.videosRecientes : [];
+    if (videos.length === 0) {
+      elementos.cajaVideosRecientes.hidden = true;
+    } else {
+      elementos.cajaVideosRecientes.hidden = false;
+      elementos.listaVideosRecientes.innerHTML = "";
+      for (const vid of videos) {
+        const li = document.createElement("li");
+        li.className = "recent-row";
 
-      const info = document.createElement("span");
-      info.textContent = `${item.id} (${item.duracionSegundos} s · ${item.velocidad})`;
+        const info = document.createElement("span");
+        info.textContent = `${vid.archivoMp4} (${vid.duracionSegundos} s)`;
 
-      const links = document.createElement("div");
-      links.className = "recent-links";
+        const links = document.createElement("div");
+        links.className = "recent-links";
 
-      const aMp3 = document.createElement("a");
-      aMp3.href = `/salidas/${encodeURIComponent(item.archivoMp3)}?descargar=1`;
-      aMp3.download = item.archivoMp3;
-      aMp3.textContent = "MP3";
+        const btnVer = document.createElement("button");
+        btnVer.type = "button";
+        btnVer.className = "btn-link";
+        btnVer.textContent = "▶️ Ver";
+        btnVer.addEventListener("click", () => mostrarResultadoVideo(vid));
 
-      const aSrt = document.createElement("a");
-      aSrt.href = `/salidas/${encodeURIComponent(item.archivoSrt)}?descargar=1`;
-      aSrt.download = item.archivoSrt;
-      aSrt.textContent = "SRT";
+        const aMp4 = document.createElement("a");
+        aMp4.href = `${vid.urlMp4}?descargar=1`;
+        aMp4.download = vid.archivoMp4;
+        aMp4.textContent = "Descargar MP4";
 
-      links.append(aMp3, aSrt);
-      li.append(info, links);
-      elementos.listaRecientes.appendChild(li);
+        links.append(btnVer, aMp4);
+        li.append(info, links);
+        elementos.listaVideosRecientes.appendChild(li);
+      }
     }
   } catch {}
+}
+
+/**
+ * Sube la grabación de pantalla seleccionada al servidor local con progreso real.
+ */
+function subirGrabacionLocal(archivo) {
+  if (!archivo || elementos.btnMontarVideo.disabled) return;
+  elementos.errorVideo.hidden = true;
+
+  if (!/\.(mp4|mov|webm)$/i.test(archivo.name)) {
+    elementos.errorVideo.textContent =
+      "Formato no compatible. Sube una grabación de pantalla en .mp4, .mov o .webm.";
+    elementos.errorVideo.hidden = false;
+    return;
+  }
+
+  if (archivo.size > 250 * 1024 * 1024) {
+    elementos.errorVideo.textContent = "La grabación supera los 250 MB. Recórtala antes de subirla.";
+    elementos.errorVideo.hidden = false;
+    return;
+  }
+
+  elementos.btnMontarVideo.disabled = true;
+  elementos.cajaProgresoVideo.hidden = false;
+  elementos.textoProgresoVideo.textContent = `Copiando «${archivo.name}» al estudio local...`;
+  elementos.progresoVideo.value = 0;
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/api/subir-video");
+  xhr.setRequestHeader("Content-Type", "application/octet-stream");
+  xhr.setRequestHeader("X-File-Name", encodeURIComponent(archivo.name));
+
+  xhr.upload.onprogress = (ev) => {
+    if (ev.lengthComputable) {
+      const pct = Math.round((ev.loaded / ev.total) * 100);
+      elementos.progresoVideo.value = pct;
+      elementos.textoProgresoVideo.textContent = `Subiendo al estudio local... ${pct} %`;
+    }
+  };
+
+  xhr.onload = () => {
+    elementos.cajaProgresoVideo.hidden = true;
+    try {
+      const datos = JSON.parse(xhr.responseText || "{}");
+      if (xhr.status < 200 || xhr.status >= 300 || !datos.ok) {
+        throw new Error(datos.error || "No se pudo leer la grabación.");
+      }
+
+      videoSubidoActual = datos;
+      elementos.zonaVideo.classList.add("has-file");
+      elementos.dropzoneTitulo.textContent = `✅ ${datos.nombreOriginal}`;
+      const mb = (datos.tamanoBytes / (1024 * 1024)).toFixed(1);
+      const dims = datos.ancho && datos.alto ? `${datos.ancho}×${datos.alto}` : "vídeo";
+      elementos.dropzoneDetalle.textContent =
+        `${dims} · ${datos.duracionSegundos} s · ${mb} MB (haz clic si quieres cambiarlo)`;
+      elementos.videoInicio.value = "0";
+      elementos.videoFin.value = "";
+      elementos.videoFin.placeholder = `Hasta ${datos.duracionSegundos} s`;
+    } catch (error) {
+      elementos.errorVideo.textContent = error?.message || "No se pudo preparar la grabación.";
+      elementos.errorVideo.hidden = false;
+    }
+  };
+
+  xhr.onerror = () => {
+    elementos.cajaProgresoVideo.hidden = true;
+    elementos.errorVideo.textContent = "Error de conexión con el servidor local del estudio.";
+    elementos.errorVideo.hidden = false;
+  };
+
+  xhr.onloadend = () => {
+    elementos.btnMontarVideo.disabled = false;
+  };
+
+  xhr.send(archivo);
+}
+
+/**
+ * Ejecuta el pipeline completo de FFmpeg local para montar el MP4 9:16 (1080×1920).
+ */
+async function montarVideoFinal() {
+  elementos.errorVideo.hidden = true;
+
+  if (!videoSubidoActual?.idArchivo) {
+    elementos.errorVideo.textContent =
+      "Primero arrastra o selecciona tu grabación de pantalla (.mp4, .mov o .webm).";
+    elementos.errorVideo.hidden = false;
+    elementos.zonaVideo.focus();
+    return;
+  }
+
+  elementos.btnMontarVideo.disabled = true;
+  elementos.btnMontarVideo.textContent = "⏳ Montando MP4 9:16 con FFmpeg...";
+  elementos.cajaProgresoVideo.hidden = false;
+  elementos.textoProgresoVideo.textContent =
+    "Recortando barra superior, encuadrando 1080×1920, quemando subtítulos y nivelando audio...";
+  elementos.progresoVideo.removeAttribute("value"); // Estado indeterminado nativo
+
+  try {
+    const resp = await fetch("/api/montar-video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        archivoEntrada: videoSubidoActual.idArchivo,
+        idLocucion: elementos.videoSelectorLocucion.value,
+        gancho: elementos.videoGancho.value.trim(),
+        temaVisual: elementos.videoTema.value,
+        modoRitmo: elementos.videoRitmo.value,
+        recorteInicio: Number(elementos.videoInicio.value) || 0,
+        recorteFin: elementos.videoFin.value ? Number(elementos.videoFin.value) : 0,
+        recortarBarraSuperior: elementos.videoRecortarBarra.checked,
+        quemarSubtitulos: elementos.videoQuemarSubtitulos.checked,
+        musicaAmbiente: elementos.videoMusicaAmbiente.checked,
+        slugGuion: guionActivo.id
+      })
+    });
+
+    const datos = await resp.json();
+    if (!resp.ok || !datos.ok) {
+      throw new Error(datos.error || "No se pudo montar el vídeo final.");
+    }
+
+    elementos.progresoVideo.value = 100;
+    elementos.textoProgresoVideo.textContent = "✅ ¡Vídeo 9:16 listo para TikTok y Reels!";
+    mostrarResultadoVideo(datos);
+    cargarRecientes(elementos.videoSelectorLocucion.value);
+  } catch (error) {
+    elementos.cajaProgresoVideo.hidden = true;
+    elementos.errorVideo.textContent =
+      error?.message || "Ocurrió un problema al montar el vídeo.";
+    elementos.errorVideo.hidden = false;
+  } finally {
+    elementos.btnMontarVideo.disabled = false;
+    elementos.btnMontarVideo.textContent = "✨ Montar y mejorar vídeo";
+  }
 }
 
 /**
@@ -493,7 +750,7 @@ async function generarLocucion() {
     }
 
     renderizarResultado(datos);
-    cargarRecientes();
+    cargarRecientes(datos.id);
   } catch (error) {
     elementos.mensajeError.textContent =
       error?.message || "No se pudo conectar con el servidor del Estudio.";
@@ -553,6 +810,44 @@ function inicializarEventos() {
   });
 
   elementos.btnAbrirCarpeta.addEventListener("click", () => {
+    fetch("/api/abrir-carpeta", { method: "POST" }).catch(() => {});
+  });
+
+  // Eventos del Auto-Editor 9:16 (Fase 38)
+  if (elementos.zonaVideo && elementos.inputVideoArchivo) {
+    elementos.zonaVideo.addEventListener("click", () => elementos.inputVideoArchivo.click());
+    elementos.zonaVideo.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        elementos.inputVideoArchivo.click();
+      }
+    });
+
+    elementos.inputVideoArchivo.addEventListener("change", (e) => {
+      const archivo = e.target.files?.[0];
+      if (archivo) subirGrabacionLocal(archivo);
+      e.target.value = "";
+    });
+
+    elementos.zonaVideo.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      elementos.zonaVideo.classList.add("is-dragover");
+    });
+
+    elementos.zonaVideo.addEventListener("dragleave", () => {
+      elementos.zonaVideo.classList.remove("is-dragover");
+    });
+
+    elementos.zonaVideo.addEventListener("drop", (e) => {
+      e.preventDefault();
+      elementos.zonaVideo.classList.remove("is-dragover");
+      const archivo = e.dataTransfer?.files?.[0];
+      if (archivo) subirGrabacionLocal(archivo);
+    });
+  }
+
+  elementos.btnMontarVideo?.addEventListener("click", montarVideoFinal);
+  elementos.btnAbrirCarpetaVideo?.addEventListener("click", () => {
     fetch("/api/abrir-carpeta", { method: "POST" }).catch(() => {});
   });
 }

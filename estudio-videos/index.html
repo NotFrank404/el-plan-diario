@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>Locutor Anónimo — Estudio Privado | El Plan Diario</title>
+  <title>Estudio Privado: Locutor y Auto-Editor 9:16 | El Plan Diario</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
 
   <!-- Aplicamos el tema guardado antes del primer pintado para evitar parpadeos -->
@@ -41,9 +41,9 @@
         </div>
       </div>
 
-      <h1 class="studio-title">Locutor Anónimo — El Plan Diario</h1>
+      <h1 class="studio-title">Estudio Anónimo — El Plan Diario</h1>
       <p class="studio-subtitle">
-        Convierte tus guiones en locuciones naturales en español (.mp3) con subtítulos sincronizados (.srt) listos para TikTok, Reels y Shorts sin usar tu voz ni salir en cámara.
+        1) Genera voces naturales en español (.mp3 + .srt) y 2) arrastra tu grabación de pantalla para montar un MP4 vertical 9:16 (1080×1920) con gancho, subtítulos quemados y audio nivelado en 1 clic.
       </p>
     </header>
 
@@ -224,6 +224,159 @@
         </div>
       </section>
     </main>
+
+    <!-- ====================================================================
+         PASO 3 (FASE 38): AUTO-EDITOR DE PANTALLA A MP4 9:16 (1080×1920)
+         ==================================================================== -->
+    <section class="studio-card editor-section" aria-labelledby="titulo-autoeditor">
+      <div class="section-head">
+        <div>
+          <h2 id="titulo-autoeditor" class="section-title">3. Auto-Editor de pantalla a MP4 9:16 (TikTok / Reels)</h2>
+          <p class="editor-subtitle">
+            Arrastra la grabación de tu móvil y pulsa un botón: recorta la barra de batería, ajusta el ritmo, encuadra en 1080×1920 con tu gancho, quema los subtítulos grandes y nivela la voz.
+          </p>
+        </div>
+        <span class="mono-tag" id="estado-ffmpeg">Motor local FFmpeg: comprobando...</span>
+      </div>
+
+      <div class="editor-grid">
+        <!-- COLUMNA IZQUIERDA DEL AUTO-EDITOR: ARCHIVO Y AJUSTES -->
+        <div class="editor-controls">
+          <!-- Zona de arrastre / selector de vídeo -->
+          <div class="dropzone" id="zona-video" tabindex="0" role="button" aria-label="Arrastra o elige una grabación de pantalla (.mp4, .mov o .webm)">
+            <input
+              type="file"
+              id="input-video-archivo"
+              class="visually-hidden"
+              accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+            >
+            <p class="dropzone-icon" aria-hidden="true">📱</p>
+            <p class="dropzone-title" id="dropzone-titulo">Arrastra aquí tu grabación de pantalla o haz clic</p>
+            <p class="dropzone-hint" id="dropzone-detalle">Compatible con .mp4, .mov y .webm (máx. 250 MB · todo local en tu PC)</p>
+          </div>
+
+          <!-- Locución asociada -->
+          <div class="editor-field">
+            <label for="video-selector-locucion" class="field-label">Voz y subtítulos a mezclar (Fase 37)</label>
+            <select id="video-selector-locucion" class="studio-select">
+              <option value="">Sin locución (solo vídeo y audio original)</option>
+            </select>
+          </div>
+
+          <!-- Cartel-gancho superior -->
+          <div class="editor-field">
+            <label for="video-gancho" class="field-label">Cartel-gancho fijo superior (2–3 s clave)</label>
+            <input
+              type="text"
+              id="video-gancho"
+              class="studio-input"
+              maxlength="90"
+              placeholder="Ej. ¿40 min eligiendo peli y al final no veis nada?"
+            >
+          </div>
+
+          <!-- Estética y ritmo -->
+          <div class="editor-two-cols">
+            <div class="control-group">
+              <label for="video-tema" class="field-label">Estilo editorial 9:16</label>
+              <select id="video-tema" class="studio-select">
+                <option value="oscuro" selected>🌙 Modo Cine Nocturno (#141210)</option>
+                <option value="crema">🎟️ Papel Crema clásico (#f4efe4)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="video-ritmo" class="field-label">Ritmo del vídeo</label>
+              <select id="video-ritmo" class="studio-select">
+                <option value="auto" selected>⚡ Cuadrar con la locución (Recomendado)</option>
+                <option value="agil">🏃 Ritmo ágil (1.2×)</option>
+                <option value="rapido">🚀 Dinámico rápido (1.35×)</option>
+                <option value="normal">🎞️ Velocidad original (1.0×)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Recorte de inicio y fin en segundos -->
+          <div class="editor-two-cols">
+            <div class="control-group">
+              <label for="video-inicio" class="field-label">Recortar inicio (segundos)</label>
+              <input type="number" id="video-inicio" class="studio-input" min="0" step="0.1" value="0" placeholder="0">
+            </div>
+
+            <div class="control-group">
+              <label for="video-fin" class="field-label">Terminar en el segundo (opcional)</label>
+              <input type="number" id="video-fin" class="studio-input" min="0.1" step="0.1" placeholder="Hasta el final">
+            </div>
+          </div>
+
+          <!-- Casillas de limpieza, subtítulos y música ambiental -->
+          <div class="editor-checks">
+            <label class="check-row" for="video-recortar-barra">
+              <input type="checkbox" id="video-recortar-barra" checked>
+              <span>📱 Limpiar barra superior del móvil (oculta batería, hora y avisos)</span>
+            </label>
+
+            <label class="check-row" for="video-quemar-subtitulos">
+              <input type="checkbox" id="video-quemar-subtitulos" checked>
+              <span>💬 Quemar subtítulos grandes de alto contraste (sincronizados con la voz)</span>
+            </label>
+
+            <label class="check-row" for="video-musica-ambiente">
+              <input type="checkbox" id="video-musica-ambiente">
+              <span>🎵 Añadir pista ambiental suave de cine (local, libre de derechos)</span>
+            </label>
+          </div>
+
+          <!-- Botón principal + barra de progreso nativa -->
+          <button type="button" id="btn-montar-video" class="btn-primary">
+            ✨ Montar y mejorar vídeo
+          </button>
+
+          <div class="progress-wrap" id="caja-progreso-video" hidden>
+            <label for="progreso-video" class="progress-label" id="texto-progreso-video" role="status">
+              Preparando montaje 9:16...
+            </label>
+            <progress id="progreso-video" class="studio-progress" max="100"></progress>
+          </div>
+
+          <p class="error-banner" id="error-video" role="alert" hidden></p>
+        </div>
+
+        <!-- COLUMNA DERECHA DEL AUTO-EDITOR: VISTA PREVIA MP4 9:16 -->
+        <div class="editor-preview">
+          <div class="empty-state preview-empty" id="video-estado-vacio">
+            <p class="empty-icon">🎬</p>
+            <p class="empty-title">Tu MP4 9:16 (1080×1920) aparecerá aquí</p>
+            <p class="empty-text">
+              Sube cualquier grabación vertical de tu móvil, comprueba el cartel-gancho y pulsa <strong>«✨ Montar y mejorar vídeo»</strong>. Se guardará listo para TikTok y Reels en <code>estudio-videos/salidas/</code>.
+            </p>
+          </div>
+
+          <div class="video-result-panel" id="panel-video-resultado" hidden>
+            <div class="video-frame-916">
+              <video id="reproductor-video-final" class="video-player-916" controls playsinline preload="metadata"></video>
+            </div>
+
+            <p class="result-meta video-meta-line" id="meta-video-final"></p>
+
+            <div class="video-result-actions">
+              <a id="link-descargar-mp4" class="btn-primary video-download-link" href="#" download>
+                ⬇️ Descargar MP4 9:16 listo para TikTok / Reels
+              </a>
+              <button type="button" id="btn-abrir-carpeta-video" class="btn-secondary">
+                📂 Abrir carpeta salidas/
+              </button>
+            </div>
+          </div>
+
+          <!-- Historial de vídeos montados -->
+          <div class="recent-box" id="caja-videos-recientes" hidden>
+            <h3 class="recent-title">Últimos vídeos 9:16 montados</h3>
+            <ul class="recent-list" id="lista-videos-recientes"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="/estudio.js"></script>
