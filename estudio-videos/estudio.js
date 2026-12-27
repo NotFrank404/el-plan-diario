@@ -1,70 +1,140 @@
 /* ==========================================================================
-   EL PLAN DIARIO — LÓGICA DEL ESTUDIO PRIVADO DE LOCUCIÓN (estudio.js)
-   ==========================================================================
-   Aquí puedes personalizar los guiones precargados (GUIONES_PRECARGADOS)
-   y el ajuste de velocidad por si quieres cambiar los textos de ejemplo.
+   EL PLAN DIARIO — ESTUDIO PRIVADO DE LOCUCIÓN Y VÍDEO
    ========================================================================== */
 
+// Personaliza aquí los ganchos, los pasos de grabación y los textos que lee el locutor.
+// La campaña identifica cada guion en GoatCounter. Usa el mismo nombre en el plan FYP.
 const GUIONES_PRECARGADOS = [
   {
     id: "guion1-pareja",
-    etiqueta: "1. Pareja indecisa (Viral)",
-    gancho: "¿40 min eligiendo peli y al final no veis nada?",
-    pantalla: "Graba la pantalla del móvil activando «Plan para 2 personas», eligiendo dos ánimos distintos y abriendo la ficha con plataformas.",
-    osmo: "Plano de 2 s desde el sofá apuntando hacia la tele/manta con luz cálida (sin salir tú) antes de pasar a la pantalla del móvil.",
-    utm: "https://el-plan-diario.netlify.app/?modo=pareja&utm_source=tiktok&utm_medium=organic&utm_campaign=guion1_pareja",
-    textoAmigo:
-      "Anoche estuvimos otra vez media hora pasando menús en el sofá sin decidir qué ver, hasta que usamos esto. Cada uno pone cómo llega hoy y qué le apetece, y te saca el punto medio para los dos con dónde verla. Mano de santo.",
-    textoDirecto:
-      "¿Tardáis más en elegir película que en cenar? Prueba El Plan Diario, es gratis y sin registro. Activas el modo para dos personas, cada uno elige cómo se siente hoy y la web calcula vuestro punto medio ideal, con tráiler y en qué plataforma verla."
+    etiqueta: "1. Pareja indecisa",
+    gancho: "¿Otra pelea por la peli?",
+    pantalla: "Enseña «Plan para dos» y actívalo. Marca Agotado → Sofá y manta para la primera persona y Aburrido → Pasarlo bien para la segunda. Abre una ficha del punto medio.",
+    osmo: "Dos manos alcanzan el mismo mando, con la tele apagada.",
+    destino: "?modo=pareja",
+    campana: "fyp01_pareja",
+    textoAmigo: "¿Otra pelea por la peli? Imagina que yo quiero sofá y manta y tú quieres reírte. En El Plan Diario ponemos un ánimo cada uno y la web propone un punto medio. ¿En tu casa quién suele ceder cuando toca elegir?",
+    textoDirecto: "¿Otra pelea por la peli? Activa Plan para dos. Cada persona marca cómo llega y cómo quiere sentirse. Abre una ficha del punto medio y mira si os convence a los dos. ¿Negociáis la película o tiráis una moneda?"
   },
   {
     id: "guion2-entrada",
-    etiqueta: "2. Entrada de cine con QR",
-    gancho: "Deja de mandar «¿vemos esta?» por WhatsApp",
-    pantalla: "Pulsa un atajo rápido, abre una película, toca «Guardar entrada» y enseña la imagen vertical con el código QR.",
-    osmo: "Plano cercano de tus manos sujetando el móvil sobre la mesa con la entrada de cine ya generada.",
-    utm: "https://el-plan-diario.netlify.app/?de=estresado&a=abrazo&utm_source=tiktok&utm_medium=organic&utm_campaign=guion2_entrada",
-    textoAmigo:
-      "Me daba pereza seguir mandando capturas feas por WhatsApp para proponer peli. En esta página pones tu ánimo de hoy y, cuando encuentras una que te cuadra, te dibuja una entrada de cine clásica con un QR directo al tráiler.",
-    textoDirecto:
-      "Mira qué forma más bonita de proponer un plan de cine por WhatsApp. En El Plan Diario eliges tu estado de ánimo, encuentras la película perfecta y pulsas Guardar entrada. Te crea una entrada clásica con póster, plataforma y un código QR directo al tráiler."
+    etiqueta: "2. Invitar con una entrada QR",
+    gancho: "¿Te mando una entrada?",
+    pantalla: "Abre una ficha, pulsa «Guardar entrada», activa el QR y guarda la versión vertical. Enseña el PNG completo antes de cerrar.",
+    osmo: "Acerca otro móvil a la entrada para enseñar cómo se escanea el QR.",
+    destino: "?de=estresado&a=abrazo",
+    campana: "fyp02_entrada",
+    textoAmigo: "¿Te mando una entrada? Cuando encuentre una peli para el finde, abro su ficha y pulso Guardar entrada. Sale una imagen con un código que lleva a la ficha. La puedo mandar por WhatsApp. ¿A quién invitarías tú?",
+    textoDirecto: "¿Te mando una entrada? Abre la ficha de una peli, pulsa Guardar entrada y activa el QR. Descarga la imagen vertical y envíala por WhatsApp. Quien escanee el código puede abrir la ficha. ¿Para una cita o para tu grupo de amigos?"
   },
   {
     id: "guion3-agotado",
-    etiqueta: "3. Agotado en 5 s",
-    gancho: "Cuando llegas reventado y no sabes qué ver",
-    pantalla: "Abre Filtros para marcar tus plataformas y «Joyas ocultas», luego pulsa «Sorpréndeme hoy» para abrir una ficha al instante.",
-    osmo: "Plano acogedor de 2 s de una taza o lámpara cálida de noche y el móvil con el Modo Cine Nocturno activado.",
-    utm: "https://el-plan-diario.netlify.app/?utm_source=tiktok&utm_medium=organic&utm_campaign=guion3_rapido",
-    textoAmigo:
-      "Hay noches que llego tan fundido a casa que apago la tele antes de elegir nada. Aquí dejé marcadas solo las plataformas que tenemos, le doy al botón de sorpresa y en cinco segundos tengo peli lista sin pensar.",
-    textoDirecto:
-      "Cuando llegas agotado a casa y no tienes energía ni para buscar qué ver, haz esto. Entra en El Plan Diario, marca solo las plataformas que pagas y pulsa Sorpréndeme hoy. En cinco segundos tienes una recomendación lista para darle al play."
+    etiqueta: "3. Después del trabajo",
+    gancho: "¿Cero batería para elegir?",
+    pantalla: "En la portada, pulsa «Sorpréndeme hoy». Deja visible la primera ficha que se abra y baja a las opciones para verla.",
+    osmo: "Deja unas llaves junto a una taza y corta a la portada.",
+    destino: "",
+    campana: "fyp03_agotado",
+    textoAmigo: "¿Cero batería para elegir? Hay días en que hasta mirar una lista de pelis da pereza. Pulsa Sorpréndeme hoy y se abre una ficha directamente. Mira el título y decide si te apetece. ¿Después del trabajo prefieres comedia o algo tranquilo?",
+    textoDirecto: "¿Cero batería para elegir? Entra en El Plan Diario y pulsa Sorpréndeme hoy. Mira el título, la sinopsis y las plataformas que aparezcan en la ficha. Con una opción delante es más fácil decidir. ¿La probarías o pedirías otra?"
   },
   {
     id: "guion4-plan-dia",
     etiqueta: "4. El Plan del Día",
-    gancho: "Tu película ideal de hoy en 10 segundos",
-    pantalla: "Enseña la tarjeta «El Plan del Día» en la portada, entra en su ficha y baja al tráiler y las plataformas.",
-    osmo: "Plano corto en vertical del mando de la tele junto al móvil mostrando la cartelera de hoy.",
-    utm: "https://el-plan-diario.netlify.app/?utm_source=instagram&utm_medium=reels&utm_campaign=plan_del_dia",
-    textoAmigo:
-      "Desde que guardé esta página en el móvil ya no pierdo media hora buscando peli después de cenar. Cada día destaca una recomendación distinta según el ánimo, con su nota real, el tráiler y en qué plataforma está.",
-    textoDirecto:
-      "Si hoy no sabes qué ver, esta web te ahorra media hora de búsqueda. Cada mañana El Plan del Día elige una película distinta según el ánimo del día, con su nota real, el tráiler y dónde verla gratis o en tus plataformas."
+    gancho: "¿Qué peli toca hoy?",
+    pantalla: "Busca «El Plan del Día» en la portada. Pulsa el póster y enseña el título y la sinopsis de la ficha.",
+    osmo: "Pon un mando al lado del móvil con la portada abierta.",
+    destino: "",
+    campana: "fyp04_plan_diario",
+    textoAmigo: "¿Qué peli toca hoy? Cuando el menú de la tele me abruma, empiezo por un solo póster. Bajo al Plan del Día, toco el cartel y leo la ficha. ¿Tú mirarías el tráiler o te lanzarías sabiendo solo el género?",
+    textoDirecto: "¿Qué peli toca hoy? Busca El Plan del Día y pulsa el póster. En la ficha tienes la sinopsis y, cuando está disponible, el tráiler. Puedes decidir desde ahí. ¿Qué te basta para elegir, la premisa o ver primero el tráiler?"
+  },
+  {
+    id: "guion5-joyas",
+    etiqueta: "5. Joyas fuera de portada",
+    gancho: "¿Netflix te muestra lo mismo?",
+    pantalla: "En «Filtros opcionales», selecciona tu país, Netflix y «Solo joyas ocultas». Elige un puente, abre una ficha y comprueba su disponibilidad antes de grabar.",
+    osmo: "Pasa el dedo por una libreta de pelis pendientes sin mostrar datos personales.",
+    destino: "?de=curioso&a=aventura",
+    campana: "fyp05_joyas",
+    textoAmigo: "¿Netflix te muestra lo mismo? Si te apetece salir de los títulos de siempre, marca Netflix y Solo joyas ocultas en los filtros. Abre una recomendación y comprueba dónde verla. ¿Qué peli descubriste tarde y acabó entre tus favoritas?",
+    textoDirecto: "¿Netflix te muestra lo mismo? En Filtros opcionales elige tu país, marca Netflix y activa Solo joyas ocultas. Completa el puente y revisa una de las fichas que salgan. ¿Qué joya recomendarías a alguien que ya vio todos los éxitos?"
+  },
+  {
+    id: "guion6-lluvia",
+    etiqueta: "6. Domingo de lluvia",
+    gancho: "¿Llueve? Plan de manta",
+    pantalla: "Marca Estresado → Sofá y manta, abre la cartelera y muestra durante unos segundos el póster de una recomendación.",
+    osmo: "Graba las gotas en una ventana sin que se vea la calle ni haya reflejos.",
+    destino: "?de=estresado&a=abrazo",
+    campana: "fyp06_lluvia",
+    textoAmigo: "¿Llueve? Plan de manta. Si el domingo pide quedarse en casa, marco Estresado y luego Sofá y manta. De la cartelera abro el póster que más me llama. ¿Qué te reconforta más en un día así, una animada o una comedia?",
+    textoDirecto: "¿Llueve? Plan de manta. Marca cómo llegas al domingo y elige Sofá y manta como destino. La cartelera te propone títulos para ese plan. Abre uno y mira la sinopsis. ¿Vuelves a una favorita o le das una oportunidad a otra?"
+  },
+  {
+    id: "guion7-misterio",
+    etiqueta: "7. Misterio en diez minutos",
+    gancho: "¿Me engancha en diez minutos?",
+    pantalla: "Marca Curioso → Misterio. Abre una ficha y muestra las primeras líneas de la sinopsis sin reproducir el tráiler.",
+    osmo: "Enfoca una lámpara encendiéndose en una habitación oscura.",
+    destino: "?de=curioso&a=misterio",
+    campana: "fyp07_misterio",
+    textoAmigo: "¿Me engancha en diez minutos? Si quiero un misterio, marco Curioso y luego Misterio. Abro una ficha y leo solo la premisa antes de decidir. Aquí va mi duda: ¿cuánto aguantas si una peli todavía no te atrapó?",
+    textoDirecto: "¿Me engancha en diez minutos? Prueba el puente de Curioso a Misterio y elige una ficha que plantee una buena pregunta desde la sinopsis. Dale una oportunidad esta noche. ¿Te engancha más un caso por resolver o una historia rara?"
+  },
+  {
+    id: "guion8-epoca",
+    etiqueta: "8. Un clásico para hoy",
+    gancho: "¿Noche de cine clásico?",
+    pantalla: "Elige «Películas». En «Filtros opcionales» selecciona «Clásicos (antes del 2000)». Marca Aburrido → Pasarlo bien y enseña el año de una recomendación.",
+    osmo: "Graba un cuaderno al que le añades el título y el año de la peli.",
+    destino: "?de=aburrido&a=reir",
+    campana: "fyp08_clasicos",
+    textoAmigo: "¿Noche de cine clásico? En los filtros marco pelis de antes del dos mil, pongo que quiero pasarlo bien y miro el año de las que me llaman la atención. ¿Qué peli antigua pondrías a alguien que siempre elige estrenos?",
+    textoDirecto: "¿Noche de cine clásico? Abre Filtros opcionales y marca Clásicos en Época. Después elige cómo quieres sentirte y abre una recomendación. Verás el año junto al título. ¿Cuál es tu década favorita para una noche de cine?"
+  },
+  {
+    id: "guion9-series",
+    etiqueta: "9. Una serie para esta noche",
+    gancho: "¿Solo te cabe un capítulo?",
+    pantalla: "Cambia a «Series», elige Agotado → Pasarlo bien y abre una ficha. Muestra el número de temporadas si aparece.",
+    osmo: "Sirve agua o té al lado del mando antes de pasar a la pantalla.",
+    destino: "",
+    campana: "fyp09_series",
+    textoAmigo: "¿Solo te cabe un capítulo? Yo cambiaría a Series y marcaría Agotado y Pasarlo bien. Luego abriría una ficha para ver de qué va y cuántas temporadas tiene. ¿Te lanzas con una larga o vas directo a una miniserie?",
+    textoDirecto: "¿Solo te cabe un capítulo? Selecciona Series y elige cómo quieres terminar el día. Busca una ficha que te llame y mira cuántas temporadas tiene antes de empezar. ¿Prefieres una historia cerrada o algo que te dure varias semanas?"
+  },
+  {
+    id: "guion10-botiquin",
+    etiqueta: "10. Guardar para el finde",
+    gancho: "¿Otra peli que vas a olvidar?",
+    pantalla: "Abre una ficha, guárdala en el Botiquín y vuelve arriba. Abre «Mi Botiquín» y encuentra el título recién guardado.",
+    osmo: "Pon boca abajo una nota de papel y corta a la lista en pantalla.",
+    destino: "",
+    campana: "fyp10_botiquin",
+    textoAmigo: "¿Otra peli que vas a olvidar? Cuando aparece una que me apetece para otro día, la guardo en Mi Botiquín. Luego vuelvo a la lista y ahí sigue. ¿Tú ves las pelis que guardas o tu lista crece para siempre?",
+    textoDirecto: "¿Otra peli que vas a olvidar? Guarda una ficha en Mi Botiquín. Abre el botón de arriba y comprueba que la peli quedó en la lista de este navegador. Así la encuentras el finde. ¿Cuál lleva más tiempo en tu lista?"
   },
   {
     id: "guion-libre",
     etiqueta: "✍️ Escribir libre",
-    gancho: "Escribe tu propio gancho de 3 segundos",
+    gancho: "Escribe un gancho para los primeros 2 segundos",
     pantalla: "Graba en vertical la parte de la web que quieras enseñar.",
-    osmo: "Opcional: 2 segundos de ambiente acogedor sin mostrar tu rostro.",
-    utm: "https://el-plan-diario.netlify.app/?utm_source=tiktok&utm_medium=organic&utm_campaign=propio",
+    osmo: "Opcional: graba dos segundos de ambiente sin mostrar tu rostro.",
+    destino: "",
+    campana: "propio",
     textoAmigo: "",
     textoDirecto: ""
   }
 ];
+
+function crearEnlaceGuion(guion, red) {
+  const url = new URL(guion.destino || "/", "https://el-plan-diario.netlify.app/");
+  url.searchParams.set("utm_source", red);
+  url.searchParams.set("utm_medium", "organic");
+  url.searchParams.set("utm_campaign", guion.campana);
+  return url.href;
+}
 
 // Palabras por minuto base de las voces neuronales en español a velocidad +0%
 const PALABRAS_POR_MINUTO_BASE = 152;
@@ -76,7 +146,8 @@ const elementos = {
   guiaGancho: document.getElementById("guia-gancho"),
   guiaPantalla: document.getElementById("guia-pantalla"),
   guiaOsmo: document.getElementById("guia-osmo"),
-  guiaUtm: document.getElementById("guia-utm"),
+  guiaUtmTikTok: document.getElementById("guia-utm-tiktok"),
+  guiaUtmInstagram: document.getElementById("guia-utm-instagram"),
   textarea: document.getElementById("guion-texto"),
   btnRestaurar: document.getElementById("btn-restaurar"),
   btnLimpiar: document.getElementById("btn-limpiar"),
@@ -227,7 +298,8 @@ function seleccionarGuion(id) {
   elementos.guiaGancho.textContent = encontrado.gancho;
   elementos.guiaPantalla.textContent = encontrado.pantalla;
   elementos.guiaOsmo.textContent = encontrado.osmo;
-  elementos.guiaUtm.textContent = encontrado.utm;
+  elementos.guiaUtmTikTok.textContent = crearEnlaceGuion(encontrado, "tiktok");
+  elementos.guiaUtmInstagram.textContent = crearEnlaceGuion(encontrado, "instagram");
 
   if (elementos.videoGancho) {
     elementos.videoGancho.value = encontrado.id === "guion-libre" ? "" : encontrado.gancho;

@@ -6,8 +6,9 @@
 - **C2 · Portada editorial ✅ COMPLETADA.** Primera versión con póster fijo protagonista, ficha destacada y Plan para dos justo antes de las preguntas. Pendiente de valoración visual.
 - **C1 · Mantenimiento de la web ✅ COMPLETADA.** Nota mínima estricta, plataformas agrupadas, cierre accesible y preguntas antes del Plan del Día. Se verificaron películas, series y portada móvil en local.
 - **Fase 38 · Editor de vídeo ✅ COMPLETADA.** El Estudio exporta vídeos MP4 verticales con gancho, recorte, locución y subtítulos sincronizados. Se verificaron la vista previa y la descarga en Chrome.
-- **Fase 39 · Plan FYP de 14 días ⏳ SIGUIENTE.** Modelo recomendado según la tabla, Gemini 3 Flash (o Gemini Carbon Low).
-- **Frase para la próxima sesión** — `Ejecuta la Fase 39 de PLAN_DE_FASES.md`
+- **Fase 39 · Plan FYP de 14 días ✅ COMPLETADA.** Diez guiones en el Estudio y cuatro carruseles en [PLAN_PUBLICIDAD_FYP.md](./PLAN_PUBLICIDAD_FYP.md).
+- **⏳ Siguiente paso** — preparar la primera publicación con la guía FYP. La tabla termina en la fase 39.
+- **Frase para la próxima sesión** — `Ayúdame a preparar el día 1 de PLAN_PUBLICIDAD_FYP.md`. Modelo ligero según la fase 39, Gemini 3 Flash (o Gemini Carbon Low).
 - **Para ahorrar tokens**, lee primero solo las 10 primeras líneas de este plan y busca el apartado de la fase activa por su encabezado. Consulta el historial únicamente si hace falta. Al cerrar una fase, actualiza este resumen y la tabla.
 - **Mapa de la web** — `recetas.js` contiene emociones y filtros, `cartelera.js` selecciona y ordena títulos, `app.js` controla la interfaz. Ejecuta `node --test pruebas/cartelera.test.mjs` para comprobar las 36 combinaciones y las reglas de selección sin usar TMDB.
 
@@ -61,7 +62,7 @@
 | **C2** | Primera versión de la portada editorial | ✅ **COMPLETADA** | — | Póster del día con imagen fija de respaldo, cabecera compacta y flujo de pareja por turnos. |
 | **C3** | Créditos de TMDB | ✅ **COMPLETADA** | — | Logo oficial enlazado y aviso de atribución en la página «Acerca de y sugerencias». |
 | **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ✅ **COMPLETADA** | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
-| **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
+| **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ✅ **COMPLETADA** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Calendario, 10 guiones con dos tonos, 4 carruseles con *Entradas de cine* y revisión de comentarios y visitas para TikTok e Instagram. |
 
 ---
 
@@ -406,11 +407,8 @@
 
 ---
 
-### ⏳ Fase 39: Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles — SIGUIENTE
-- **Archivos a crear / actualizar:** `PLAN_PUBLICIDAD_FYP.md`, `estudio-videos/guiones-fyp.mjs` (o catálogo en `estudio.js`)
-- **Qué hace:**
-  1. Precarga en el Auto-Editor **10 guiones cortos (15–22 s)** diseñados específicamente para retención en el *For You Page* (gancho en los primeros 2 segundos, demostración visual concreta y cierre con pregunta de debate), cubriendo ángulos distintos: *pelea de pareja eligiendo peli*, *cansancio extremo post-trabajo*, *joyas ocultas que no salen en portada de Netflix*, *entrada de cine con QR para invitar por WhatsApp*, *domingo de lluvia sofá y manta*, *misterio que engancha en 10 min*, etc.
-  2. Crea `PLAN_PUBLICIDAD_FYP.md` en lenguaje sencillo paso a paso con:
-     - Configuración completa del perfil 100 % anónimo en **TikTok** e **Instagram** (nombre de usuario sugerido, avatar usando `icon-512.png`, bio de 2 líneas y enlaces `UTM` exactos para distinguir tráfico de TikTok vs Instagram en GoatCounter).
-     - **Pack de 4 Carruseles sin vídeo (Photo Mode de TikTok + Carrusel de Instagram)** usando directamente las imágenes `1080×1920` / `1080×1080` del botón **«🎟️ Guardar entrada»** de la web (formato de altísimo alcance orgánico en cuentas nuevas).
-     - **Guía de comentarios-gancho:** qué comentario fijar debajo de cada publicación para provocar respuestas reales (que disparan el algoritmo y te dicen qué opina la gente) y rutina de 10 minutos cada 3 días para revisar juntos **Comentarios + GoatCounter + Termómetro Netlify Forms**.
+### ✅ Fase 39: Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles — COMPLETADA
+- **Archivos creados / actualizados** · `PLAN_PUBLICIDAD_FYP.md`, `estudio-videos/index.html`, `estudio-videos/estudio.js`.
+- El Estudio reúne diez guiones con dos tonos, un cartel que se copia al Auto-Editor, pasos de grabación, una pregunta de cierre y enlaces etiquetados para cada red. A la velocidad por defecto, el contador sitúa las dos versiones de cada guion entre 15 y 22 segundos.
+- La guía incluye el perfil de marca con el avatar existente, catorce días de publicaciones, cuatro carruseles a partir de **Guardar entrada**, un comentario para cada día y una rutina de diez minutos con comentarios, GoatCounter y el termómetro de Netlify.
+- Chrome verificó la portada en el puerto 8080 y el Estudio en el 8090. Se comprobó el selector, el cambio de tono, los enlaces por red y el gancho en el Auto-Editor.
