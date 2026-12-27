@@ -2,6 +2,7 @@
 
 ## Inicio rápido en Codex
 
+- **C3 · Créditos de TMDB ✅ COMPLETADA.** Logo oficial y aviso de atribución en «Acerca de y sugerencias».
 - **C2 · Portada editorial ✅ COMPLETADA.** Primera versión con póster fijo protagonista, ficha destacada y Plan para dos justo antes de las preguntas. Pendiente de valoración visual.
 - **C1 · Mantenimiento de la web ✅ COMPLETADA.** Nota mínima estricta, plataformas agrupadas, cierre accesible y preguntas antes del Plan del Día. Se verificaron películas, series y portada móvil en local.
 - **Fase 38 · Editor de vídeo ✅ COMPLETADA.** El Estudio exporta vídeos MP4 verticales con gancho, recorte, locución y subtítulos sincronizados. Se verificaron la vista previa y la descarga en Chrome.
@@ -58,6 +59,7 @@
 | **Fase 37** | **Estudio Local Anónimo (Parte 1): Locutor con voces naturales y tiempos** 🎙️ | ✅ **COMPLETADA** | **Gemini Carbon Medium** *(o Neon Medium)* | Crea `estudio-videos/` privado en PC (`abrir-estudio.bat` + servidor Node) con voces neuronales gratuitas en español (`.mp3` + subtítulos sincronizados) sin ensuciar Netlify. |
 | **C1** | Mantenimiento del recomendador | ✅ **COMPLETADA** | — | Correcciones, portada, separación del código y pruebas automáticas. |
 | **C2** | Primera versión de la portada editorial | ✅ **COMPLETADA** | — | Póster del día con imagen fija de respaldo, cabecera compacta y flujo de pareja por turnos. |
+| **C3** | Créditos de TMDB | ✅ **COMPLETADA** | — | Logo oficial enlazado y aviso de atribución en la página «Acerca de y sugerencias». |
 | **Fase 38** | **Estudio Local Anónimo (Parte 2): Auto-Editor de pantalla a MP4 9:16** 🎬 | ✅ **COMPLETADA** | **Gemini Carbon Medium** *(o Neon Medium)* | Añade `ffmpeg-static` local para recortar barra de batería, ajustar ritmo, encuadrar en `1080×1920` con cartel-gancho, quemar subtítulos grandes y mezclar la voz en 1 clic. |
 | **Fase 39** | **Plan Maestro FYP de 14 Días, 10 Guiones Precargados y Carruseles** 📈 | ⏳ **SIGUIENTE** | **Gemini 3 Flash** *(o Gemini Carbon Low)* | Crea `PLAN_PUBLICIDAD_FYP.md`, precarga 10 guiones en el Auto-Editor, guía de 4 carruseles con *Entradas de cine* y estrategia de comentarios para TikTok/Reels. |
 
