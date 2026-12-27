@@ -2,10 +2,14 @@
 .env
 .env.*
 
-# Estudio local privado de vídeo y locución (nunca subir binarios ni medios a GitHub/Netlify)
-estudio-videos/node_modules/
-estudio-videos/entradas/
-estudio-videos/salidas/
+# El Estudio y sus archivos se guardan únicamente en este ordenador.
+/estudio-videos/
+/abrir-estudio.bat
+
+# Carpeta generada por el paso de publicación de Netlify.
+/publicacion/
+
+# Las grabaciones y locuciones tampoco se suben si se guardan fuera del Estudio.
 *.mp4
 *.mov
 *.webm

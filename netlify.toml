@@ -1,7 +1,8 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  publish = "."
+  command = "node preparar-publicacion.mjs"
+  publish = "publicacion"
 
 [functions]
   directory = "netlify/functions"
@@ -62,6 +63,12 @@
 
 [[redirects]]
   from = "/.agents/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/abrir-estudio.bat"
   to = "/404.html"
   status = 404
   force = true

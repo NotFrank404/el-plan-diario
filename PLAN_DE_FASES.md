@@ -8,6 +8,7 @@
 - **Fase 38 · Editor de vídeo ✅ COMPLETADA.** El Estudio exporta vídeos MP4 verticales con gancho, recorte, locución y subtítulos sincronizados. Se verificaron la vista previa y la descarga en Chrome.
 - **Fase 39 · Plan FYP de 14 días ✅ COMPLETADA.** Diez guiones en el Estudio y cuatro carruseles en [PLAN_PUBLICIDAD_FYP.md](./PLAN_PUBLICIDAD_FYP.md).
 - **⏳ Siguiente paso** — preparar la primera publicación con la guía FYP. La tabla termina en la fase 39.
+- **Publicación en Netlify** — `preparar-publicacion.mjs` copia los archivos públicos a `publicacion/`. El Estudio y su lanzador se conservan en este ordenador y se excluyen de la versión actual de GitHub.
 - **Frase para la próxima sesión** — `Ayúdame a preparar el día 1 de PLAN_PUBLICIDAD_FYP.md`. Modelo ligero según la fase 39, Gemini 3 Flash (o Gemini Carbon Low).
 - **Para ahorrar tokens**, lee primero solo las 10 primeras líneas de este plan y busca el apartado de la fase activa por su encabezado. Consulta el historial únicamente si hace falta. Al cerrar una fase, actualiza este resumen y la tabla.
 - **Mapa de la web** — `recetas.js` contiene emociones y filtros, `cartelera.js` selecciona y ordena títulos, `app.js` controla la interfaz. Ejecuta `node --test pruebas/cartelera.test.mjs` para comprobar las 36 combinaciones y las reglas de selección sin usar TMDB.
@@ -367,7 +368,7 @@
 > - **100 % anónimo:** sin salir en cámara ni usar tu voz real.
 > - **Coste 0 €:** sin anuncios pagados ni herramientas con suscripción o marcas de agua.
 > - **Cero edición manual pesada:** sin tener que editar a mano en YouTube ni en editores complejos.
-> - **Web pública siempre ligera:** todo el software de vídeo y audio vivirá únicamente en la carpeta privada `estudio-videos/` en tu PC local (ignorada en `.gitignore` para archivos pesados y bloqueada con `404` en `netlify.toml`), manteniendo la web pública rápida y limpia en Netlify.
+> - **Web pública siempre ligera:** el software de vídeo y audio se guarda en la carpeta local `estudio-videos/`. Git ignora la carpeta completa y Netlify publica solo los archivos de la lista en `preparar-publicacion.mjs`.
 
 ---
 
